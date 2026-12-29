@@ -1,6 +1,6 @@
 import { SPRITE_MAP } from './spriteMap';
 
-function toSlug(species: string): string {
+export function toSlug(species: string): string {
   return species
     .toLowerCase()
     .replace(/[éèêë]/g, 'e')
@@ -116,8 +116,9 @@ export function resolveSprite(species: string): number | null {
   const norm = normalizeFormSuffix(slug);
   const base = baseSlug(norm);
 
-  // 1. Direct match (plain slug, normalized, base)
-  const direct = lookup(slug) ?? lookup(norm) ?? lookup(base);
+  // 1. Direct match (plain slug, normalized). The base form comes last, so a
+  // form's own picture always wins.
+  const direct = lookup(slug) ?? lookup(norm);
   if (direct) return direct;
 
   // 2. Bare Urshifu → single strike form
@@ -136,16 +137,15 @@ export function resolveSprite(species: string): number | null {
   // 5. Try rr- prefix variants
   const rrHit =
     lookup('rr-' + slug) ??
-    lookup('rr-' + norm) ??
-    lookup('rr-' + base);
+    lookup('rr-' + norm);
   if (rrHit) return rrHit;
 
   // 6. Try ei- prefix variants
   const eiHit =
     lookup('ei-' + slug) ??
-    lookup('ei-' + norm) ??
-    lookup('ei-' + base);
+    lookup('ei-' + norm);
   if (eiHit) return eiHit;
 
-  return null;
+  // 7. The base form
+  return lookup(base) ?? lookup('rr-' + base) ?? lookup('ei-' + base) ?? null;
 }

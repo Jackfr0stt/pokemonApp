@@ -18,14 +18,10 @@ navigator.getGamepads = () => [];
 let emulator, saveFile, lastSave, running = false, paused = false, speed = 1;
 const memory = new GameMemory(() => new Uint8Array(emulatorMemory.buffer));
 
-// Read by the calculator (lib/mgba/embedded.ts)
+// Read by the pages beside the game (lib/mgba/embedded.ts)
 window.embeddedGame = {
   snapshot: () => running ? memory.snapshot() : { ok: false, error: 'no-game' },
 };
-const app = document.createElement('iframe');
-app.src = '/calc';
-app.title = 'Calculator';
-$('side').append(app);
 
 let toastTimer;
 function toast(text) {
@@ -108,7 +104,10 @@ const KEYS = {
 function setPaused(value) {
   paused = value;
   if (paused) emulator.pauseGame(); else emulator.resumeGame();
-  $('pause').textContent = paused ? 'Resume' : 'Pause';
+  const label = paused ? 'Resume' : 'Pause';
+  $('pause').title = label;
+  $('pause').setAttribute('aria-label', label);
+  $('pause').querySelector('use').setAttribute('href', paused ? '#i-play' : '#i-pause');
 }
 
 const holding = new Set();   // what is holding fast-forward: 'key', 'pad'
@@ -128,12 +127,12 @@ addEventListener('keydown', event => {
 addEventListener('keyup', event => { if (event.code === 'Space') hold('key', false); });
 addEventListener('blur', () => hold('key', false));
 
-$('open').onclick = $('open-other').onclick = () => open(window.desktop.openRom);
+$('open').onclick = $('open-other').onclick = () => { $('menu').hidePopover(); open(window.desktop.openRom); };
 $('pause').onclick = () => { setPaused(!paused); canvas.focus(); };
 $('speed').onchange = event => { speed = Number(event.target.value); applySpeed(); canvas.focus(); };
 $('volume').oninput = event => emulator?.setVolume(event.target.value / 100);
 $('volume').onchange = () => canvas.focus();
-$('saves').onclick = () => window.desktop.showSaves();
+$('saves').onclick = () => { $('menu').hidePopover(); window.desktop.showSaves(); };
 $('fullscreen').onclick = () => { window.desktop.fullscreen(); canvas.focus(); };
 $('save-state').onclick = async () => {
   const ok = emulator.saveState(1);
@@ -146,6 +145,7 @@ $('load-state').onclick = () => {
   canvas.focus();
 };
 $('import').onclick = async () => {
+  $('menu').hidePopover();
   try {
     await window.flushSave();
     const save = await window.desktop.importSave();
@@ -190,8 +190,66 @@ function fitScreen() {
 }
 new ResizeObserver(fitScreen).observe($('screen'));
 
+// ─── Panel beside the game ───────────────────────────────────────────────────
+// Exploring leaves the whole window to the game. A fight opens the battle panel
+// and closes it again, unless the player chose something else meanwhile.
+
+const PANELS = {
+  battle: { page: '/live', title: 'Battle', width: 32 },       // width in percent
+  calc:   { page: '/calc', title: 'Calculator', width: 54 },
+};
+const MIN_WIDTH = 24, MAX_WIDTH = 70;
+const BATTLE_CHECK_MS = 300;
 const divider = $('divider'), side = $('side');
-side.style.width = localStorage.getItem('sideWidth') ?? '';
+let shown = null, openedByFight = false;
+
+function setWidth(percent) {
+  side.style.width = `${percent}%`;
+  // The page keeps its final width while the panel slides, so it does not rearrange
+  if (percent) PANELS[shown].frame.style.width = `${innerWidth * percent / 100}px`;
+}
+const widthOf = view => Number(localStorage.getItem(`width-${view}`)) || PANELS[view].width;
+
+function showPanel(view) {
+  shown = view;
+  openedByFight = false;
+  for (const [name, panel] of Object.entries(PANELS)) {
+    if (name === view && !panel.frame) {
+      panel.frame = document.createElement('iframe');
+      panel.frame.src = panel.page;
+      panel.frame.title = panel.title;
+      panel.frame.onload = () => {
+        const page = panel.frame.contentWindow;
+        page.document.documentElement.style.colorScheme = 'dark';   // for the scroll bars
+        // The battle panel has nothing to type in, so the keys stay with the game
+        if (name === 'battle') page.addEventListener('pointerup', () => setTimeout(() => canvas.focus()));
+      };
+      side.append(panel.frame);
+    }
+    panel.frame?.classList.toggle('shown', name === view);
+    $(`toggle-${name}`).setAttribute('aria-pressed', String(name === view));
+  }
+  side.inert = !view;
+  document.body.classList.toggle('panel-open', !!view);
+  setWidth(view ? widthOf(view) : 0);
+}
+addEventListener('resize', () => { if (shown) setWidth(widthOf(shown)); });
+
+for (const view of Object.keys(PANELS)) {
+  $(`toggle-${view}`).onclick = () => { showPanel(shown === view ? null : view); canvas.focus(); };
+}
+$('auto').checked = localStorage.getItem('auto') !== 'off';
+$('auto').onchange = event => localStorage.setItem('auto', event.target.checked ? 'on' : 'off');
+
+let fighting = false;
+setInterval(() => {
+  const now = running && memory.inBattle;
+  if (now === fighting) return;
+  fighting = now;
+  if (now && !shown && $('auto').checked) { showPanel('battle'); openedByFight = true; }
+  else if (!now && openedByFight) showPanel(null);
+}, BATTLE_CHECK_MS);
+
 divider.onpointerdown = event => {
   divider.setPointerCapture(event.pointerId);
   divider.classList.add('dragging');
@@ -199,13 +257,13 @@ divider.onpointerdown = event => {
 };
 divider.onpointermove = event => {
   if (!divider.hasPointerCapture(event.pointerId)) return;
-  const percent = Math.min(70, Math.max(25, (1 - event.clientX / innerWidth) * 100));
-  side.style.width = `${percent.toFixed(1)}%`;
+  const percent = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, (1 - event.clientX / innerWidth) * 100));
+  localStorage.setItem(`width-${shown}`, percent.toFixed(1));
+  setWidth(percent);
 };
 divider.onlostpointercapture = () => {
   divider.classList.remove('dragging');
   document.body.classList.remove('dragging-divider');
-  localStorage.setItem('sideWidth', side.style.width);
 };
 
 // ─── Start ───────────────────────────────────────────────────────────────────

@@ -1,5 +1,6 @@
 import ids from '../data/rr-ids.json';
 import trainers from '../data/rr-trainers.json';
+import type { CalcField, CalcMon } from '../calc';
 import type { BoxMon } from '../myBox';
 
 // Radical Red's engine (CFRU) stores Pokémon unencrypted. Party records are 100
@@ -12,7 +13,14 @@ export interface MgbaSnapshot {
   boxes?: string[];  // hex, 58 bytes each
   trainer?: string;  // hex, the player's 4-byte trainer ID
   flags?:   string;  // hex, the game's flags from 0x900 on
-  battle?:  { trainer: number; double: boolean; active: number; party: string[] };  // the current trainer battle
+  battle?:  {
+    trainer: number;   // 0 for a wild Pokémon
+    double: boolean; active: number; party: string[];
+    slots?: string;    // hex, party positions of the four battlers
+    mons?: string;     // hex, 88 bytes for each battler
+    weather?: string; sides?: string; terrain?: number; trickRoom?: boolean;
+    tailwind?: string; // hex, turns left on our side and theirs
+  };
 }
 
 // Stats and types are only present where the calculator's own data differs from the ROM.
@@ -176,23 +184,129 @@ export function decodeSnapshot(snap: MgbaSnapshot): BoxMon[] {
   return out;
 }
 
-export interface LiveBattle {
-  number:     number;   // the game's number for the trainer
-  locationId: string;
-  trainerId:  string;
-  double:     boolean;
-  team:       BoxMon[]; // what the game really gave them
-  active:     number;   // position in `team` of the Pokémon on the field
+/** A Pokémon in the current battle, on the field or waiting. */
+export interface Battler {
+  slot:   number;   // position in the party
+  mon:    BoxMon;
+  hp:     number;
+  maxHp:  number;
+  status: NonNullable<CalcMon['status']>;
+  boosts: NonNullable<CalcMon['boosts']>;
 }
 
-/** The current battle, if it is against a trainer in the app's list. */
+interface SideEffects { reflect: boolean; lightScreen: boolean; tailwind: boolean }
+
+export interface LiveBattle {
+  number:       number;    // the game's number for the trainer, 0 for a wild Pokémon
+  locationId?:  string;    // only for trainers in the app's list
+  trainerId?:   string;
+  double:       boolean;
+  team:         BoxMon[];  // the opponent's, as the game really made it
+  active:       number;    // position in `team` of the Pokémon on the field
+  ours:         Battler[];
+  theirs:       Battler[];
+  oursOut:      number[];  // slots on the field; empty while a replacement is chosen
+  theirsOut:    number[];
+  weather?:     CalcField['weather'];
+  terrain?:     CalcField['terrain'];
+  trickRoom:    boolean;
+  ourSide:      SideEffects;
+  theirSide:    SideEffects;
+}
+
+const TYPES: Record<number, string> = {
+  0: 'Normal', 1: 'Fighting', 2: 'Flying', 3: 'Poison', 4: 'Ground', 5: 'Rock', 6: 'Bug', 7: 'Ghost', 8: 'Steel',
+  10: 'Fire', 11: 'Water', 12: 'Grass', 13: 'Electric', 14: 'Psychic', 15: 'Ice', 16: 'Dragon', 17: 'Dark', 23: 'Fairy',
+};
+const TERRAINS = [undefined, 'Electric', 'Grassy', 'Misty', 'Psychic'] as const;
+const BATTLER_BYTES = 88;
+
+function weatherOf(bits: number): CalcField['weather'] {
+  if (bits & 0x1000) return 'Heavy Rain';
+  if (bits & 0x0800) return 'Harsh Sunshine';
+  if (bits & 0x2000) return 'Strong Winds';
+  if (bits & 0x0007) return 'Rain';
+  if (bits & 0x0018) return 'Sand';
+  if (bits & 0x0060) return 'Sun';
+  if (bits & 0x0180) return 'Snow';
+  return undefined;
+}
+
+function statusOf(bits: number): Battler['status'] {
+  if (bits & 0x07) return 'slp';
+  if (bits & 0x80) return 'tox';
+  if (bits & 0x08) return 'psn';
+  if (bits & 0x10) return 'brn';
+  if (bits & 0x20) return 'frz';
+  if (bits & 0x40) return 'par';
+  return '';
+}
+
+/** One party as it stands, with what the battle changed on the Pokémon in play. */
+function decodeSide(party: string[], out: { slot: number; live: Uint8Array }[], rules?: AbilityRules): Battler[] {
+  const side: Battler[] = [];
+  party.forEach((hex, slot) => {
+    const mon = decodeMon(hex, rules);
+    if (!mon) return;
+    const b = toBytes(hex);
+    // Until a Pokémon is sent out, the battle data still describes an earlier one
+    const live = out.find(o => o.slot === slot && u32(o.live, 0x48) === u32(b, 0) && u32(o.live, 0x54) === u32(b, 4))?.live;
+    const row  = live && SPECIES[u16(live, 0)];
+    if (!live || !row) {
+      side.push({ slot, mon, hp: u16(b, 86), maxHp: u16(b, 88), status: statusOf(u32(b, 80)), boosts: {} });
+      return;
+    }
+    const stage = (i: number) => live[0x18 + i] - 6;
+    const stats = row[3];
+    side.push({
+      slot, hp: u16(live, 0x28), maxHp: u16(live, 0x2C), status: statusOf(u32(live, 0x4C)),
+      boosts: { atk: stage(1), def: stage(2), spe: stage(3), spa: stage(4), spd: stage(5) },
+      mon: {
+        ...mon,
+        species: row[0], level: live[0x2A],
+        ability: ids.abilities[live[0x20]] || undefined,
+        item:    ids.items[u16(live, 0x2E)] ?? '',
+        moves:   [0, 1, 2, 3].map(i => ids.moves[u16(live, 0x0C + i * 2)] ?? '') as BoxMon['moves'],
+        baseStats: stats ? { hp: stats[0], atk: stats[1], def: stats[2], spa: stats[3], spd: stats[4], spe: stats[5] } : undefined,
+        types: [...new Set([live[0x21], live[0x22]])].map(t => TYPES[t]).filter(Boolean),
+      },
+    });
+  });
+  return side;
+}
+
+/** The current battle, against a trainer or a wild Pokémon. */
 export function decodeBattle(snap: MgbaSnapshot): LiveBattle | null {
-  const battle = snap.battle, listed = battle && TRAINERS[battle.trainer];
-  if (!battle || !listed) return null;
-  const rules = abilityRules(snap, listed);
-  const team  = battle.party.map(hex => decodeMon(hex, rules)).filter((m): m is BoxMon => m !== null);
+  const battle = snap.battle;
+  if (!battle) return null;
+  const listed = TRAINERS[battle.trainer];
+  const rules  = abilityRules(snap, listed);
+  const team   = battle.party.map(hex => decodeMon(hex, rules)).filter((m): m is BoxMon => m !== null);
   if (!team.length) return null;
-  return { number: battle.trainer, locationId: listed[0], trainerId: listed[1], double: battle.double, team, active: battle.active < team.length ? battle.active : 0 };
+
+  const slots = toBytes(battle.slots ?? ''), mons = toBytes(battle.mons ?? '');
+  // Battlers alternate: ours, theirs, our second, their second
+  const onField = (first: number) => [first, first + 2]
+    .filter(i => (i < 2 || battle.double) && mons.length >= (i + 1) * BATTLER_BYTES)
+    .map(i => ({ slot: slots[i * 2], live: mons.subarray(i * BATTLER_BYTES, (i + 1) * BATTLER_BYTES) }));
+  const ourField = onField(0), theirField = onField(1);
+  const ours   = decodeSide(snap.party ?? [], ourField, abilityRules(snap));
+  const theirs = decodeSide(battle.party, theirField, rules);
+  const standing = (side: Battler[], field: { slot: number }[]) =>
+    [...new Set(field.map(f => f.slot))].filter(slot => side.some(m => m.slot === slot && m.hp > 0));
+  const sides = toBytes(battle.sides ?? '00000000');
+  const tailwind = toBytes(battle.tailwind ?? '0000');
+  const effects = (side: number): SideEffects => ({ reflect: (sides[side * 2] & 1) !== 0, lightScreen: (sides[side * 2] & 2) !== 0, tailwind: tailwind[side] > 0 });
+
+  return {
+    number: battle.trainer, locationId: listed?.[0], trainerId: listed?.[1], double: battle.double,
+    team, active: battle.active < team.length ? battle.active : 0,
+    ours, theirs, oursOut: standing(ours, ourField), theirsOut: standing(theirs, theirField),
+    weather: battle.weather ? weatherOf(u16(toBytes(battle.weather), 0)) : undefined,
+    terrain: TERRAINS[battle.terrain ?? 0],
+    trickRoom: battle.trickRoom ?? false,
+    ourSide: effects(0), theirSide: effects(1),
+  };
 }
 
 /**

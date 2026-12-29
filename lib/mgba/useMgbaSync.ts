@@ -37,8 +37,7 @@ async function fetchSnapshot(url: string): Promise<MgbaSnapshot> {
 /**
  * Polls the mGBA script while enabled, or the game beside it in the desktop app. `onSnapshot` gets the Pokémon in the
  * game, the synced ids that have been gone long enough to remove, and the ids
- * the user deleted from the box. `onBattle` gets the current battle against a
- * trainer in the app's list, or null.
+ * the user deleted from the box. `onBattle` gets the current battle, or null.
  */
 export function useMgbaSync(
   active: boolean,

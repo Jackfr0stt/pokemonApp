@@ -7,6 +7,7 @@ const gen9 = Generations.get(9);  // fallback for Gen 9 mons and Hisuian forms
 import eiOverrides from './emerald-imperium-overrides.json';
 import rrOverrides from './radical-red-overrides.json';
 import fangameStones from './fangame-mega-stones.json';
+import rrIds from '../data/rr-ids.json';
 
 // ─── Public types ─────────────────────────────────────────────────────────────
 
@@ -31,6 +32,7 @@ export interface CalcField {
   weather?:        'Sun' | 'Rain' | 'Sand' | 'Snow' | 'Hail' | 'Harsh Sunshine' | 'Heavy Rain' | 'Strong Winds';
   terrain?:        'Electric' | 'Grassy' | 'Misty' | 'Psychic';
   // Global
+  trickRoom?:      boolean;  // turn order only, no effect on damage
   gravity?:        boolean;
   wonderRoom?:     boolean;
   magicRoom?:      boolean;
@@ -297,15 +299,31 @@ function moveTypeEffectiveness(moveType: string, defTypes: readonly string[]): n
   } catch { return 1; }
 }
 
+// Straight from the ROM: moves that are new, or have other numbers than in Gen 8
+const RR_MOVES = rrIds.moveData as unknown as Record<string, [type: string, power: number, category: string] | undefined>;
+const MOVE_DETAILS = ['type', 'basePower', 'category', 'flags', 'priority', 'secondaries', 'recoil', 'drain', 'multihit', 'willCrit', 'target'] as const;
+
 function getMoveOverride(game: GameId, moveName: string) {
-  const gameOv = getOverrides(game);
-  if (!gameOv) return undefined;
-  const ov = (gameOv.moves as Record<string, { basePower?: number; type?: string; category?: string } | undefined>)[moveName];
-  if (!ov) return undefined;
+  const name   = normalizeMoveName(moveName);
+  const id     = name.toLowerCase().replace(/[^a-z0-9]/g, '') as any;
   const result: Record<string, unknown> = {};
-  if (ov.basePower !== undefined) result.basePower = ov.basePower;
-  if (ov.type      !== undefined) result.type      = ov.type;
-  if (ov.category  !== undefined) result.category  = ov.category;
+
+  const ov = getOverrides(game)?.moves?.[moveName] as { basePower?: number; type?: string; category?: string; flags?: object } | undefined;
+  if (!gen.moves.get(id)) {
+    const newer = gen9.moves.get(id) as Record<string, unknown> | undefined;
+    for (const k of MOVE_DETAILS) if (newer?.[k] !== undefined) result[k] = newer[k];
+    result.flags = { ...(result.flags as object | undefined), ...ov?.flags };
+  }
+  if (ov?.basePower !== undefined) result.basePower = ov.basePower;
+  if (ov?.type      !== undefined) result.type      = ov.type;
+  if (ov?.category  !== undefined) result.category  = ov.category;
+
+  const own = game === 'radical-red' ? RR_MOVES[name] ?? RR_MOVES[moveName] : undefined;
+  if (own) {
+    result.type     = own[0];
+    result.category = own[2];
+    if (own[1]) result.basePower = own[1];
+  }
   return Object.keys(result).length > 0 ? result : undefined;
 }
 
@@ -720,7 +738,7 @@ export function getSpeciesForms(species: string): string[] {
 
 let _allMoves: string[] | null = null;
 export function getAllMoves(): string[] {
-  if (!_allMoves) _allMoves = [...gen.moves].map(m => m.name).sort();
+  if (!_allMoves) _allMoves = [...new Set([...[...gen.moves].map(m => m.name as string), ...Object.keys(RR_MOVES)])].sort();
   return _allMoves;
 }
 
@@ -740,7 +758,7 @@ export function getMoveDetails(game: GameId, moveName: string): MoveDetails {
   if (!moveName.trim()) return { type: null, power: null, category: null };
   try {
     const ov = getMoveOverride(game, moveName);
-    const m  = new Move(gen, moveName, ov ? { overrides: ov } : {});
+    const m  = new Move(gen, normalizeMoveName(moveName), ov ? { overrides: ov } : {});
     return {
       type:     (m.type as string)     ?? null,
       power:    m.bp                   ?? null,
@@ -755,6 +773,18 @@ export function getMoveDetails(game: GameId, moveName: string): MoveDetails {
 export function getComputedSpeed(mon: CalcMon): number {
   try { return buildPokemon(mon).stats.spe; }
   catch { return 0; }
+}
+
+/** Speed as it counts in battle: with boosts, ability, status, item and Tailwind. */
+export function getBattleSpeed(game: GameId, mon: CalcMon, field: CalcField = {}, tailwind = false): number {
+  const stage = mon.boosts?.spe ?? 0;
+  let speed = Math.floor(getComputedSpeed(getMonInGame(game, mon)) * (stage >= 0 ? (2 + stage) / 2 : 2 / (2 - stage)));
+  speed = Math.floor(speed * (getAbilityStatMods(mon, field).speMult ?? 1));
+  if (!field.magicRoom) {
+    if (mon.item === 'Choice Scarf') speed = Math.floor(speed * 1.5);
+    if (mon.item === 'Iron Ball' || mon.item === 'Macho Brace') speed = Math.floor(speed / 2);
+  }
+  return tailwind ? speed * 2 : speed;
 }
 
 /** All final computed stats for a CalcMon, or null if species is unknown */

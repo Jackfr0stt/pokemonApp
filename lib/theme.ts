@@ -1,4 +1,6 @@
-export const colors = {
+import { getEmbeddedGame } from './mgba/embedded';
+
+const phone = {
   bg:         '#0f0f1a',
   surface:    '#1a1a2e',
   card:       '#16213e',
@@ -19,6 +21,15 @@ export const colors = {
     dark:     '#5a5369', steel:    '#5a8ea2', fairy:    '#ec8fe6',
   } as Record<string, string>,
 };
+
+// The desktop app has its own look, matching desktop/play/play.css
+const desktop: typeof phone = {
+  ...phone,
+  bg: '#10122a', surface: '#2a2f5c', card: '#1b1f42', border: '#3b4178',
+  primary: '#ff5a6b', accent: '#ffcb3d', text: '#f6f6fd', textMuted: '#b6bbe0', textDim: '#9298c4',
+};
+
+export const colors = getEmbeddedGame() ? desktop : phone;
 
 export const spacing = {
   xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32,

@@ -21,6 +21,14 @@ const IN_BATTLE = 0x03003529;         // bit 1
 const BATTLE_TYPE = 0x02022B4C;       // bit 0: double battle, bit 3: against a trainer
 const OPPONENT = 0x020386AE;          // the trainer's number
 const ON_FIELD = 0x02023BCE;          // party positions of the four battlers
+const BATTLERS = 0x02023BE4;          // the four Pokémon on the field, with live HP, boosts and so on
+const BATTLERS_SIZE = 4 * 88;
+const WEATHER = 0x02023F1C;
+const SIDES = 0x02023DDE;             // two bytes per side: Reflect, Light Screen
+const ENGINE_POINTER = 0x0203E038;    // the engine's own battle data
+const TRICK_ROOM = 3, TAILWIND = 0x13; // turns left in that data; Tailwind has one per side
+const TERRAIN = 0x0203E028;
+const BATTLE_EFFECT = 0x0203B5A6;     // game variable 0x5119; 12 is a permanent Trick Room
 const ENEMY_PARTY = 0x0202402C;
 const BOX_MON_SIZE = 58;
 const BOX_SLOTS = 30;
@@ -69,6 +77,14 @@ export class GameMemory {
     return this.at;
   }
 
+  #inBattle(at) { return (this.heap()[at.wram + EWRAM_SIZE + (IN_BATTLE & 0x7FFF)] & 2) !== 0; }
+
+  /** Whether a battle is on. Cheap enough to ask often. */
+  get inBattle() {
+    const at = this.#located();
+    return at !== null && this.#inBattle(at);
+  }
+
   /** Same shape as the Lua script's /box answer; decoded by lib/mgba/decode.ts. */
   snapshot() {
     const at = this.#located();
@@ -93,16 +109,24 @@ export class GameMemory {
         }
       }
     }
-    // The current trainer battle, if any
+    // The current battle, if any. Trainer 0 is a wild Pokémon.
     let battle;
-    if (heap[at.wram + EWRAM_SIZE + (IN_BATTLE & 0x7FFF)] & 2 && read(BATTLE_TYPE, 1)[0] & 8) {
+    if (this.#inBattle(at)) {
       const enemies = [];
       for (let i = 0; i < 6; i++) {
         const mon = read(ENEMY_PARTY + i * PARTY_SIZE, PARTY_SIZE);
         if (mon[32] | mon[33]) enemies.push(hex(mon));
       }
       const [low, high] = read(OPPONENT, 2);
-      battle = { trainer: low | high << 8, double: (read(BATTLE_TYPE, 1)[0] & 1) === 1, active: read(ON_FIELD + 2, 1)[0], party: enemies };
+      const type = read(BATTLE_TYPE, 1)[0];
+      const engine = new DataView(read(ENGINE_POINTER, 4).buffer).getUint32(0, true);
+      const hasEngine = engine >= EWRAM && engine + TAILWIND + 2 <= EWRAM + EWRAM_SIZE;
+      battle = {
+        trainer: type & 8 ? low | high << 8 : 0, double: (type & 1) === 1, active: read(ON_FIELD + 2, 1)[0], party: enemies,
+        slots: hex(read(ON_FIELD, 8)), mons: hex(read(BATTLERS, BATTLERS_SIZE)), weather: hex(read(WEATHER, 2)), sides: hex(read(SIDES, 4)),
+        terrain: read(TERRAIN, 1)[0], tailwind: hasEngine ? hex(read(engine + TAILWIND, 2)) : '0000',
+        trickRoom: (hasEngine && read(engine + TRICK_ROOM, 1)[0] > 0) || read(BATTLE_EFFECT, 1)[0] === 12,
+      };
     }
     // The two RAM blocks follow each other, so the second starts at EWRAM_SIZE
     const block = new DataView(heap.buffer).getUint32(at.wram + EWRAM_SIZE + (TRAINER_POINTER & 0x7FFF), true);

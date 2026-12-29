@@ -24,6 +24,14 @@ while it runs. Pokémon you add by hand are never changed.
 `desktop/` is a Windows app with mGBA built in. My Box follows the game beside
 it, with no script or connection to set up, and it works without internet.
 
+The game has the whole window while you explore. When a fight starts, wild or
+against a trainer, a panel opens beside it with both teams, who moves first and
+what every move does, and it closes when the fight ends. The full calculator is
+one click away, with the opponent already selected.
+
+Click a Pokémon in either team to compare with it. Right-click one to turn its
+picture black and white, to keep track of who is still standing.
+
 Build it (needs internet the first time):
 
 ```bash

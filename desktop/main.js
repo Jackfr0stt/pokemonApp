@@ -159,7 +159,7 @@ handle('fullscreen', win => win.setFullScreen(!win.isFullScreen()));
 function createWindow() {
   const win = new BrowserWindow({
     width: 1560, height: 900, minWidth: 900, minHeight: 560,
-    backgroundColor: '#0f0f1a',
+    backgroundColor: '#a3182b',
     icon: path.join(__dirname, 'icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),

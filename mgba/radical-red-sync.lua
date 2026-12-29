@@ -16,6 +16,11 @@ local IN_BATTLE = 0x03003529 -- bit 1
 local BATTLE_TYPE = 0x02022B4C -- bit 0: double battle, bit 3: against a trainer
 local OPPONENT = 0x020386AE -- the trainer's number
 local ON_FIELD = 0x02023BCE -- party positions of the four battlers
+local BATTLERS, BATTLERS_SIZE = 0x02023BE4, 4 * 88 -- the four Pokemon on the field, live
+local WEATHER, SIDES = 0x02023F1C, 0x02023DDE -- sides: Reflect and Light Screen, two bytes each
+local TERRAIN = 0x0203E028
+local ENGINE_POINTER, TRICK_ROOM, TAILWIND = 0x0203E038, 3, 0x13 -- turns left; Tailwind has one per side
+local BATTLE_EFFECT = 0x0203B5A6 -- game variable 0x5119; 12 is a permanent Trick Room
 local ENEMY_PARTY = 0x0202402C
 local BOX_MON_SIZE, BOX_SLOTS = 58, 30
 local BOX_BYTES = BOX_MON_SIZE * BOX_SLOTS
@@ -59,14 +64,21 @@ local function snapshot()
 		end
 	end
 	local save = ""
-	if emu:read8(IN_BATTLE) & 2 ~= 0 and emu:read8(BATTLE_TYPE) & 8 ~= 0 then
+	if emu:read8(IN_BATTLE) & 2 ~= 0 then
 		local enemies = {}
 		for i = 0, 5 do
 			local mon = emu:readRange(ENEMY_PARTY + i * PARTY_SIZE, PARTY_SIZE)
 			if mon:byte(33) + mon:byte(34) > 0 then enemies[#enemies + 1] = '"' .. hex(mon) .. '"' end
 		end
-		save = string.format(',"battle":{"trainer":%d,"double":%s,"active":%d,"party":[%s]}',
-			emu:read16(OPPONENT), tostring(emu:read8(BATTLE_TYPE) & 1 ~= 0), emu:read8(ON_FIELD + 2), table.concat(enemies, ","))
+		local kind, engine = emu:read8(BATTLE_TYPE), emu:read32(ENGINE_POINTER)
+		local hasEngine = engine >= 0x02000000 and engine < 0x0203FF00
+		save = string.format(',"battle":{"trainer":%d,"double":%s,"active":%d,"party":[%s]',
+			kind & 8 ~= 0 and emu:read16(OPPONENT) or 0, tostring(kind & 1 ~= 0), emu:read8(ON_FIELD + 2), table.concat(enemies, ","))
+		save = save .. string.format(',"slots":"%s","mons":"%s","weather":"%s","sides":"%s","terrain":%d,"tailwind":"%s","trickRoom":%s}',
+			hex(emu:readRange(ON_FIELD, 8)), hex(emu:readRange(BATTLERS, BATTLERS_SIZE)),
+			hex(emu:readRange(WEATHER, 2)), hex(emu:readRange(SIDES, 4)),
+			emu:read8(TERRAIN), hasEngine and hex(emu:readRange(engine + TAILWIND, 2)) or "0000",
+			tostring((hasEngine and emu:read8(engine + TRICK_ROOM) > 0) or emu:read8(BATTLE_EFFECT) == 12))
 	end
 	local block = emu:read32(TRAINER_POINTER)
 	if block >= 0x02000000 and block < 0x0203FFF0 then

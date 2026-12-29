@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Build lib/data/rr-ids.json: the numeric IDs Radical Red 4.1 uses in memory,
- * mapped to the names the calculator uses. Only names and IDs are written.
+ * mapped to the names the calculator uses. Beyond names and IDs, it only holds
+ * the numbers the calculator lacks or has wrong.
  *
  * Usage: node etl/build_rr_ids.js "/path/to/RadicalRed4.1.gba"
  */
@@ -89,6 +90,22 @@ const abilities = resolveTable('abilities',
   range(ABILITY_COUNT, i => text(ABILITY_NAMES + 17 * i, 17)),
   matcher([...Object.keys(overrides.abilities), ...all('abilities')], { 'Neutralize Gas': 'Neutralizing Gas' }), raw => raw);
 
+// ─── Moves the calculator lacks or has different numbers for ──────────────────
+
+const MOVE_DATA = pointer(0x1cc);
+const MOVE_TYPES = { 0: 'Normal', 1: 'Fighting', 2: 'Flying', 3: 'Poison', 4: 'Ground', 5: 'Rock', 6: 'Bug', 7: 'Ghost', 8: 'Steel', 10: 'Fire', 11: 'Water', 12: 'Grass', 13: 'Electric', 14: 'Psychic', 15: 'Ice', 16: 'Dragon', 17: 'Dark', 23: 'Fairy' };
+const CATEGORIES = ['Physical', 'Special', 'Status'];
+const moveData = {};   // name: [type, power, category]; power 0 when the game works it out
+moves.forEach((name, id) => {
+  const at = MOVE_DATA + 12 * id, type = MOVE_TYPES[rom[at + 2]], category = CATEGORIES[rom[at + 10]];
+  if (!name || !type) return;
+  const power = rom[at + 1] > 1 ? rom[at + 1] : 0;
+  const known = [...gens[0].moves].find(m => key(m.name) === key(name));
+  const own   = overrides.moves[name] ?? {};
+  const same  = known && (own.type ?? known.type) === type && (!power || (own.basePower ?? known.basePower) === power || (own.basePower ?? known.basePower) <= 1);
+  if (!same && (!known || category !== 'Status')) moveData[name] = [type, power, category];
+});
+
 // ─── Randomized and restricted-mode abilities ─────────────────────────────────
 
 // Each list is a count followed by ability IDs. The first is for restricted modes.
@@ -173,7 +190,7 @@ for (let id = 1; id < SPECIES_COUNT; id++) {
   species[id] = row;
 }
 console.log(`${corrected} species differ from the calculator's own stats or types`);
-fs.writeFileSync(OUT, JSON.stringify({ game: 'radical-red-4.1', species, moves, items, abilities, randomAbilities, restrictedSwaps }));
+fs.writeFileSync(OUT, JSON.stringify({ game: 'radical-red-4.1', species, moves, moveData, items, abilities, randomAbilities, restrictedSwaps }));
 console.log(`Wrote ${path.relative(ROOT, OUT)} (${fs.statSync(OUT).size} bytes): ${Object.keys(species).length} species, ${moves.filter(Boolean).length} moves`);
 for (const [label, list] of Object.entries(unresolved)) console.log(`Unresolved ${label} (${list.length}): ${list.join(', ')}`);
 if (process.argv.includes('--verbose')) console.log(`Inexact species (${loose.length}):\n  ${loose.join('\n  ')}`);
