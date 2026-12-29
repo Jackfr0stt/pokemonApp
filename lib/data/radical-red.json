@@ -366,7 +366,7 @@
                 "-"
               ],
               "stats": {
-                "hp": null,
+                "hp": 70,
                 "atk": 75,
                 "def": 50,
                 "spa": 45,
@@ -374,7 +374,7 @@
                 "spe": 50
               },
               "ivs": {
-                "hp": null,
+                "hp": 31,
                 "atk": 31,
                 "def": 31,
                 "spa": 31,
@@ -382,7 +382,7 @@
                 "spe": 31
               },
               "evs": {
-                "hp": null,
+                "hp": 0,
                 "atk": 0,
                 "def": 0,
                 "spa": 0,
@@ -404,7 +404,7 @@
                 "-"
               ],
               "stats": {
-                "hp": null,
+                "hp": 70,
                 "atk": 45,
                 "def": 48,
                 "spa": 60,
@@ -412,7 +412,7 @@
                 "spe": 30
               },
               "ivs": {
-                "hp": null,
+                "hp": 31,
                 "atk": 31,
                 "def": 31,
                 "spa": 31,
@@ -420,7 +420,7 @@
                 "spe": 31
               },
               "evs": {
-                "hp": null,
+                "hp": 0,
                 "atk": 0,
                 "def": 0,
                 "spa": 0,
@@ -442,7 +442,7 @@
                 "Protect"
               ],
               "stats": {
-                "hp": null,
+                "hp": 103,
                 "atk": 60,
                 "def": 86,
                 "spa": 60,
@@ -450,7 +450,7 @@
                 "spe": 50
               },
               "ivs": {
-                "hp": null,
+                "hp": 0,
                 "atk": 31,
                 "def": 0,
                 "spa": 31,
@@ -458,7 +458,7 @@
                 "spe": 31
               },
               "evs": {
-                "hp": null,
+                "hp": 0,
                 "atk": 0,
                 "def": 0,
                 "spa": 0,
@@ -488,7 +488,7 @@
                 "Clear Smog"
               ],
               "stats": {
-                "hp": null,
+                "hp": 40,
                 "atk": 50,
                 "def": 40,
                 "spa": 50,
@@ -496,7 +496,7 @@
                 "spe": 35
               },
               "ivs": {
-                "hp": null,
+                "hp": 31,
                 "atk": 31,
                 "def": 31,
                 "spa": 31,
@@ -504,7 +504,7 @@
                 "spe": 31
               },
               "evs": {
-                "hp": null,
+                "hp": 0,
                 "atk": 0,
                 "def": 0,
                 "spa": 0,
@@ -526,7 +526,7 @@
                 "Sleep Talk"
               ],
               "stats": {
-                "hp": null,
+                "hp": 70,
                 "atk": 43,
                 "def": 54,
                 "spa": 43,
@@ -534,7 +534,7 @@
                 "spe": 40
               },
               "ivs": {
-                "hp": null,
+                "hp": 31,
                 "atk": 31,
                 "def": 31,
                 "spa": 31,
@@ -542,7 +542,7 @@
                 "spe": 31
               },
               "evs": {
-                "hp": null,
+                "hp": 0,
                 "atk": 0,
                 "def": 0,
                 "spa": 0,
@@ -1026,7 +1026,7 @@
                 "Protect"
               ],
               "stats": {
-                "hp": null,
+                "hp": 48,
                 "atk": 35,
                 "def": 42,
                 "spa": 105,
@@ -1034,7 +1034,7 @@
                 "spe": 60
               },
               "ivs": {
-                "hp": null,
+                "hp": 31,
                 "atk": 31,
                 "def": 31,
                 "spa": 31,
@@ -1042,7 +1042,7 @@
                 "spe": 31
               },
               "evs": {
-                "hp": null,
+                "hp": 0,
                 "atk": 0,
                 "def": 0,
                 "spa": 0,
@@ -1064,7 +1064,7 @@
                 "Protect"
               ],
               "stats": {
-                "hp": null,
+                "hp": 45,
                 "atk": 60,
                 "def": 30,
                 "spa": 80,
@@ -1072,7 +1072,7 @@
                 "spe": 65
               },
               "ivs": {
-                "hp": null,
+                "hp": 31,
                 "atk": 30,
                 "def": 31,
                 "spa": 30,
@@ -1080,7 +1080,7 @@
                 "spe": 31
               },
               "evs": {
-                "hp": null,
+                "hp": 0,
                 "atk": 0,
                 "def": 0,
                 "spa": 0,
@@ -1102,7 +1102,7 @@
                 "Fire Fang"
               ],
               "stats": {
-                "hp": null,
+                "hp": 70,
                 "atk": 95,
                 "def": 70,
                 "spa": 60,
@@ -1110,7 +1110,7 @@
                 "spe": 70
               },
               "ivs": {
-                "hp": null,
+                "hp": 31,
                 "atk": 31,
                 "def": 31,
                 "spa": 31,
@@ -1118,7 +1118,7 @@
                 "spe": 31
               },
               "evs": {
-                "hp": null,
+                "hp": 0,
                 "atk": 0,
                 "def": 0,
                 "spa": 0,
@@ -2244,7 +2244,7 @@
                 "Bulldoze"
               ],
               "stats": {
-                "hp": null,
+                "hp": 55,
                 "atk": 70,
                 "def": 45,
                 "spa": 70,
@@ -2252,7 +2252,7 @@
                 "spe": 60
               },
               "ivs": {
-                "hp": null,
+                "hp": 31,
                 "atk": 31,
                 "def": 31,
                 "spa": 31,
@@ -2260,7 +2260,7 @@
                 "spe": 31
               },
               "evs": {
-                "hp": null,
+                "hp": 0,
                 "atk": 0,
                 "def": 0,
                 "spa": 0,
@@ -2282,7 +2282,7 @@
                 "Bulldoze"
               ],
               "stats": {
-                "hp": null,
+                "hp": 68,
                 "atk": 90,
                 "def": 65,
                 "spa": 50,
@@ -2290,7 +2290,7 @@
                 "spe": 82
               },
               "ivs": {
-                "hp": null,
+                "hp": 31,
                 "atk": 31,
                 "def": 31,
                 "spa": 31,
@@ -2298,7 +2298,7 @@
                 "spe": 31
               },
               "evs": {
-                "hp": null,
+                "hp": 0,
                 "atk": 0,
                 "def": 0,
                 "spa": 0,
@@ -2320,7 +2320,7 @@
                 "Nuzzle"
               ],
               "stats": {
-                "hp": null,
+                "hp": 65,
                 "atk": 108,
                 "def": 63,
                 "spa": 40,
@@ -2328,7 +2328,7 @@
                 "spe": 96
               },
               "ivs": {
-                "hp": null,
+                "hp": 31,
                 "atk": 31,
                 "def": 31,
                 "spa": 31,
@@ -2336,7 +2336,7 @@
                 "spe": 31
               },
               "evs": {
-                "hp": null,
+                "hp": 0,
                 "atk": 0,
                 "def": 0,
                 "spa": 0,
@@ -2358,7 +2358,7 @@
                 "-"
               ],
               "stats": {
-                "hp": null,
+                "hp": 75,
                 "atk": 115,
                 "def": 65,
                 "spa": 75,
@@ -2366,7 +2366,7 @@
                 "spe": 65
               },
               "ivs": {
-                "hp": null,
+                "hp": 31,
                 "atk": 31,
                 "def": 31,
                 "spa": 31,
@@ -2374,7 +2374,7 @@
                 "spe": 31
               },
               "evs": {
-                "hp": null,
+                "hp": 0,
                 "atk": 0,
                 "def": 0,
                 "spa": 0,
@@ -2564,7 +2564,7 @@
                 "Shock Wave"
               ],
               "stats": {
-                "hp": null,
+                "hp": 65,
                 "atk": 60,
                 "def": 60,
                 "spa": 55,
@@ -2572,7 +2572,7 @@
                 "spe": 115
               },
               "ivs": {
-                "hp": null,
+                "hp": 31,
                 "atk": 31,
                 "def": 31,
                 "spa": 31,
@@ -2580,7 +2580,7 @@
                 "spe": 31
               },
               "evs": {
-                "hp": null,
+                "hp": 0,
                 "atk": 0,
                 "def": 0,
                 "spa": 0,
@@ -2602,7 +2602,7 @@
                 "Headbutt"
               ],
               "stats": {
-                "hp": null,
+                "hp": 115,
                 "atk": 90,
                 "def": 70,
                 "spa": 59,
@@ -2610,7 +2610,7 @@
                 "spe": 65
               },
               "ivs": {
-                "hp": null,
+                "hp": 31,
                 "atk": 31,
                 "def": 31,
                 "spa": 31,
@@ -2618,7 +2618,7 @@
                 "spe": 31
               },
               "evs": {
-                "hp": null,
+                "hp": 0,
                 "atk": 0,
                 "def": 0,
                 "spa": 0,
@@ -2640,7 +2640,7 @@
                 "HP Fire"
               ],
               "stats": {
-                "hp": null,
+                "hp": 75,
                 "atk": 80,
                 "def": 70,
                 "spa": 65,
@@ -2648,7 +2648,7 @@
                 "spe": 90
               },
               "ivs": {
-                "hp": null,
+                "hp": 31,
                 "atk": 30,
                 "def": 31,
                 "spa": 30,
@@ -2656,7 +2656,7 @@
                 "spe": 30
               },
               "evs": {
-                "hp": null,
+                "hp": 0,
                 "atk": 0,
                 "def": 0,
                 "spa": 0,
@@ -2678,7 +2678,7 @@
                 "Icy Wind"
               ],
               "stats": {
-                "hp": null,
+                "hp": 75,
                 "atk": 105,
                 "def": 75,
                 "spa": 105,
@@ -2686,7 +2686,7 @@
                 "spe": 75
               },
               "ivs": {
-                "hp": null,
+                "hp": 31,
                 "atk": 31,
                 "def": 31,
                 "spa": 31,
@@ -2694,7 +2694,7 @@
                 "spe": 31
               },
               "evs": {
-                "hp": null,
+                "hp": 0,
                 "atk": 0,
                 "def": 0,
                 "spa": 0,
@@ -6804,7 +6804,7 @@
                 "Thunder Wave"
               ],
               "stats": {
-                "hp": null,
+                "hp": 70,
                 "atk": 55,
                 "def": 95,
                 "spa": 95,
@@ -6812,7 +6812,7 @@
                 "spe": 65
               },
               "ivs": {
-                "hp": null,
+                "hp": 31,
                 "atk": 31,
                 "def": 30,
                 "spa": 30,
@@ -6820,7 +6820,7 @@
                 "spe": 30
               },
               "evs": {
-                "hp": null,
+                "hp": 252,
                 "atk": 0,
                 "def": 4,
                 "spa": 252,
@@ -6842,7 +6842,7 @@
                 "Shadow Ball"
               ],
               "stats": {
-                "hp": null,
+                "hp": 87,
                 "atk": 60,
                 "def": 95,
                 "spa": 135,
@@ -6850,7 +6850,7 @@
                 "spe": 84
               },
               "ivs": {
-                "hp": null,
+                "hp": 31,
                 "atk": 31,
                 "def": 31,
                 "spa": 31,
@@ -6858,7 +6858,7 @@
                 "spe": 31
               },
               "evs": {
-                "hp": null,
+                "hp": 0,
                 "atk": 0,
                 "def": 4,
                 "spa": 252,
@@ -6880,7 +6880,7 @@
                 "Sucker Punch"
               ],
               "stats": {
-                "hp": null,
+                "hp": 75,
                 "atk": 110,
                 "def": 90,
                 "spa": 140,
@@ -6888,7 +6888,7 @@
                 "spe": 115
               },
               "ivs": {
-                "hp": null,
+                "hp": 31,
                 "atk": 31,
                 "def": 31,
                 "spa": 31,
@@ -6896,7 +6896,7 @@
                 "spe": 31
               },
               "evs": {
-                "hp": null,
+                "hp": 0,
                 "atk": 0,
                 "def": 4,
                 "spa": 252,
@@ -6918,7 +6918,7 @@
                 "Fire Punch"
               ],
               "stats": {
-                "hp": null,
+                "hp": 95,
                 "atk": 115,
                 "def": 90,
                 "spa": 80,
@@ -6926,7 +6926,7 @@
                 "spe": 60
               },
               "ivs": {
-                "hp": null,
+                "hp": 31,
                 "atk": 31,
                 "def": 31,
                 "spa": 31,
@@ -6934,7 +6934,7 @@
                 "spe": 31
               },
               "evs": {
-                "hp": null,
+                "hp": 252,
                 "atk": 252,
                 "def": 0,
                 "spa": 0,
@@ -6956,7 +6956,7 @@
                 "Thunder Punch"
               ],
               "stats": {
-                "hp": null,
+                "hp": 50,
                 "atk": 105,
                 "def": 125,
                 "spa": 55,
@@ -6964,7 +6964,7 @@
                 "spe": 50
               },
               "ivs": {
-                "hp": null,
+                "hp": 31,
                 "atk": 31,
                 "def": 31,
                 "spa": 31,
@@ -6972,7 +6972,7 @@
                 "spe": 31
               },
               "evs": {
-                "hp": null,
+                "hp": 252,
                 "atk": 252,
                 "def": 0,
                 "spa": 0,
@@ -6994,7 +6994,7 @@
                 "Dazzling Gleam"
               ],
               "stats": {
-                "hp": null,
+                "hp": 80,
                 "atk": 74,
                 "def": 74,
                 "spa": 126,
@@ -7002,7 +7002,7 @@
                 "spe": 60
               },
               "ivs": {
-                "hp": null,
+                "hp": 31,
                 "atk": 31,
                 "def": 31,
                 "spa": 31,
@@ -7010,7 +7010,7 @@
                 "spe": 31
               },
               "evs": {
-                "hp": null,
+                "hp": 6,
                 "atk": 0,
                 "def": 0,
                 "spa": 252,
@@ -14513,64 +14513,26 @@
           "team": [
             {
               "species": "Steelix",
-              "level": null,
-              "nature": "Lv Scale -2 (71/74)",
-              "ability": "Adamant",
-              "item": "Sturdy",
+              "level": "Lv Scale -2 (71/74)",
+              "nature": "Adamant",
+              "ability": "Sturdy",
+              "item": "Chople Berry",
               "moves": [
-                "Chople Berry",
                 "Stealth Rock",
                 "Iron Head",
-                "Earthquake"
-              ],
-              "stats": {
-                "hp": null,
-                "atk": 75,
-                "def": 85,
-                "spa": 200,
-                "spd": 55,
-                "spe": 65
-              },
-              "ivs": {
-                "hp": null,
-                "atk": 31,
-                "def": 31,
-                "spa": 31,
-                "spd": 31,
-                "spe": 31
-              },
-              "evs": {
-                "hp": null,
-                "atk": 252,
-                "def": 252,
-                "spa": 0,
-                "spd": 0,
-                "spe": 4
-              },
-              "speedStat": null
-            },
-            {
-              "species": "Melmetal",
-              "level": null,
-              "nature": "Lv Scale -2 (71/74)",
-              "ability": "Adamant",
-              "item": "Iron Fist",
-              "moves": [
-                "Leftovers",
-                "Dbl Iron Bash",
                 "Earthquake",
-                "Ice Punch"
+                "Roar"
               ],
               "stats": {
-                "hp": null,
-                "atk": 135,
-                "def": 143,
-                "spa": 143,
-                "spd": 80,
-                "spe": 65
+                "hp": 75,
+                "atk": 85,
+                "def": 200,
+                "spa": 55,
+                "spd": 65,
+                "spe": 30
               },
               "ivs": {
-                "hp": null,
+                "hp": 31,
                 "atk": 31,
                 "def": 31,
                 "spa": 31,
@@ -14578,75 +14540,37 @@
                 "spe": 31
               },
               "evs": {
-                "hp": null,
+                "hp": 252,
                 "atk": 252,
-                "def": 252,
+                "def": 0,
                 "spa": 0,
-                "spd": 0,
-                "spe": 4
-              },
-              "speedStat": null
-            },
-            {
-              "species": "Samurott",
-              "level": null,
-              "nature": "Lv Scale -2 (71/74)",
-              "ability": "Jolly",
-              "item": "Sharpness",
-              "moves": [
-                "White Herb",
-                "Shell Smash",
-                "Razor Shell",
-                "Cut"
-              ],
-              "stats": {
-                "hp": null,
-                "atk": 95,
-                "def": 108,
-                "spa": 85,
-                "spd": 95,
-                "spe": 70
-              },
-              "ivs": {
-                "hp": null,
-                "atk": 31,
-                "def": 31,
-                "spa": 31,
-                "spd": 31,
-                "spe": 31
-              },
-              "evs": {
-                "hp": null,
-                "atk": 0,
-                "def": 252,
-                "spa": 4,
-                "spd": 0,
+                "spd": 4,
                 "spe": 0
               },
               "speedStat": null
             },
             {
-              "species": "Durant",
-              "level": null,
-              "nature": "Lv Scale -2 (71/74)",
-              "ability": "Jolly",
-              "item": "Hustle",
+              "species": "Melmetal",
+              "level": "Lv Scale -2 (71/74)",
+              "nature": "Adamant",
+              "ability": "Iron Fist",
+              "item": "Leftovers",
               "moves": [
-                "Life Orb",
-                "Iron Head",
-                "Superpower",
-                "X-Scissor"
+                "Dbl Iron Bash",
+                "Earthquake",
+                "Ice Punch",
+                "Thunder Punch"
               ],
               "stats": {
-                "hp": null,
-                "atk": 58,
-                "def": 109,
-                "spa": 112,
-                "spd": 48,
-                "spe": 48
+                "hp": 135,
+                "atk": 143,
+                "def": 143,
+                "spa": 80,
+                "spd": 65,
+                "spe": 34
               },
               "ivs": {
-                "hp": null,
+                "hp": 31,
                 "atk": 31,
                 "def": 31,
                 "spa": 31,
@@ -14654,37 +14578,113 @@
                 "spe": 31
               },
               "evs": {
-                "hp": null,
-                "atk": 0,
-                "def": 252,
+                "hp": 252,
+                "atk": 252,
+                "def": 0,
+                "spa": 0,
+                "spd": 4,
+                "spe": 0
+              },
+              "speedStat": null
+            },
+            {
+              "species": "Samurott",
+              "level": "Lv Scale -2 (71/74)",
+              "nature": "Jolly",
+              "ability": "Sharpness",
+              "item": "White Herb",
+              "moves": [
+                "Shell Smash",
+                "Razor Shell",
+                "Cut",
+                "Sacred Sword"
+              ],
+              "stats": {
+                "hp": 95,
+                "atk": 108,
+                "def": 85,
+                "spa": 95,
+                "spd": 70,
+                "spe": 90
+              },
+              "ivs": {
+                "hp": 31,
+                "atk": 31,
+                "def": 31,
+                "spa": 31,
+                "spd": 31,
+                "spe": 31
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 252,
+                "def": 4,
                 "spa": 0,
                 "spd": 0,
-                "spe": 4
+                "spe": 252
+              },
+              "speedStat": null
+            },
+            {
+              "species": "Durant",
+              "level": "Lv Scale -2 (71/74)",
+              "nature": "Jolly",
+              "ability": "Hustle",
+              "item": "Life Orb",
+              "moves": [
+                "Iron Head",
+                "Superpower",
+                "X-Scissor",
+                "Hone Claws"
+              ],
+              "stats": {
+                "hp": 58,
+                "atk": 109,
+                "def": 112,
+                "spa": 48,
+                "spd": 48,
+                "spe": 109
+              },
+              "ivs": {
+                "hp": 31,
+                "atk": 31,
+                "def": 31,
+                "spa": 31,
+                "spd": 31,
+                "spe": 31
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 252,
+                "def": 0,
+                "spa": 0,
+                "spd": 4,
+                "spe": 252
               },
               "speedStat": null
             },
             {
               "species": "Duraladon",
-              "level": null,
-              "nature": "Lv Scale -2 (71/74)",
-              "ability": "Modest",
-              "item": "Stalwart",
+              "level": "Lv Scale -2 (71/74)",
+              "nature": "Modest",
+              "ability": "Stalwart",
+              "item": "Assault Vest",
               "moves": [
-                "Assault Vest",
                 "Body Press",
                 "Flash Cannon",
-                "Thunderbolt"
+                "Thunderbolt",
+                "Dragon Pulse"
               ],
               "stats": {
-                "hp": null,
-                "atk": 85,
-                "def": 95,
-                "spa": 115,
-                "spd": 120,
-                "spe": 50
+                "hp": 85,
+                "atk": 95,
+                "def": 115,
+                "spa": 120,
+                "spd": 50,
+                "spe": 85
               },
               "ivs": {
-                "hp": null,
+                "hp": 31,
                 "atk": 31,
                 "def": 31,
                 "spa": 31,
@@ -14692,37 +14692,37 @@
                 "spe": 31
               },
               "evs": {
-                "hp": null,
-                "atk": 252,
+                "hp": 252,
+                "atk": 0,
                 "def": 0,
-                "spa": 0,
-                "spd": 252,
-                "spe": 4
+                "spa": 252,
+                "spd": 4,
+                "spe": 0
               },
               "speedStat": null
             },
             {
               "species": "Aggron",
-              "level": null,
-              "nature": "Lv Scale -2 (71/74)",
-              "ability": "Adamant",
-              "item": "Sturdy/Filter",
+              "level": "Lv Scale -2 (71/74)",
+              "nature": "Adamant",
+              "ability": "Sturdy/Filter",
+              "item": "Aggronite",
               "moves": [
-                "Aggronite",
                 "Heavy Slam",
                 "Earthquake",
-                "Fire Punch"
+                "Fire Punch",
+                "Body Press"
               ],
               "stats": {
-                "hp": null,
-                "atk": 70,
-                "def": 140,
-                "spa": 230,
-                "spd": 60,
-                "spe": 80
+                "hp": 70,
+                "atk": 140,
+                "def": 230,
+                "spa": 60,
+                "spd": 80,
+                "spe": 50
               },
               "ivs": {
-                "hp": null,
+                "hp": 31,
                 "atk": 31,
                 "def": 31,
                 "spa": 31,
@@ -14730,10 +14730,10 @@
                 "spe": 31
               },
               "evs": {
-                "hp": null,
+                "hp": 252,
                 "atk": 252,
-                "def": 252,
-                "spa": 4,
+                "def": 4,
+                "spa": 0,
                 "spd": 0,
                 "spe": 0
               },
@@ -14756,7 +14756,8 @@
               "moves": [
                 "Gyro Ball",
                 "Earthquake",
-                "Stealth Rock"
+                "Stealth Rock",
+                "Explosion"
               ],
               "stats": {
                 "hp": 67,
@@ -14793,7 +14794,8 @@
               "moves": [
                 "Dbl Iron Bash",
                 "Earthquake",
-                "Body Press"
+                "Body Press",
+                "Thunder Punch"
               ],
               "stats": {
                 "hp": 135,
@@ -14830,7 +14832,8 @@
               "moves": [
                 "Earthquake",
                 "Rock Slide",
-                "Iron Head"
+                "Iron Head",
+                "Swords Dance"
               ],
               "stats": {
                 "hp": 110,
@@ -14867,7 +14870,8 @@
               "moves": [
                 "Thunderbolt",
                 "Volt Switch",
-                "Flash Cannon"
+                "Flash Cannon",
+                "HP Fire"
               ],
               "stats": {
                 "hp": 70,
@@ -14904,7 +14908,8 @@
               "moves": [
                 "Shell Smash",
                 "Razor Shell",
-                "Cut"
+                "Cut",
+                "Sacred Sword"
               ],
               "stats": {
                 "hp": 95,
@@ -14941,7 +14946,8 @@
               "moves": [
                 "Heavy Slam",
                 "Earthquake",
-                "Fire Punch"
+                "Fire Punch",
+                "Body Press"
               ],
               "stats": {
                 "hp": 70,
@@ -14986,7 +14992,8 @@
               "moves": [
                 "Stealth Rock",
                 "Explosion",
-                "Earthquake"
+                "Earthquake",
+                "Gyro Ball"
               ],
               "stats": {
                 "hp": 75,
@@ -15023,7 +15030,8 @@
               "moves": [
                 "Dbl Iron Bash",
                 "Earthquake",
-                "Body Press"
+                "Body Press",
+                "Thunder Punch"
               ],
               "stats": {
                 "hp": 135,
@@ -15060,7 +15068,8 @@
               "moves": [
                 "Thunderbolt",
                 "Volt Switch",
-                "Flash Cannon"
+                "Flash Cannon",
+                "HP Fire"
               ],
               "stats": {
                 "hp": 70,
@@ -15097,7 +15106,8 @@
               "moves": [
                 "Shell Smash",
                 "Razor Shell",
-                "Cut"
+                "Cut",
+                "Sacred Sword"
               ],
               "stats": {
                 "hp": 95,
@@ -15134,7 +15144,8 @@
               "moves": [
                 "Swords Dance",
                 "Extreme Speed",
-                "Close Combat"
+                "Close Combat",
+                "Meteor Mash"
               ],
               "stats": {
                 "hp": 70,
@@ -15171,7 +15182,8 @@
               "moves": [
                 "Heavy Slam",
                 "Earthquake",
-                "Fire Punch"
+                "Fire Punch",
+                "Body Press"
               ],
               "stats": {
                 "hp": 70,
@@ -18993,7 +19005,7 @@
           "id": "cool-couple-ray-and-tyra-double",
           "name": "Cool Couple Ray and Tyra (Double)",
           "tmReward": null,
-          "pokepaste": null,
+          "pokepaste": "https://pokepast.es/776774e99799ddc9",
           "team": [
             {
               "species": "Nidoking",
@@ -19008,28 +19020,28 @@
                 "Flamethrower"
               ],
               "stats": {
-                "hp": null,
-                "atk": null,
-                "def": null,
-                "spa": null,
-                "spd": null,
-                "spe": null
-              },
-              "ivs": {
-                "hp": null,
-                "atk": null,
-                "def": null,
-                "spa": null,
-                "spd": null,
-                "spe": null
-              },
-              "evs": {
                 "hp": 81,
                 "atk": 102,
                 "def": 77,
                 "spa": 85,
                 "spd": 75,
                 "spe": 85
+              },
+              "ivs": {
+                "hp": 31,
+                "atk": 31,
+                "def": 31,
+                "spa": 31,
+                "spd": 31,
+                "spe": 31
+              },
+              "evs": {
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
               },
               "speedStat": null
             },
@@ -19046,22 +19058,6 @@
                 "Flamethrower"
               ],
               "stats": {
-                "hp": null,
-                "atk": null,
-                "def": null,
-                "spa": null,
-                "spd": null,
-                "spe": null
-              },
-              "ivs": {
-                "hp": null,
-                "atk": null,
-                "def": null,
-                "spa": null,
-                "spd": null,
-                "spe": null
-              },
-              "evs": {
                 "hp": 90,
                 "atk": 92,
                 "def": 87,
@@ -19069,38 +19065,21 @@
                 "spd": 85,
                 "spe": 76
               },
-              "speedStat": null
-            },
-            {
-              "species": "Bugged, This will be randomised pokemon, if you have randomised species enabled",
-              "level": null,
-              "nature": null,
-              "ability": null,
-              "item": null,
-              "moves": [],
-              "stats": {
-                "hp": null,
-                "atk": null,
-                "def": null,
-                "spa": null,
-                "spd": null,
-                "spe": null
-              },
               "ivs": {
-                "hp": null,
-                "atk": null,
-                "def": null,
-                "spa": null,
-                "spd": null,
-                "spe": null
+                "hp": 31,
+                "atk": 31,
+                "def": 31,
+                "spa": 31,
+                "spd": 31,
+                "spe": 31
               },
               "evs": {
-                "hp": null,
-                "atk": null,
-                "def": null,
-                "spa": null,
-                "spd": null,
-                "spe": null
+                "hp": 0,
+                "atk": 0,
+                "def": 0,
+                "spa": 0,
+                "spd": 0,
+                "spe": 0
               },
               "speedStat": null
             }

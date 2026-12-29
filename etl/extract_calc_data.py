@@ -2,8 +2,11 @@
 """
 Extract move + species override data from hzla/Dynamic-Calc-Decomps backup JS files.
 Produces:
-  lib/calc/radical-red-overrides.json
   lib/calc/emerald-imperium-overrides.json
+
+Radical Red is not handled here: this parser finds nothing in its backup file and
+would overwrite lib/calc/radical-red-overrides.json with empty tables. Its species
+come from the ROM, through etl/build_rr_species_overrides.js.
 """
 
 import json, re, urllib.request
@@ -16,7 +19,6 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 RAW = "https://raw.githubusercontent.com/hzla/Dynamic-Calc-Decomps/decomp/backups"
 
 FILES = {
-    "radical-red":      f"{RAW}/radrednm.js",
     "emerald-imperium": f"{RAW}/imp_1-3.js",
 }
 
@@ -168,15 +170,12 @@ EI_EXTRA_MOVES: dict = {
     "Mighty Cleave": {"basePower": 90},
 }
 
-RR_EXTRA_SPECIES: dict = {}
-RR_EXTRA_MOVES: dict   = {}
-
 
 # ─── Main ─────────────────────────────────────────────────────────────────────
 
 def main():
-    extras_species = {"radical-red": RR_EXTRA_SPECIES, "emerald-imperium": EI_EXTRA_SPECIES}
-    extras_moves   = {"radical-red": RR_EXTRA_MOVES,   "emerald-imperium": EI_EXTRA_MOVES}
+    extras_species = {"emerald-imperium": EI_EXTRA_SPECIES}
+    extras_moves   = {"emerald-imperium": EI_EXTRA_MOVES}
 
     for game, url in FILES.items():
         print(f"\n{'='*50}")

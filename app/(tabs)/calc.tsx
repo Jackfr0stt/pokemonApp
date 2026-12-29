@@ -1,5 +1,4 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   View, Text, TextInput, TouchableOpacity, ScrollView, FlatList,
   StyleSheet, Modal, Pressable, KeyboardAvoidingView, Platform, SectionList, Image,
@@ -7,14 +6,18 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import { useGame, type GameId } from '@/lib/GameContext';
-import { runCalc, isKnownSpecies, getBaseStats, getSpeciesAbilities, getAllAbilities, getAllMoves, getAllItems, getAllSpecies, getSpeciesTypes, getBaseSpeciesName, getSpeciesForms, getComputedSpeed, getComputedStats, getAbilityStatMods, getSpeciesAbility, type CalcMon, type CalcResult, type CalcField } from '@/lib/calc';
+import { runCalc, isKnownSpecies, getBaseStats, getSpeciesAbilities, getAllAbilities, getAllMoves, getAllItems, getAllSpecies, getSpeciesTypes, getBaseSpeciesName, getSpeciesForms, getComputedSpeed, getComputedStats, getMonInGame, getAbilityStatMods, getSpeciesAbility, type CalcMon, type CalcResult, type CalcField } from '@/lib/calc';
+import { trainerMonToCalcMon, liveTeam, resolveLevel, loadMaxLevel, saveMaxLevel } from '@/lib/calc/trainerMon';
 import { takePendingDefender } from '@/lib/calcStore';
 import { getGameData, type Pokemon, type Trainer } from '@/lib/data';
 import { useIsTablet } from '@/lib/layout';
 import { colors, spacing, radius, font } from '@/lib/theme';
 import Sprite from '@/components/Sprite';
 import TrainerAvatar from '@/components/TrainerAvatar';
+import MgbaSyncModal, { syncColor } from '@/components/MgbaSyncModal';
 import { loadBox, saveBox, emptyBoxMon, type BoxMon } from '@/lib/myBox';
+import { mergeBox, type LiveBattle } from '@/lib/mgba/decode';
+import { useMgbaSync, type SyncStatus } from '@/lib/mgba/useMgbaSync';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -82,24 +85,6 @@ const TERRAIN_OPTIONS = ['Electric', 'Grassy', 'Misty', 'Psychic'] as const;
 
 const EMPTY_MON = (level = 100): CalcMon => ({ species: '', level, nature: 'Hardy', evs: {} });
 
-const MAX_LEVEL_KEY = 'max_level_v1';
-
-// Resolves trainer level strings like "Lv Scale -2 (25)" or "Highest Lv -1"
-// against the player's current max level.
-function resolveLevel(level: number | string, maxLevel: number): number {
-  if (typeof level === 'number') return level;
-  const s = String(level).trim();
-  // EI: "Highest Lv", "Highest Lv -1", "Highest Lv -2", etc.
-  const eiMatch = s.match(/^Highest\s+Lv(?:\s+(-\d+))?/i);
-  if (eiMatch) return Math.max(1, maxLevel + (eiMatch[1] ? parseInt(eiMatch[1]) : 0));
-  // RR: "Lv Scale Max (...)"
-  if (/^Lv[l]?\s+Scale\s+Max/i.test(s)) return maxLevel;
-  // RR: "Lv Scale -N", "Lv Scale -N (X)", "Lv Scale -N (X/Y)", "Lvl Scale -N"
-  const rrMatch = s.match(/^Lv[l]?\s+Scale\s+(-\d+)/i);
-  if (rrMatch) return Math.max(1, maxLevel + parseInt(rrMatch[1]));
-  const parsed = parseInt(s);
-  return isNaN(parsed) ? maxLevel : parsed;
-}
 
 // ─── Weather inference ────────────────────────────────────────────────────────
 
@@ -163,41 +148,8 @@ function boxMonToCalcMon(mon: BoxMon): CalcMon {
     ivs:     mon.ivs,
     ...(mon.ability ? { ability: mon.ability } : {}),
     ...(mon.item    ? { item:    mon.item    } : {}),
-  };
-}
-
-function pokemonToCalcMon(mon: Pokemon, maxLevel: number): CalcMon {
-  const evs = {
-    hp:  mon.evs?.hp  ?? 0,
-    atk: mon.evs?.atk ?? 0,
-    def: mon.evs?.def ?? 0,
-    spa: mon.evs?.spa ?? 0,
-    spd: mon.evs?.spd ?? 0,
-    spe: mon.evs?.spe ?? 0,
-  };
-
-  const rawIvs = {
-    hp:  mon.ivs?.hp  ?? 31,
-    atk: mon.ivs?.atk ?? 31,
-    def: mon.ivs?.def ?? 31,
-    spa: mon.ivs?.spa ?? 31,
-    spd: mon.ivs?.spd ?? 31,
-    spe: mon.ivs?.spe ?? 31,
-  };
-  const allMax = STAT_KEYS.every(s => rawIvs[s] === 31);
-
-  return {
-    species: mon.species,
-    level:   resolveLevel(mon.level, maxLevel),
-    nature:  mon.nature || 'Hardy',
-    evs,
-    ivs:     allMax ? undefined : rawIvs,
-    ...(mon.ability ? { ability: mon.ability } : {}),
-    ...(mon.item    ? { item:    mon.item    } : {}),
-    ...(mon.stats?.hp != null && mon.stats?.atk != null && mon.stats?.def != null &&
-        mon.stats?.spa != null && mon.stats?.spd != null && mon.stats?.spe != null
-      ? { baseStats: mon.stats as { hp: number; atk: number; def: number; spa: number; spd: number; spe: number } }
-      : {}),
+    ...(mon.baseStats ? { baseStats: mon.baseStats } : {}),
+    ...(mon.types     ? { types:     mon.types     } : {}),
   };
 }
 
@@ -820,6 +772,8 @@ function BoxMonEditModal({
     setDraft(d => ({
       ...d,
       species: sp,
+      baseStats: undefined,
+      types: undefined,
       // Auto-fill first ability when none set yet
       ability: d.ability || (getSpeciesAbility(sp) ?? ''),
     }));
@@ -1064,16 +1018,18 @@ function BoxMonEditModal({
 // ─── My Box bar ───────────────────────────────────────────────────────────────
 
 function MyBoxBar({
-  box, activeIdx, maxLevel, onMaxLevelChange, onAdd, onLongPress, onClear, onSelectMon,
+  box, activeIdx, maxLevel, syncStatus, onMaxLevelChange, onAdd, onLongPress, onClear, onSelectMon, onSync,
 }: {
   box:               BoxMon[];
   activeIdx:         number;
   maxLevel:          number;
+  syncStatus:        SyncStatus;
   onMaxLevelChange:  (n: number) => void;
   onAdd:             () => void;
   onLongPress:       (mon: BoxMon, idx: number) => void;
   onClear:           () => void;
   onSelectMon:       (mon: BoxMon, idx: number) => void;
+  onSync:            (() => void) | null;   // null when the game has no sync support
 }) {
   const [confirmClear, setConfirmClear] = useState(false);
   const [editingLevel, setEditingLevel] = useState(false);
@@ -1104,9 +1060,9 @@ function MyBoxBar({
 
   return (
     <View style={tbSt.container}>
-      <View style={[tbSt.header, { borderBottomWidth: box.length > 0 ? StyleSheet.hairlineWidth : 0 }]}>
+      <View style={[tbSt.header, { flexWrap: 'wrap', borderBottomWidth: box.length > 0 ? StyleSheet.hairlineWidth : 0 }]}>
         <Image source={require('@/assets/trainers/rr-red.gif')} style={{ width: 36, height: 36 }} resizeMode="contain" />
-        <Text style={[tbSt.trainerName, { flex: 1 }]}>My Box</Text>
+        <Text style={[tbSt.trainerName, { flexGrow: 1 }]} numberOfLines={1}>My Box</Text>
         {editingLevel ? (
           <TextInput
             ref={levelInputRef}
@@ -1131,6 +1087,12 @@ function MyBoxBar({
             <Text style={[mbSt.clearLabel, confirmClear && mbSt.clearLabelConfirm]}>
               {confirmClear ? 'Confirm?' : 'Clear'}
             </Text>
+          </TouchableOpacity>
+        )}
+        {onSync && (
+          <TouchableOpacity onPress={onSync} style={mbSt.syncBtn} activeOpacity={0.7} accessibilityLabel="Sync with mGBA">
+            <Ionicons name="sync" size={14} color={syncColor(syncStatus)} />
+            {box.length === 0 && <Text style={[mbSt.syncLabel, { color: syncColor(syncStatus) }]}>Sync</Text>}
           </TouchableOpacity>
         )}
         <TouchableOpacity onPress={onAdd} style={tbSt.changeChip} activeOpacity={0.7}>
@@ -1369,9 +1331,9 @@ function FieldPanel({ field, onChange }: { field: CalcField; onChange: (f: CalcF
 // ─── Mon panel ───────────────────────────────────────────────────────────────
 
 function MonPanel({
-  title, mon, onChange, field,
+  title, game, mon, onChange, field,
 }: {
-  title: string; mon: CalcMon; onChange: (m: CalcMon) => void; field?: CalcField;
+  title: string; game: GameId; mon: CalcMon; onChange: (m: CalcMon) => void; field?: CalcField;
 }) {
   const [showNature, setShowNature] = useState(false);
   const trimmed = mon.species.trim();
@@ -1380,8 +1342,9 @@ function MonPanel({
     isKnownSpecies(trimmed)  ? 'known'   :
                                'unknown';
 
-  const knownBase  = speciesState === 'known' ? getBaseStats(trimmed) : null;
-  const computed   = speciesState !== 'empty' ? getComputedStats(mon) : null;
+  const inGame     = useMemo(() => getMonInGame(game, mon), [game, mon]);
+  const knownBase  = speciesState === 'known' ? inGame.baseStats ?? getBaseStats(trimmed) : null;
+  const computed   = speciesState !== 'empty' ? getComputedStats(inGame) : null;
   const abMods     = getAbilityStatMods(mon, field);
   const buff       = NATURE_BUFF[mon.nature];
   const nerf       = NATURE_NERF[mon.nature];
@@ -1421,7 +1384,7 @@ function MonPanel({
   const forms          = useMemo(() => speciesState === 'known' ? getSpeciesForms(trimmed) : [], [trimmed, speciesState]);
   const baseSpecies    = useMemo(() => speciesState === 'known' ? getBaseSpeciesName(trimmed) : trimmed, [trimmed, speciesState]);
   const defaultTypes   = useMemo(() => speciesState === 'known' ? getSpeciesTypes(trimmed)    : [], [trimmed, speciesState]);
-  const activeTypes    = mon.types ?? defaultTypes;
+  const activeTypes    = inGame.types ?? defaultTypes;
   const typesOverridden = mon.types !== undefined;
 
   function formLabel(formName: string): string {
@@ -1482,7 +1445,7 @@ function MonPanel({
             <TouchableOpacity
               key={f}
               style={mpSt.formChip}
-              onPress={() => onChange({ ...mon, species: f, types: undefined })}
+              onPress={() => onChange({ ...mon, species: f, baseStats: undefined, types: undefined })}
               activeOpacity={0.7}
             >
               <Sprite species={f} size={28} />
@@ -1802,9 +1765,9 @@ function ResultCard({ result }: { result: CalcResult }) {
 
 // ─── Speed bar ───────────────────────────────────────────────────────────────
 
-function SpeedBar({ atk, def }: { atk: CalcMon; def: CalcMon }) {
-  const atkSpe = getComputedSpeed(atk);
-  const defSpe = getComputedSpeed(def);
+function SpeedBar({ game, atk, def }: { game: GameId; atk: CalcMon; def: CalcMon }) {
+  const atkSpe = getComputedSpeed(getMonInGame(game, atk));
+  const defSpe = getComputedSpeed(getMonInGame(game, def));
   if (!atkSpe || !defSpe) return null;
 
   const faster = atkSpe > defSpe ? 'atk' : atkSpe < defSpe ? 'def' : 'tie';
@@ -1852,15 +1815,12 @@ export default function CalcScreen() {
   const [maxLevel, setMaxLevel] = useState(100);
 
   useEffect(() => {
-    AsyncStorage.getItem(MAX_LEVEL_KEY).then(v => {
-      const n = v ? parseInt(v) : NaN;
-      if (!isNaN(n) && n >= 1 && n <= 100) setMaxLevel(n);
-    });
+    loadMaxLevel().then(setMaxLevel);
   }, []);
 
   function onMaxLevelChange(n: number) {
     setMaxLevel(n);
-    AsyncStorage.setItem(MAX_LEVEL_KEY, String(n));
+    saveMaxLevel(n);
   }
 
   const [atk,   setAtk]   = useState<CalcMon>(EMPTY_MON());
@@ -1883,9 +1843,50 @@ export default function CalcScreen() {
   const [activeBoxIdx, setActiveBoxIdx] = useState<number>(-1);
   const [editTarget,   setEditTarget]   = useState<{ mon: BoxMon | null; idx: number | null } | null>(null);
 
-  useEffect(() => { loadBox().then(setBox); }, []);
+  const [boxLoaded,    setBoxLoaded]    = useState(false);
+  const [showSync,     setShowSync]     = useState(false);
+
+  useEffect(() => { loadBox().then(b => { setBox(b); setBoxLoaded(true); }); }, []);
 
   function persistBox(next: BoxMon[]) { setBox(next); saveBox(next); }
+
+  // Live box from mGBA (Radical Red only)
+  const sync = useMgbaSync(
+    game === 'radical-red' && boxLoaded,
+    (inGame, gone, hidden) => {
+      const next = mergeBox(box, inGame, gone, hidden);
+      if (next === box) return;
+      persistBox(next);
+      if (activeBoxIdx < 0) return;
+      // Positions can shift, so follow the selected Pokémon by id
+      const active = box[activeBoxIdx];
+      const newIdx = next.findIndex(m => m.id === active.id);
+      setActiveBoxIdx(newIdx);
+      if (newIdx >= 0 && next[newIdx] !== active) setAtk(boxMonToCalcMon(next[newIdx]));
+    },
+    () => box.filter(m => m.synced !== undefined).map(m => m.id),
+    followBattle,
+  );
+
+  // Select the trainer being fought, then whichever of their Pokémon is out.
+  // Only changes in the game do this, so a choice made here lasts until the next one.
+  const lastBattle = useRef<{ number: number; active: number; following: boolean } | null>(null);
+  function followBattle(battle: LiveBattle | null) {
+    const last = lastBattle.current;
+    if (!battle) { lastBattle.current = null; return; }
+    if (last?.number !== battle.number) {
+      const location = getGameData(game).locations.find(l => l.id === battle.locationId);
+      const trainer  = location?.trainers.find(t => t.id === battle.trainerId);
+      if (!location || !trainer) return;
+      const listed = [...trainer.team, ...(trainer.partner?.team ?? [])].filter(m => m.species);
+      applyTrainer({ trainer: { ...trainer, team: liveTeam(game, listed, battle.team) }, locationId: location.id, locationName: location.name }, battle.active);
+      setField(f => ({ ...f, format: battle.double ? 'Doubles' : 'Singles' }));
+      lastBattle.current = { number: battle.number, active: battle.active, following: true };
+    } else if (last.active !== battle.active) {
+      last.active = battle.active;
+      if (last.following && trainerTeam[battle.active]) applyTeamMon(trainerTeam[battle.active], battle.active);
+    }
+  }
 
   function openAdd()                          { setEditTarget({ mon: null, idx: null }); }
   function openEdit(mon: BoxMon, idx: number) { setEditTarget({ mon, idx }); }
@@ -1904,6 +1905,7 @@ export default function CalcScreen() {
   function handleDeleteMon() {
     const idx  = editTarget!.idx!;
     const next = box.filter((_, i) => i !== idx);
+    if (sync.enabled && box[idx].synced !== undefined) sync.hide(box[idx].id);
     persistBox(next);
     if (idx === activeBoxIdx)      setActiveBoxIdx(-1);
     else if (idx < activeBoxIdx)   setActiveBoxIdx(activeBoxIdx - 1);
@@ -1911,6 +1913,7 @@ export default function CalcScreen() {
   }
 
   function handleClearBox() {
+    if (sync.enabled) sync.disconnect();   // otherwise the box would refill at once
     persistBox([]);
     setActiveBoxIdx(-1);
     setAtk(EMPTY_MON());
@@ -1933,7 +1936,7 @@ export default function CalcScreen() {
       setAtkSlots([m[0] || '', m[1] || '', m[2] || '', m[3] || '']);
       setAtkCrits([...NO_CRITS]);
     }
-  }, [activeBoxIdx, box]);  // eslint-disable-line react-hooks/exhaustive-deps
+  }, [activeBoxMon]);
 
   // Sync trainer mon moves → defSlots when trainer mon changes
   useEffect(() => {
@@ -1944,12 +1947,13 @@ export default function CalcScreen() {
     }
   }, [selectedMonIdx, selectedTrainer]);  // eslint-disable-line react-hooks/exhaustive-deps
 
-  function applyTrainer(ft: FlatTrainer) {
+  function applyTrainer(ft: FlatTrainer, idx = 0) {
+    if (lastBattle.current) lastBattle.current.following = false;
     setSelectedTrainer(ft);
     const team = ft.trainer.team.filter(m => m.species);
     if (team.length > 0) {
-      setSelectedMonIdx(0);
-      setDef(pokemonToCalcMon(team[0], maxLevel));
+      setSelectedMonIdx(idx);
+      setDef(trainerMonToCalcMon(game, team[idx], resolveLevel(team[idx].level, maxLevel)));
     }
     const hint = inferWeatherFromTrainer(ft);
     if (hint.weather !== undefined || hint.terrain !== undefined) {
@@ -1963,7 +1967,7 @@ export default function CalcScreen() {
 
   function applyTeamMon(mon: Pokemon, idx: number) {
     setSelectedMonIdx(idx);
-    setDef(pokemonToCalcMon(mon, maxLevel));
+    setDef(trainerMonToCalcMon(game, mon, resolveLevel(mon.level, maxLevel)));
   }
 
   // Pick up any defender pre-filled from the trainer detail screen
@@ -2056,7 +2060,9 @@ export default function CalcScreen() {
             box={box}
             activeIdx={activeBoxIdx}
             maxLevel={maxLevel}
+            syncStatus={sync.status}
             onMaxLevelChange={onMaxLevelChange}
+            onSync={game === 'radical-red' ? () => setShowSync(true) : null}
             onAdd={openAdd}
             onLongPress={openEdit}
             onClear={handleClearBox}
@@ -2074,6 +2080,7 @@ export default function CalcScreen() {
           />
           <MonPanel
             title="⚔ Attacker"
+            game={game}
             mon={atk}
             onChange={m => { setAtk(m); setActiveBoxIdx(-1); }}
             field={field}
@@ -2089,7 +2096,7 @@ export default function CalcScreen() {
             <Text style={styles.swapLabel}>Swap</Text>
           </TouchableOpacity>
 
-          {atk.species.trim() && def.species.trim() && <SpeedBar atk={atk} def={def} />}
+          {atk.species.trim() && def.species.trim() && <SpeedBar game={game} atk={atk} def={def} />}
 
           {selectedResult ? (
             <ResultCard result={selectedResult} />
@@ -2122,6 +2129,7 @@ export default function CalcScreen() {
           />
           <MonPanel
             title="🛡 Defender"
+            game={game}
             mon={def}
             onChange={m => setDef(m)}
             field={field}
@@ -2139,6 +2147,18 @@ export default function CalcScreen() {
         onSave={handleSaveMon}
         onDelete={editTarget?.idx !== null ? handleDeleteMon : null}
         onClose={closeEdit}
+      />
+
+      <MgbaSyncModal
+        visible={showSync}
+        host={sync.host}
+        enabled={sync.enabled}
+        embedded={sync.embedded}
+        status={sync.status}
+        count={sync.count}
+        onConnect={sync.connect}
+        onDisconnect={sync.disconnect}
+        onClose={() => setShowSync(false)}
       />
 
       <TrainerPickerSheet
@@ -2418,6 +2438,15 @@ const mbSt = StyleSheet.create({
   },
   clearLabel:        { color: colors.types.fire, fontSize: 11, fontWeight: font.medium },
   clearLabelConfirm: { color: '#fff' },
+  syncBtn:   {
+    flexDirection: 'row', alignItems: 'center', gap: 3,
+    paddingHorizontal: spacing.sm, paddingVertical: 4,
+    backgroundColor: colors.surface,
+    borderRadius: radius.full,
+    borderWidth: 1, borderColor: colors.border,
+    marginRight: spacing.xs,
+  },
+  syncLabel: { fontSize: 11, fontWeight: font.medium },
   levelPill: {
     flexDirection: 'row', alignItems: 'center', gap: 3,
     paddingHorizontal: spacing.sm, paddingVertical: 4,

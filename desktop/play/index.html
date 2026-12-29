@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Radical Red Companion</title>
+  <link rel="stylesheet" href="/play/play.css">
+</head>
+<body>
+  <main id="game">
+    <div id="screen">
+      <canvas id="canvas" width="240" height="160" tabindex="0" aria-label="Game screen"></canvas>
+      <div id="start">
+        <h1>Radical Red Companion</h1>
+        <p id="message">Starting…</p>
+        <button id="open" class="primary" hidden>Open ROM</button>
+        <p id="hint" hidden>The save next to your ROM is copied. Your original is never changed.</p>
+      </div>
+    </div>
+    <div id="bar">
+      <button id="pause" disabled>Pause</button>
+      <label>Speed
+        <select id="speed" disabled>
+          <option value="1">1×</option><option value="2">2×</option><option value="3">3×</option>
+          <option value="4">4×</option><option value="6">6×</option>
+        </select>
+      </label>
+      <button id="save-state" disabled>Save state</button>
+      <button id="load-state" disabled>Load state</button>
+      <label>Volume <input id="volume" type="range" min="0" max="100" value="60"></label>
+      <span class="gap"></span>
+      <button id="open-other">Open ROM</button>
+      <button id="import" disabled>Use another save</button>
+      <button id="saves">Save folder</button>
+      <button id="fullscreen">Full screen</button>
+    </div>
+    <p id="keys"><b>Arrows</b> move <b>X</b> A <b>Z</b> B <b>A</b> L <b>S</b> R <b>Enter</b> Start <b>Backspace</b> Select <b>Space</b> hold for 3×. Controllers work too.</p>
+  </main>
+  <div id="divider" role="separator" aria-orientation="vertical" aria-label="Resize"></div>
+  <section id="side"></section>
+  <div id="toast" role="status"></div>
+  <script type="module" src="/play/play.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "name": "radical-red-companion",
+  "productName": "Radical Red Companion",
+  "version": "0.1.0",
+  "description": "Radical Red with the damage calculator beside it",
+  "author": "Jackfr0stt",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "web": "cd .. && expo export --platform web --output-dir desktop/web",
+    "exe": "electron-builder --win portable --x64 --publish never",
+    "build": "npm run web && npm run exe"
+  },
+  "dependencies": {
+    "@thenick775/mgba-wasm": "2.7.1"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.personal.pokemonapp.desktop",
+    "files": ["main.js", "preload.js", "icon.png", "play/**", "web/**", "!**/*.map"],
+    "directories": { "output": "release" },
+    "electronLanguages": ["en-US"],
+    "win": { "icon": "icon.png", "signAndEditExecutable": false },
+    "portable": { "artifactName": "Radical Red Companion.exe", "splashImage": "splash.bmp" }
+  }
+}

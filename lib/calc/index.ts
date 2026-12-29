@@ -6,6 +6,7 @@ const gen9 = Generations.get(9);  // fallback for Gen 9 mons and Hisuian forms
 
 import eiOverrides from './emerald-imperium-overrides.json';
 import rrOverrides from './radical-red-overrides.json';
+import fangameStones from './fangame-mega-stones.json';
 
 // ─── Public types ─────────────────────────────────────────────────────────────
 
@@ -228,6 +229,8 @@ const SPECIES_NAME_MAP: Record<string, string> = {
   'Mega Lucario':          'Lucario-Mega',
   'Mega Mewtwo X':         'Mewtwo-Mega-X',
   'Mega Mewtwo Y':         'Mewtwo-Mega-Y',
+  'Ampharos Mega':         'Ampharos-Mega',
+  'Charizard-Mega X':      'Charizard-Mega-X',
   // Urshifu — base form is Single Strike; Rapid Strike is the alternate
   'Urshifu R':             'Urshifu-Rapid-Strike',
   'Urshifu S':             'Urshifu',               // Single Strike = base
@@ -253,7 +256,7 @@ const SPECIES_NAME_MAP: Record<string, string> = {
   'Centiskorch-Sevii Mega':'Centiskorch-Sevii-Mega',
 };
 
-function normalizeSpeciesName(species: string): string {
+export function normalizeSpeciesName(species: string): string {
   return SPECIES_NAME_MAP[species] ?? species;
 }
 
@@ -317,7 +320,9 @@ function applySpeciesOverride(mon: CalcMon, game: GameId): CalcMon {
   const species = normalizeSpeciesName(mon.species);
   const normalized = species !== mon.species ? { ...mon, species } : mon;
 
-  const spOv = getSpeciesOverride(game, species);
+  // Forms the dex lacks (Pikachu-Surfing, Dialga-Primal) are listed under their own name
+  const ownOv = game === 'radical-red' ? getSpeciesOverride(game, mon.species) : undefined;
+  const spOv  = ownOv ?? getSpeciesOverride(game, species);
 
   // When caller already supplied baseStats (e.g. trainer mon with explicit stats),
   // skip stat resolution but still fill in types from game overrides / dex if absent.
@@ -370,7 +375,57 @@ function applySpeciesOverride(mon: CalcMon, game: GameId): CalcMon {
   };
 }
 
+/** The Pokémon with the stats and types the selected game gives it, as used for damage. */
+export function getMonInGame(game: GameId, mon: CalcMon): CalcMon {
+  return applySpeciesOverride(mon, game);
+}
+
 type PokemonOpts = ConstructorParameters<typeof Pokemon>[2];
+
+/** Dex entry to take weight etc. from. Custom formes fall back to their base species. */
+function findSpecies(species: string) {
+  const id = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '') as any;
+  for (const name of [species, species.split('-')[0]]) {
+    const entry = gen.species.get(id(name)) ?? gen9.species.get(id(name));
+    if (entry) return entry;
+  }
+  return gen.species.get(id('Ditto'))!;
+}
+
+/**
+ * Gen 8 data in which this mon's species has exactly the given stats and types.
+ * The `overrides` option can't do this: it merges type arrays slot by slot, so a
+ * dual type changed to a single type would keep its old second type.
+ */
+function genWithSpecies(mon: CalcMon): typeof gen {
+  const base = findSpecies(mon.species);
+  const entry = {
+    ...base,
+    name: mon.species,
+    ...(mon.types ? { types: mon.types } : {}),
+    // The app doesn't know genders, so keep Rivalry neutral
+    ...(mon.baseStats ? { baseStats: mon.baseStats, gender: 'N' } : {}),
+    // Without this the library falls back to the species' first ability
+    ...(mon.baseStats || mon.abilityIgnored ? { abilities: { 0: '' } } : {}),
+  };
+  return Object.create(gen, { species: { value: { get: () => entry } } });
+}
+
+const FANGAME_STONES = fangameStones as Record<string, string>;
+export const isMegaStone = (item: string) => /ite( [XYDO])?$/i.test(item) && item !== 'Eviolite';
+
+/**
+ * Gen 8 data that also knows the defender's item. The library's Knock Off code
+ * crashes on items it has never heard of, such as fangame Mega Stones.
+ */
+function genWithItem(defender: CalcMon): typeof gen {
+  const item = defender.item ?? '';
+  const holder = defender.species.split('-')[0];
+  const isOwnStone = isMegaStone(item) &&
+    (defender.species.includes('-Mega') || FANGAME_STONES[item] === holder || (item === 'Applite' && holder === 'Flapple'));
+  const unknown = { name: item, ...(isOwnStone ? { megaEvolves: holder } : {}) };
+  return Object.create(gen, { items: { value: { get: (id: any) => gen.items.get(id) ?? unknown } } });
+}
 
 function buildPokemon(mon: CalcMon): Pokemon {
   const opts: PokemonOpts = {
@@ -384,25 +439,17 @@ function buildPokemon(mon: CalcMon): Pokemon {
     ...(mon.status  ? { status:  mon.status  as any } : {}),
   };
 
-  const speciesName = mon.baseStats ? 'Ditto' : mon.species;
-
-  // Apply baseStats and/or type overrides — type override works even for known species
-  const overridesObj: Record<string, unknown> = {};
-  if (mon.baseStats) overridesObj.baseStats = mon.baseStats;
-  if (mon.types)     overridesObj.types     = mon.types;
-  if (Object.keys(overridesObj).length > 0) {
-    (opts as Record<string, unknown>).overrides = overridesObj;
-  }
+  const monGen = mon.baseStats || mon.types || mon.abilityIgnored ? genWithSpecies(mon) : gen;
 
   // Build once to get maxHP when a curHP% is set
   if (mon.curHP !== undefined && mon.curHP < 100) {
-    const temp   = new Pokemon(gen, speciesName, opts);
+    const temp   = new Pokemon(monGen, mon.species, opts);
     const maxHp  = temp.maxHP();
     const actual = Math.max(1, Math.round((mon.curHP / 100) * maxHp));
-    return new Pokemon(gen, speciesName, { ...opts, curHP: actual });
+    return new Pokemon(monGen, mon.species, { ...opts, curHP: actual });
   }
 
-  return new Pokemon(gen, speciesName, opts);
+  return new Pokemon(monGen, mon.species, opts);
 }
 
 // ─── Public API ───────────────────────────────────────────────────────────────
@@ -486,7 +533,7 @@ export function runCalc(
       },
     } as any);
 
-    const result = calculate(gen, atkPoke, defPoke, move, calcField);
+    const result = calculate(genWithItem(applySpeciesOverride(defMon, game)), atkPoke, defPoke, move, calcField);
 
     let dmg   = result.damage as number[];
     const defHp = defPoke.maxHP();
@@ -636,6 +683,28 @@ export function getBaseSpeciesName(species: string): string {
   } catch { return species; }
 }
 
+/**
+ * The Mega form a trainer's Pokémon battles in, or the species unchanged. The
+ * docs mostly give the base name with the Mega's stats, so match on those first.
+ */
+export function getMegaForm(game: GameId, species: string, item?: string | null, stats?: CalcMon['baseStats']): string {
+  const base = normalizeSpeciesName(species);
+  if (base.includes('-Mega')) return base;
+  if (!item || !isMegaStone(item)) return species;
+
+  const custom = (getOverrides(game)?.species ?? {}) as Record<string, { baseStats?: Partial<NonNullable<CalcMon['baseStats']>> }>;
+  const names  = new Set([...[...gen.species].map(s => s.name as string), ...Object.keys(custom)]);
+  const forms  = [...names].filter(n => n.startsWith(`${base}-Mega`) || (n.startsWith(`${base}-`) && n.endsWith('-Mega')));
+  const sameStats = (form: string) => {
+    const own = { ...getBaseStats(form), ...custom[form]?.baseStats } as Record<string, number>;
+    return !!stats && Object.entries(stats).every(([k, v]) => own[k] === v);
+  };
+  const letter = item.match(/ ([XY])$/)?.[1];
+  return forms.find(sameStats)
+    ?? forms.find(f => letter && f.endsWith(`-${letter}`))
+    ?? (forms.length === 1 ? forms[0] : species);
+}
+
 /** All alternate forms for a species family, excluding the current form */
 export function getSpeciesForms(species: string): string[] {
   try {
@@ -657,7 +726,7 @@ export function getAllMoves(): string[] {
 
 let _allItems: string[] | null = null;
 export function getAllItems(): string[] {
-  if (!_allItems) _allItems = [...gen.items].map(i => i.name).sort();
+  if (!_allItems) _allItems = [...new Set([...[...gen.items].map(i => i.name), ...Object.keys(fangameStones)])].sort();
   return _allItems;
 }
 

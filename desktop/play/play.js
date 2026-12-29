@@ -1,0 +1,228 @@
+import { GameMemory } from './game-memory.js';
+
+const $ = id => document.getElementById(id);
+const canvas = $('canvas');
+const HOLD_SPEED = 3;
+const SAVE_CHECK_MS = 2000;
+
+// The emulator keeps its memory to itself, so note it when it is created
+let emulatorMemory;
+const RealMemory = WebAssembly.Memory;
+WebAssembly.Memory = function (options) { return emulatorMemory = new RealMemory(options); };
+WebAssembly.Memory.prototype = RealMemory.prototype;
+
+// Controllers are handled below, with one known layout
+const getGamepads = navigator.getGamepads.bind(navigator);
+navigator.getGamepads = () => [];
+
+let emulator, saveFile, lastSave, running = false, paused = false, speed = 1;
+const memory = new GameMemory(() => new Uint8Array(emulatorMemory.buffer));
+
+// Read by the calculator (lib/mgba/embedded.ts)
+window.embeddedGame = {
+  snapshot: () => running ? memory.snapshot() : { ok: false, error: 'no-game' },
+};
+const app = document.createElement('iframe');
+app.src = '/calc';
+app.title = 'Calculator';
+$('side').append(app);
+
+let toastTimer;
+function toast(text) {
+  $('toast').textContent = text;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 5000);
+}
+const friendly = error => String(error?.message ?? error).replace(/^Error invoking remote method '[^']*': (Error: )?/, '');
+
+// ─── Loading and saving ──────────────────────────────────────────────────────
+
+function loadIntoEmulator(name, rom, save) {
+  if (running) emulator.quitGame();
+  running = false;
+  memory.reset();
+  const { savePath } = emulator.filePaths();
+  // Kept out of /data, which the browser would store a second copy of
+  if (!emulator.FS.analyzePath('/rom').exists) emulator.FS.mkdir('/rom');
+  if (rom) {
+    for (const old of emulator.FS.readdir('/rom')) if (!old.startsWith('.')) emulator.FS.unlink(`/rom/${old}`);
+    emulator.FS.writeFile(`/rom/${name}.gba`, rom);
+  }
+  saveFile = `${savePath}/${name}.sav`;
+  if (save) emulator.FS.writeFile(saveFile, save);
+  else if (emulator.FS.analyzePath(saveFile).exists) emulator.FS.unlink(saveFile);
+  lastSave = save;
+  if (!emulator.loadGame(`/rom/${name}.gba`, saveFile)) throw new Error('The emulator could not start that game.');
+
+  running = true;
+  setPaused(false);
+  emulator.setVolume($('volume').value / 100);
+  applySpeed();
+  $('start').hidden = true;
+  for (const id of ['pause', 'speed', 'save-state', 'load-state', 'import']) $(id).disabled = false;
+  canvas.focus();
+}
+
+let current;
+async function open(getRom) {
+  try {
+    await window.flushSave();
+    const picked = await getRom();
+    if (!picked) return false;
+    current = picked.name;
+    loadIntoEmulator(picked.name, picked.rom, picked.save);
+    if (picked.importedFrom) toast('Your save was copied. This app plays on the copy.');
+    return true;
+  } catch (error) {
+    showStart(friendly(error));
+    return false;
+  }
+}
+
+function showStart(text) {
+  if (running) return toast(text);
+  $('message').textContent = text;
+  $('start').hidden = $('open').hidden = $('hint').hidden = false;
+}
+
+const same = (a, b) => a && b && a.length === b.length && a.every((byte, i) => byte === b[i]);
+
+/** Writes the game's save to disk if it changed. Also called when closing. */
+window.flushSave = async () => {
+  if (!running) return;
+  const save = emulator.getSave();
+  if (!save?.length || same(save, lastSave)) return;
+  const copy = save.slice();
+  if (await window.desktop.writeSave(copy)) lastSave = copy;
+};
+setInterval(() => window.flushSave().catch(error => toast(`Could not write your save: ${friendly(error)}`)), SAVE_CHECK_MS);
+
+// ─── Controls ────────────────────────────────────────────────────────────────
+
+const KEYS = {
+  X: 'A', Z: 'B', A: 'L', S: 'R', Return: 'Start', Backspace: 'Select',
+  Up: 'Up', Down: 'Down', Left: 'Left', Right: 'Right',
+};
+
+function setPaused(value) {
+  paused = value;
+  if (paused) emulator.pauseGame(); else emulator.resumeGame();
+  $('pause').textContent = paused ? 'Resume' : 'Pause';
+}
+
+const holding = new Set();   // what is holding fast-forward: 'key', 'pad'
+function applySpeed() {
+  if (running) emulator.setFastForwardMultiplier(holding.size ? Math.max(HOLD_SPEED, speed) : speed);
+}
+function hold(source, on) {
+  if (holding.has(source) === on) return;
+  if (on) holding.add(source); else holding.delete(source);
+  applySpeed();
+}
+
+addEventListener('keydown', event => {
+  if (event.code === 'F11') { event.preventDefault(); window.desktop.fullscreen(); }
+  if (event.code === 'Space' && event.target === canvas) { event.preventDefault(); hold('key', true); }
+});
+addEventListener('keyup', event => { if (event.code === 'Space') hold('key', false); });
+addEventListener('blur', () => hold('key', false));
+
+$('open').onclick = $('open-other').onclick = () => open(window.desktop.openRom);
+$('pause').onclick = () => { setPaused(!paused); canvas.focus(); };
+$('speed').onchange = event => { speed = Number(event.target.value); applySpeed(); canvas.focus(); };
+$('volume').oninput = event => emulator?.setVolume(event.target.value / 100);
+$('volume').onchange = () => canvas.focus();
+$('saves').onclick = () => window.desktop.showSaves();
+$('fullscreen').onclick = () => { window.desktop.fullscreen(); canvas.focus(); };
+$('save-state').onclick = async () => {
+  const ok = emulator.saveState(1);
+  if (ok) await emulator.FSSync();
+  toast(ok ? 'State saved.' : 'Could not save the state.');
+  canvas.focus();
+};
+$('load-state').onclick = () => {
+  if (!emulator.loadState(1)) toast('There is no saved state for this game yet.');
+  canvas.focus();
+};
+$('import').onclick = async () => {
+  try {
+    await window.flushSave();
+    const save = await window.desktop.importSave();
+    if (!save) return;
+    loadIntoEmulator(current, null, save);
+    toast('Now playing on a copy of that save. The previous one was backed up.');
+  } catch (error) { toast(friendly(error)); }
+};
+canvas.onpointerdown = () => canvas.focus();
+
+// Standard controller layout: A/B, bumpers, right trigger for speed
+const PAD = { 0: 'A', 1: 'B', 4: 'L', 5: 'R', 8: 'Select', 9: 'Start', 12: 'Up', 13: 'Down', 14: 'Left', 15: 'Right' };
+const RIGHT_TRIGGER = 7, STICK = 0.4;
+let padDown = new Set();
+function readPads() {
+  const down = new Set();
+  let fast = false;
+  for (const pad of getGamepads()) {
+    if (!pad) continue;
+    for (const [button, name] of Object.entries(PAD)) if (pad.buttons[button]?.pressed) down.add(name);
+    const [x = 0, y = 0] = pad.axes;
+    if (x < -STICK) down.add('Left'); else if (x > STICK) down.add('Right');
+    if (y < -STICK) down.add('Up'); else if (y > STICK) down.add('Down');
+    fast ||= (pad.buttons[RIGHT_TRIGGER]?.value ?? 0) > 0.5;
+  }
+  if (running) {
+    for (const name of down) if (!padDown.has(name)) emulator.buttonPress(name);
+    for (const name of padDown) if (!down.has(name)) emulator.buttonUnpress(name);
+    padDown = down;
+    hold('pad', fast);
+  }
+  requestAnimationFrame(readPads);
+}
+
+// ─── Layout ──────────────────────────────────────────────────────────────────
+
+function fitScreen() {
+  const { clientWidth, clientHeight } = $('screen');
+  const width = Math.min(clientWidth, clientHeight * 1.5);
+  canvas.style.width = `${width}px`;
+  canvas.style.height = `${width / 1.5}px`;
+}
+new ResizeObserver(fitScreen).observe($('screen'));
+
+const divider = $('divider'), side = $('side');
+side.style.width = localStorage.getItem('sideWidth') ?? '';
+divider.onpointerdown = event => {
+  divider.setPointerCapture(event.pointerId);
+  divider.classList.add('dragging');
+  document.body.classList.add('dragging-divider');
+};
+divider.onpointermove = event => {
+  if (!divider.hasPointerCapture(event.pointerId)) return;
+  const percent = Math.min(70, Math.max(25, (1 - event.clientX / innerWidth) * 100));
+  side.style.width = `${percent.toFixed(1)}%`;
+};
+divider.onlostpointercapture = () => {
+  divider.classList.remove('dragging');
+  document.body.classList.remove('dragging-divider');
+  localStorage.setItem('sideWidth', side.style.width);
+};
+
+// ─── Start ───────────────────────────────────────────────────────────────────
+
+try {
+  const { default: createEmulator } = await import('/mgba/mgba.wrapper.js');
+  emulator = await createEmulator({ canvas });
+  WebAssembly.Memory = RealMemory;
+  await emulator.FSInit();
+  emulator.setCoreSettings({
+    // Saves are handled here; an automatic state would undo a newly imported save
+    autoSaveStateEnable: false, restoreAutoSaveStateOnLoad: false, rewindEnable: false,
+    allowOpposingDirections: false,
+  });
+  for (const [key, button] of Object.entries(KEYS)) emulator.bindKey(key, button);
+  readPads();
+  if (!await open(window.desktop.lastRom)) showStart($('message').textContent === 'Starting…' ? 'Open your Radical Red 4.1 ROM to play.' : $('message').textContent);
+} catch (error) {
+  showStart(`The emulator could not start: ${friendly(error)}`);
+}

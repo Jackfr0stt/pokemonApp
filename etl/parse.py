@@ -62,13 +62,39 @@ RR_ST = 6   # column stride per Pokémon
 
 SPECIES_KW  = {"pokémon :", "pokemon :", "pokémon:", "pokemon:"}
 LEVEL_KW    = {"level :", "level:"}
-NATURE_KW   = {"nature:"}
+NATURE_KW   = {"nature :", "nature:"}
 ABILITY_KW  = {"ability :", "ability:"}
 ITEM_KW     = {"item :", "item:"}
 MOVES_KW    = {"moves :", "moves:"}
 PASTE_KW    = {"poképaste :", "pokepaste :", "poke paste :", "poképaste:", "pokepaste:", "poke paste:"}
 TYPES_KW    = {"types:"}
 ALL_KW      = SPECIES_KW | LEVEL_KW | NATURE_KW | ABILITY_KW | ITEM_KW | MOVES_KW | PASTE_KW | TYPES_KW
+
+
+def rr_rows_by_stat(block_rows, lc, sc):
+    """Find a block's rows by their stat label ("HP:", "Atk: +", ...).
+
+    Each field shares its row with a fixed stat, so this still works where the
+    sheet has its field labels missing or shifted (e.g. Jasmine 1).
+    """
+    at = {}
+    for idx, row in enumerate(block_rows):
+        if idx and (get(row, lc) or "").lower() in SPECIES_KW:
+            break
+        key = (get(row, sc) or "").split(":")[0].strip().lower()
+        if key and key not in at:
+            at[key] = idx
+    order = ["base stat", "hp", "atk", "def", "spa", "spd", "spe"]
+    if any(k not in at for k in order):
+        return None
+    start = at["base stat"]
+    if [at[k] - start for k in order] != list(range(7)):
+        return None
+    moves = block_rows[start + 4:start + 7]
+    # The fourth move sits next to the speed stat
+    if at.get("speed stat") == start + 7:
+        moves.append(block_rows[start + 7])
+    return (*block_rows[start:start + 4], moves)
 
 
 def rr_parse_block(block_rows, n_pokemon, lc=RR_LC, dc=RR_DC, st=RR_ST):
@@ -96,6 +122,8 @@ def rr_parse_block(block_rows, n_pokemon, lc=RR_LC, dc=RR_DC, st=RR_ST):
             moves_rows = [row]; in_moves = True
         elif lk in PASTE_KW:
             val = get(row, dc)
+            if val and val.startswith("pokepast.es/"):
+                val = "https://" + val
             if val and val.startswith("http"):
                 pokepaste = val
             in_moves = False
@@ -108,6 +136,10 @@ def rr_parse_block(block_rows, n_pokemon, lc=RR_LC, dc=RR_DC, st=RR_ST):
         else:
             in_moves = False
 
+    by_stat = rr_rows_by_stat(block_rows, lc, dc + 2)
+    if by_stat:
+        level_row, nature_row, ability_row, item_row, moves_rows = by_stat
+
     team = []
     for i in range(n_pokemon):
         col  = dc + i * st
@@ -117,7 +149,8 @@ def rr_parse_block(block_rows, n_pokemon, lc=RR_LC, dc=RR_DC, st=RR_ST):
         ec   = col + 5  # EVs
 
         species_raw = get(species_row, col)
-        if not species_raw:
+        # "Bugged, This will be randomised pokemon..." is a note, not a Pokémon
+        if not species_raw or species_raw.lower().startswith("bugged"):
             continue
 
         # Remove "(Lead Slot X)" / "(Lead)" annotations that appear in double-battle cells
@@ -157,6 +190,11 @@ def rr_parse_block(block_rows, n_pokemon, lc=RR_LC, dc=RR_DC, st=RR_ST):
                 stats[stat_key] = try_int(get(src_row, bc))
                 ivs[stat_key]   = try_int(get(src_row, ic))
                 evs[stat_key]   = try_int(get(src_row, ec))
+
+        # Ray and Tyra: the base stats are typed in the EVs column, with no IVs or EVs
+        if len(evs) == 6 and all(evs.values()) \
+                and all(v is None for v in [*stats.values(), *ivs.values()]):
+            stats, ivs, evs = evs, {k: 31 for k in evs}, {k: 0 for k in evs}
 
         moves = [mv for mrow in moves_rows if (mv := get(mrow, col))]
 
@@ -487,6 +525,10 @@ EI_ALL_KW     = (EI_SPECIES_KW | EI_LEVEL_KW | EI_NATURE_KW | EI_ABILITY_KW |
                  EI_ITEM_KW | EI_MOVES_KW | EI_PASTE_KW | {"types:"})
 
 
+# Speed notes like "Sun Up: 288 (390)" that sit where species names go
+EI_SPEED_NOTE = re.compile(r"^(sun up|snow up|booster):", re.IGNORECASE)
+
+
 def ei_parse_stat(raw):
     """Parse 'HP: 80' → ('hp', 80).  Returns (None, None) on failure."""
     if not raw:
@@ -512,7 +554,10 @@ def ei_parse_stat(raw):
 
 def ei_parse_block(block_rows, n_pokemon):
     """Parse team from an EI trainer block."""
-    level_row = nature_row = ability_row = item_row = None
+    level_row = nature_row = item_row = None
+    # A Mega's "before" and "-> after" abilities can take two rows, one unlabelled
+    ability_rows = []
+    in_abilities = False
     moves_rows = []
     pokepaste = None
     in_moves = False
@@ -524,11 +569,11 @@ def ei_parse_block(block_rows, n_pokemon):
         if lk in EI_LEVEL_KW:
             level_row = row; in_moves = False
         elif lk in EI_NATURE_KW:
-            nature_row = row; in_moves = False
-        elif lk in EI_ABILITY_KW:
-            ability_row = row; in_moves = False
+            nature_row = row; in_moves = False; in_abilities = True
+        elif lk in EI_ABILITY_KW or (lk is None and in_abilities):
+            ability_rows.append(row); in_moves = False
         elif lk in EI_ITEM_KW:
-            item_row = row; in_moves = False
+            item_row = row; in_moves = False; in_abilities = False
         elif lk in EI_MOVES_KW:
             moves_rows = [row]; in_moves = True
         elif lk in EI_PASTE_KW:
@@ -573,11 +618,11 @@ def ei_parse_block(block_rows, n_pokemon):
             level = level_raw
 
         nature  = get(nature_row, col)
-        ability = get(ability_row, col)
+        ability = " ".join(a for r in ability_rows if (a := get(r, col))) or None
         item    = get(item_row, col)
 
         # Collect all stat cells from level through last moves row
-        stat_rows = [r for r in [nature_row, ability_row, item_row] + moves_rows if r]
+        stat_rows = [r for r in [nature_row, *ability_rows, item_row] + moves_rows if r]
 
         stats = {}; ivs = {}; evs = {}; speed_stat = None
 
@@ -652,15 +697,18 @@ def ei_parse_battles(wb):
             # Hot House 7-badge uses anchor-1, and some blocks spread species
             # across multiple rows for different slots).
             species_per_slot: dict[int, str] = {}
+            empty_slots: set[int] = set()   # a speed note there belongs to the block above
             for back in range(1, 8):
                 candidate_idx = anchor - back
                 if candidate_idx < 0:
                     break
                 candidate = rows[candidate_idx]
                 for i in range(6):
-                    if i not in species_per_slot:
+                    if i not in species_per_slot and i not in empty_slots:
                         sp = get(candidate, EI_DC + 3 + i * EI_ST)
-                        if sp:
+                        if sp and EI_SPEED_NOTE.match(sp):
+                            empty_slots.add(i)
+                        elif sp:
                             species_per_slot[i] = sp
 
             n_pokemon = max(species_per_slot.keys()) + 1 if species_per_slot else 0

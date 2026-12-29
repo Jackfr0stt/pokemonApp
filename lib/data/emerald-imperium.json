@@ -4066,7 +4066,7 @@
             {
               "level": "Highest Lv",
               "nature": "Jolly",
-              "ability": "Intimidate",
+              "ability": "Intimidate -> Aerilate",
               "item": "Salamencite",
               "moves": [
                 "Double-Edge",
@@ -11517,7 +11517,7 @@
             {
               "level": 64,
               "nature": "Jolly",
-              "ability": "-> Mold Breaker",
+              "ability": "Intimidate -> Mold Breaker",
               "item": "Gyaradosite",
               "moves": [
                 "Aqua Tail",
@@ -14726,18 +14726,6 @@
               },
               "speedStat": 203,
               "species": "Flapple Mega"
-            },
-            {
-              "level": null,
-              "nature": null,
-              "ability": null,
-              "item": null,
-              "moves": [],
-              "stats": {},
-              "ivs": {},
-              "evs": {},
-              "speedStat": null,
-              "species": "Sun Up: 288 (390)"
             }
           ]
         },
@@ -16028,7 +16016,7 @@
             {
               "level": 76,
               "nature": "Jolly",
-              "ability": "Inner Focus",
+              "ability": "Inner Focus -> Parental Bond",
               "item": "Kangaskhanite",
               "moves": [
                 "Power-Up Punch",
@@ -23106,7 +23094,7 @@
             {
               "level": 85,
               "nature": "Jolly",
-              "ability": "Torrent",
+              "ability": "Torrent -> Emperor's Presence",
               "item": "Empoleonite O",
               "moves": [
                 "Iron Head",
@@ -23220,7 +23208,7 @@
             {
               "level": 85,
               "nature": "Sassy",
-              "ability": "-> Lightning Rod",
+              "ability": "Torrent -> Lightning Rod",
               "item": "Empoleonite D",
               "moves": [
                 "Flip Turn",
@@ -23230,6 +23218,7 @@
               ],
               "stats": {
                 "hp": 118,
+                "atk": 86,
                 "def": 88,
                 "spa": 131,
                 "spd": 157,
@@ -23237,6 +23226,7 @@
               },
               "ivs": {
                 "hp": 31,
+                "atk": 31,
                 "def": 31,
                 "spa": 31,
                 "spd": 31,
@@ -23244,6 +23234,7 @@
               },
               "evs": {
                 "hp": 252,
+                "atk": 0,
                 "def": 252,
                 "spa": 6,
                 "spd": 0,
@@ -23255,7 +23246,7 @@
             {
               "level": 85,
               "nature": "Timid",
-              "ability": null,
+              "ability": "Primal Armor",
               "item": "Adamant Orb",
               "moves": [
                 "Draco Barrage",
@@ -23265,6 +23256,7 @@
               ],
               "stats": {
                 "hp": 100,
+                "atk": 120,
                 "def": 150,
                 "spa": 185,
                 "spd": 130,
@@ -23272,6 +23264,7 @@
               },
               "ivs": {
                 "hp": 31,
+                "atk": 31,
                 "def": 31,
                 "spa": 31,
                 "spd": 31,
@@ -23279,6 +23272,7 @@
               },
               "evs": {
                 "hp": 6,
+                "atk": 0,
                 "def": 0,
                 "spa": 252,
                 "spd": 0,
@@ -23290,7 +23284,7 @@
             {
               "level": 85,
               "nature": "Jolly",
-              "ability": null,
+              "ability": "Tough Claws",
               "item": "Assault Vest",
               "moves": [
                 "Meteor Mash",
@@ -23300,6 +23294,7 @@
               ],
               "stats": {
                 "hp": 80,
+                "atk": 135,
                 "def": 130,
                 "spa": 95,
                 "spd": 90,
@@ -23307,6 +23302,7 @@
               },
               "ivs": {
                 "hp": 31,
+                "atk": 31,
                 "def": 31,
                 "spa": 31,
                 "spd": 31,
@@ -23314,6 +23310,7 @@
               },
               "evs": {
                 "hp": 6,
+                "atk": 252,
                 "def": 0,
                 "spa": 0,
                 "spd": 0,
