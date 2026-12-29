@@ -1,0 +1,207 @@
+// Desktop app: the game on one side, the calculator on the other. Fully offline.
+const { app, BrowserWindow, dialog, ipcMain, Menu, protocol, session, shell } = require('electron');
+const { createHash } = require('crypto');
+const fs   = require('fs');
+const path = require('path');
+
+const ORIGIN = 'app://local';
+const APP_DIR = path.join(__dirname, 'web');   // the Expo web export
+const DIRS = {
+  play: path.join(__dirname, 'play'),
+  mgba: path.join(__dirname, 'node_modules/@thenick775/mgba-wasm/dist'),
+};
+const TYPES = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.wasm': 'application/wasm', '.png': 'image/png', '.gif': 'image/gif', '.ttf': 'font/ttf', '.ico': 'image/x-icon',
+};
+const MAX_ROM_BYTES = 32 * 1024 * 1024;
+const MAX_SAVE_BYTES = 256 * 1024;
+
+protocol.registerSchemesAsPrivileged([
+  { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
+]);
+
+// ─── Files inside the app ────────────────────────────────────────────────────
+
+function fileFor(url) {
+  const parts = decodeURIComponent(new URL(url).pathname).split('/').filter(Boolean);
+  const dir   = Object.hasOwn(DIRS, parts[0] ?? '') ? DIRS[parts.shift()] : APP_DIR;
+  const file  = path.join(dir, ...parts);
+  if (file !== dir && !file.startsWith(dir + path.sep)) return null;
+  if (fs.existsSync(file) && fs.statSync(file).isFile()) return file;
+  // App screens such as /calc are all the same page
+  return dir === APP_DIR && path.extname(file) ? null : path.join(dir, 'index.html');
+}
+
+async function serve(request) {
+  try {
+    const file = fileFor(request.url);
+    if (!file) return new Response('Not found', { status: 404 });
+    return new Response(await fs.promises.readFile(file), {
+      headers: {
+        'Content-Type': TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream',
+        // The emulator uses threads, which are only allowed on isolated pages
+        'Cross-Origin-Opener-Policy': 'same-origin',
+        'Cross-Origin-Embedder-Policy': 'require-corp',
+      },
+    });
+  } catch {
+    return new Response('Not found', { status: 404 });
+  }
+}
+
+// ─── ROMs and saves ──────────────────────────────────────────────────────────
+// The player's own save is copied once and never written to. The app then keeps
+// its own save per ROM file, plus a backup from the start of each session.
+
+const savesDir   = () => path.join(app.getPath('userData'), 'saves');
+const configPath = () => path.join(app.getPath('userData'), 'config.json');
+
+function readConfig() {
+  try { return JSON.parse(fs.readFileSync(configPath(), 'utf8')); } catch { return {}; }
+}
+
+function writeAtomic(file, data) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file + '.tmp', data);
+  fs.renameSync(file + '.tmp', file);
+}
+
+let game = null;   // { name, savePath, backedUp }
+
+function savePathFor(romPath) {
+  const id = createHash('sha1').update(path.resolve(romPath).toLowerCase()).digest('hex').slice(0, 8);
+  return path.join(savesDir(), `${path.parse(romPath).name}-${id}.sav`);
+}
+
+function openRom(romPath) {
+  const size = fs.statSync(romPath).size;
+  if (size > MAX_ROM_BYTES) throw new Error('That file is too big to be a GBA game.');
+  const rom = fs.readFileSync(romPath);
+  if (rom[0xB2] !== 0x96) throw new Error('That file is not a GBA game.');
+
+  const savePath = savePathFor(romPath);
+  let importedFrom = null;
+  if (!fs.existsSync(savePath)) {
+    const { dir, name } = path.parse(romPath);
+    const own = path.join(dir, `${name}.sav`);
+    if (fs.existsSync(own) && fs.statSync(own).size <= MAX_SAVE_BYTES) {
+      writeAtomic(savePath, fs.readFileSync(own));
+      importedFrom = own;
+    }
+  }
+  game = { name: path.parse(romPath).name, savePath, backedUp: false };
+  writeAtomic(configPath(), JSON.stringify({ ...readConfig(), lastRom: romPath }));
+  return { name: game.name, rom, save: fs.existsSync(savePath) ? fs.readFileSync(savePath) : null, importedFrom };
+}
+
+function backUp() {
+  if (game.backedUp || !fs.existsSync(game.savePath)) return;
+  fs.copyFileSync(game.savePath, game.savePath.replace(/\.sav$/, '.backup.sav'));
+  game.backedUp = true;
+}
+
+function handle(channel, fn) {
+  ipcMain.handle(channel, (event, ...args) => {
+    if (!event.senderFrame?.url.startsWith(`${ORIGIN}/play/`)) throw new Error('Not allowed');
+    return fn(BrowserWindow.fromWebContents(event.sender), ...args);
+  });
+}
+
+handle('open-rom', async win => {
+  const { filePaths } = await dialog.showOpenDialog(win, {
+    title: 'Open your ROM',
+    defaultPath: readConfig().lastRom,
+    filters: [{ name: 'GBA games', extensions: ['gba'] }],
+    properties: ['openFile'],
+  });
+  return filePaths[0] ? openRom(filePaths[0]) : null;
+});
+
+handle('last-rom', () => {
+  const { lastRom } = readConfig();
+  return lastRom && fs.existsSync(lastRom) ? openRom(lastRom) : null;
+});
+
+handle('import-save', async win => {
+  if (!game) return null;
+  const { filePaths } = await dialog.showOpenDialog(win, {
+    title: 'Use another save',
+    filters: [{ name: 'Saves', extensions: ['sav'] }],
+    properties: ['openFile'],
+  });
+  if (!filePaths[0]) return null;
+  if (fs.statSync(filePaths[0]).size > MAX_SAVE_BYTES) throw new Error('That file is not a GBA save.');
+  const save = fs.readFileSync(filePaths[0]);
+  game.backedUp = false;
+  backUp();
+  writeAtomic(game.savePath, save);
+  return save;
+});
+
+handle('write-save', (_win, data) => {
+  if (!game || !(data instanceof Uint8Array) || !data.length || data.length > MAX_SAVE_BYTES) return false;
+  backUp();
+  writeAtomic(game.savePath, data);
+  return true;
+});
+
+handle('show-saves', () => {
+  fs.mkdirSync(savesDir(), { recursive: true });
+  if (game && fs.existsSync(game.savePath)) shell.showItemInFolder(game.savePath);
+  else shell.openPath(savesDir());
+});
+
+handle('fullscreen', win => win.setFullScreen(!win.isFullScreen()));
+
+// ─── Window ──────────────────────────────────────────────────────────────────
+
+function createWindow() {
+  const win = new BrowserWindow({
+    width: 1560, height: 900, minWidth: 900, minHeight: 560,
+    backgroundColor: '#a3182b',
+    icon: path.join(__dirname, 'icon.png'),
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      backgroundThrottling: false,              // keep playing behind other windows
+      autoplayPolicy: 'no-user-gesture-required',
+    },
+  });
+
+  // Poképaste links open in the normal browser; nothing else leaves the app
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('https://pokepast.es/')) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  win.webContents.on('will-navigate', (event, url) => { if (!url.startsWith(ORIGIN)) event.preventDefault(); });
+
+  // Give the page a moment to hand over the latest save before closing
+  let closing = false;
+  win.on('close', event => {
+    if (closing) return;
+    event.preventDefault();
+    closing = true;
+    const flush = win.webContents.executeJavaScript('window.flushSave?.()').catch(() => {});
+    Promise.race([flush, new Promise(done => setTimeout(done, 2000))]).then(() => win.close());
+  });
+
+  win.loadURL(`${ORIGIN}/play/`);
+}
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit();   // two copies would write the same save
+} else {
+  app.on('second-instance', () => {
+    const [win] = BrowserWindow.getAllWindows();
+    if (win?.isMinimized()) win.restore();
+    win?.focus();
+  });
+  app.whenReady().then(() => {
+    protocol.handle('app', serve);
+    session.defaultSession.webRequest.onBeforeRequest((details, done) =>
+      done({ cancel: /^(https?|wss?|ftp):/i.test(details.url) }));
+    Menu.setApplicationMenu(null);
+    createWindow();
+  });
+  app.on('window-all-closed', () => app.quit());
+}

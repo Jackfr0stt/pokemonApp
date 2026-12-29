@@ -7,6 +7,7 @@ import type { Pokemon, TrainerPartner } from '@/lib/data';
 import PokemonCard from '@/components/PokemonCard';
 import { colors, spacing, font } from '@/lib/theme';
 import { setPendingDefender } from '@/lib/calcStore';
+import { trainerMonToCalcMon, resolveLevel, loadMaxLevel } from '@/lib/calc/trainerMon';
 import { resolveRewards } from '@/lib/rewardResolver';
 
 
@@ -44,15 +45,9 @@ export default function TrainerDetailScreen() {
     );
   }
 
-  function sendToCalc(mon: Pokemon) {
-    const level = typeof mon.level === 'string' ? parseInt(mon.level, 10) || 50 : mon.level;
-    setPendingDefender({
-      species: mon.species,
-      level,
-      nature:  mon.nature ?? 'Hardy',
-      evs:     mon.evs ?? {},
-      ivs:     Object.keys(mon.ivs ?? {}).length ? mon.ivs : undefined,
-    });
+  async function sendToCalc(mon: Pokemon) {
+    const level = resolveLevel(mon.level, await loadMaxLevel());
+    setPendingDefender(trainerMonToCalcMon(game, mon, level));
     router.navigate('/(tabs)/calc');
   }
 

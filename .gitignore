@@ -1,3 +1,6 @@
 node_modules
 .venv
 dist
+desktop/web
+desktop/release
+__pycache__

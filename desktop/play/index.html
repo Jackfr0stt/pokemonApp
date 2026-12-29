@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Radical Red Companion</title>
+  <link rel="stylesheet" href="/play/play.css">
+</head>
+<body>
+  <!-- Icon shapes, drawn on a 24×24 grid -->
+  <svg hidden>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+  </svg>
+
+  <main id="game">
+    <div id="screen">
+      <canvas id="canvas" width="240" height="160" tabindex="0" aria-label="Game screen"></canvas>
+      <div id="start">
+        <h1>Radical Red Companion</h1>
+        <p id="message">Starting…</p>
+        <button id="open" class="primary" hidden>Open ROM</button>
+        <p id="hint" hidden>The save next to your ROM is copied. Your original is never changed.</p>
+      </div>
+    </div>
+    <div id="bar">
+      <button id="pause" class="icon" aria-label="Pause" title="Pause" disabled><svg><use href="#i-pause"/></svg></button>
+      <select id="speed" aria-label="Speed" title="Speed (hold Space for 3×)" disabled>
+        <option value="1">1×</option><option value="2">2×</option><option value="3">3×</option>
+        <option value="4">4×</option><option value="6">6×</option>
+      </select>
+      <label class="volume" title="Volume"><svg><use href="#i-volume"/></svg><input id="volume" type="range" min="0" max="100" value="60" aria-label="Volume"></label>
+      <span class="gap"></span>
+      <button id="save-state" disabled>Save state</button>
+      <button id="load-state" disabled>Load state</button>
+      <span class="gap"></span>
+      <button id="toggle-battle" aria-pressed="false">Battle</button>
+      <button id="toggle-calc" aria-pressed="false">Calculator</button>
+      <button id="fullscreen" class="icon" aria-label="Full screen" title="Full screen (F11)"><svg><use href="#i-full"/></svg></button>
+      <button id="more" class="icon" aria-label="Settings" title="Settings" popovertarget="menu"><svg><use href="#i-more"/></svg></button>
+    </div>
+  </main>
+
+  <div id="divider" role="separator" aria-orientation="vertical" aria-label="Resize"></div>
+  <section id="side" inert></section>
+
+  <div id="menu" popover>
+    <label class="option"><input id="auto" type="checkbox"><span>Open the battle panel when a fight starts</span></label>
+    <hr>
+    <button id="open-other">Open another ROM</button>
+    <button id="import" disabled>Use another save</button>
+    <button id="saves">Show save folder</button>
+    <hr>
+    <dl>
+      <dt>Arrows</dt><dd>Move</dd><dt>X</dt><dd>A</dd><dt>Z</dt><dd>B</dd><dt>A</dt><dd>L</dd><dt>S</dt><dd>R</dd>
+      <dt>Enter</dt><dd>Start</dd><dt>Backspace</dt><dd>Select</dd><dt>Space</dt><dd>Hold for 3×</dd>
+    </dl>
+    <p>Controllers work too.</p>
+  </div>
+
+  <div id="toast" role="status"></div>
+  <script type="module" src="/play/play.js"></script>
+</body>
+</html>

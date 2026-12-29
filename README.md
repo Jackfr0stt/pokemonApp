@@ -1,2 +1,48 @@
 # pokemonApp
 RR and EE helper mobile app
+
+## Sync your Radical Red box from mGBA
+
+The calculator can read your party and PC boxes from a running game. It needs
+Radical Red 4.1 and mGBA 0.10 or newer on a PC.
+
+1. Open the game in mGBA and load your save.
+2. Go to **Tools > Scripting**, then **File > Load script**, and choose
+   `mgba/radical-red-sync.lua`. If Windows Firewall asks, allow private networks.
+3. Run `ipconfig` on the PC and note the IPv4 address, such as `192.168.1.20`.
+4. With the phone on the same Wi-Fi, open **Calc**, choose Radical Red, tap the
+   sync button in **My Box**, enter the address and tap **Connect**.
+
+Load the script again each time you restart mGBA. The app needs a build that
+includes `plugins/withLocalHttp.js`, which allows local network connections.
+
+The script only reads game memory. Anyone on the same network can read your box
+while it runs. Pokémon you add by hand are never changed.
+
+## Desktop app: the game and calculator in one window
+
+`desktop/` is a Windows app with mGBA built in. My Box follows the game beside
+it, with no script or connection to set up, and it works without internet.
+
+The game has the whole window while you explore. When a fight starts, wild or
+against a trainer, a panel opens beside it with both teams, who moves first and
+what every move does, and it closes when the fight ends. The full calculator is
+one click away, with the opponent already selected.
+
+Click a Pokémon in either team to compare with it. Right-click one to turn its
+picture black and white, to keep track of who is still standing.
+
+Build it (needs internet the first time):
+
+```bash
+npm install
+cd desktop
+npm install
+npm run build
+```
+
+The result is `desktop/release/Radical Red Companion.exe`. ROMs are not
+included: open your own Radical Red 4.1 `.gba` file. The first time, the `.sav`
+next to it is copied, and the original is never changed. The app's own saves are
+in `%APPDATA%\Radical Red Companion\saves`, with a backup from the start of each
+session.

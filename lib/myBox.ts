@@ -12,6 +12,10 @@ export interface BoxMon {
   moves:   [string, string, string, string];
   evs:     { hp?: number; atk?: number; def?: number; spa?: number; spd?: number; spe?: number };
   ivs?:    { hp?: number; atk?: number; def?: number; spa?: number; spd?: number; spe?: number };
+  // Set on Pokémon synced from the game when the ROM's data differs from the calculator's
+  baseStats?: { hp: number; atk: number; def: number; spa: number; spd: number; spe: number };
+  types?:     string[];
+  synced?:    string;   // last in-game data; undefined for Pokémon added by hand
 }
 
 export function emptyBoxMon(): BoxMon {
