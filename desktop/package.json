@@ -8,7 +8,7 @@
   "main": "main.js",
   "scripts": {
     "web": "cd .. && expo export --platform web --output-dir desktop/web",
-    "exe": "electron-builder --win portable --x64 --publish never",
+    "exe": "node build.js",
     "build": "npm run web && npm run exe"
   },
   "dependencies": {
@@ -20,10 +20,42 @@
   },
   "build": {
     "appId": "com.personal.pokemonapp.desktop",
-    "files": ["main.js", "preload.js", "icon.png", "play/**", "web/**", "!**/*.map"],
-    "directories": { "output": "release" },
-    "electronLanguages": ["en-US"],
-    "win": { "icon": "icon.png", "signAndEditExecutable": false },
-    "portable": { "artifactName": "REDex.exe", "splashImage": "splash.bmp" }
+    "files": [
+      "main.js",
+      "preload.js",
+      "icon.png",
+      "play/**",
+      "web/**",
+      "!**/*.map"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "electronLanguages": [
+      "en-US"
+    ],
+    "win": {
+      "icon": "icon.png",
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "signExecutable": false
+    },
+    "portable": {
+      "artifactName": "REDex-Portable.exe",
+      "splashImage": "splash.bmp"
+    },
+    "extraFiles": [
+      "THIRD-PARTY.txt"
+    ],
+    "nsis": {
+      "artifactName": "REDex-Setup.exe",
+      "oneClick": true,
+      "perMachine": false,
+      "packElevateHelper": false,
+      "differentialPackage": false,
+      "deleteAppDataOnUninstall": false
+    }
   }
 }

@@ -59,8 +59,10 @@ npm install
 npm run build
 ```
 
-The result is `desktop/release/REDex.exe`. ROMs are not included: open your
-own `.gba` file. The first time, the `.sav`
+The results are in `desktop/release/`: `REDex-Setup.exe` installs the app, and
+`REDex-Portable.exe` runs without installing. Both use the same saves.
+
+ROMs are not included: open your own `.gba` file. The first time, the `.sav`
 next to it is copied, and the original is never changed. The app's own saves are
 in `%APPDATA%\REDex\saves`, with a backup from the start of each session. A
 `Radical Red Companion` folder, from the app's old name, is renamed to `REDex`

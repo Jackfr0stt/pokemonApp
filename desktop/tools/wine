@@ -1,0 +1,12 @@
+#!/usr/bin/env node
+// Stands in for Wine when the installer is built on Linux (see ../build.js).
+// electron-builder only uses Wine to run a half-built installer that writes out
+// its uninstaller. On a Mac it reads the uninstaller from that file instead, and
+// so does this.
+const path = require('path');
+const { UninstallerReader } = require('../node_modules/app-builder-lib/out/targets/nsis/nsisUtil.js');
+
+const installer = process.argv[2];
+if (!installer?.endsWith('.exe')) { console.error('Only made to extract the uninstaller.'); process.exit(1); }
+const uninstaller = path.join(path.dirname(installer), `${path.basename(installer, 'exe')}__uninstaller.exe`);
+UninstallerReader.exec(installer, uninstaller).catch(error => { console.error(error); process.exit(1); });
