@@ -1,5 +1,5 @@
 import { View, Text, Image, StyleSheet } from 'react-native';
-import { colors, radius, font } from '@/lib/theme';
+import { font } from '@/lib/theme';
 import { resolveTrainerSprite } from '@/lib/trainerSpriteMap';
 
 const GRADIENT_PAIRS: [string, string][] = [

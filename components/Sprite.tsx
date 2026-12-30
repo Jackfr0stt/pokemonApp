@@ -1,6 +1,6 @@
 import { View, Image, Text, StyleSheet } from 'react-native';
 import { resolveSprite } from '@/lib/spriteResolver';
-import { colors, font } from '@/lib/theme';
+import { font } from '@/lib/theme';
 
 interface Props {
   species: string | null | undefined;

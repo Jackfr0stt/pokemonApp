@@ -4,3 +4,4 @@ dist
 desktop/web
 desktop/release
 __pycache__
+.expo/
