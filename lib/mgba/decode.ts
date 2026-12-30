@@ -18,6 +18,7 @@ export interface MgbaSnapshot {
   boxes?: string[];  // hex, 58 bytes each (80 in Emerald Imperium)
   trainer?: string;  // hex, the player's 4-byte trainer ID
   flags?:   string;  // hex, the game's flags from 0x900 on (0x260 in Emerald Imperium)
+  progress?: string; // hex, the flags before 0x900, badges among them
   difficulty?: number;   // Emerald Imperium's: 0 Normal, 1 Easy
   battle?:  {
     trainer: number;   // 0 for a wild Pokémon

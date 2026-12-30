@@ -11,6 +11,7 @@ local SPECIES_TABLE_POINTER = 0x08000144
 local RR41_SPECIES_TABLE = 0x094042CC
 local PARTY_COUNT, PARTY, PARTY_SIZE = 0x02024029, 0x02024284, 100
 local TRAINER_POINTER = 0x0300500C -- the trainer ID is 10 bytes into this block
+local PROGRESS_POINTER = 0x03005008 -- the flags below 0x900, badges among them, are 0xEE0 bytes into this block
 local FLAGS, FLAGS_SIZE = 0x0203B174, 0xEA -- flags 0x900 and up; they decide how abilities work
 local IN_BATTLE = 0x03003529 -- bit 1
 local BATTLE_TYPE = 0x02022B4C -- bit 0: double battle, bit 3: against a trainer
@@ -83,6 +84,10 @@ local function snapshot()
 	local block = emu:read32(TRAINER_POINTER)
 	if block >= 0x02000000 and block < 0x0203FFF0 then
 		save = save .. ',"trainer":"' .. hex(emu:readRange(block + 10, 4)) .. '","flags":"' .. hex(emu:readRange(FLAGS, FLAGS_SIZE)) .. '"'
+	end
+	local progress = emu:read32(PROGRESS_POINTER)
+	if progress >= 0x02000000 and progress < 0x0203F000 then
+		save = save .. ',"progress":"' .. hex(emu:readRange(progress + 0xEE0, 0x120)) .. '"'
 	end
 	return '{"ok":true,"party":[' .. table.concat(party, ",") .. '],"boxes":[' .. table.concat(boxes, ",") .. "]" .. save .. "}"
 end

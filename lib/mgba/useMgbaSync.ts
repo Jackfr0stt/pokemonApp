@@ -4,6 +4,7 @@ import type { BoxMon } from '../myBox';
 import { saveMode } from '../gameMode';
 import { decodeBattle, decodeSnapshot, modeOf, type LiveBattle, type MgbaSnapshot } from './decode';
 import { getEmbeddedGame } from './embedded';
+import { levelCapOf } from './levelCap';
 
 const KEY          = 'mgba_sync_v1';
 const DEFAULT_PORT = 8888;
@@ -38,13 +39,15 @@ async function fetchSnapshot(url: string): Promise<MgbaSnapshot> {
 /**
  * Polls the mGBA script while enabled, or the game beside it in the desktop app. `onSnapshot` gets the Pokémon in the
  * game, the synced ids that have been gone long enough to remove, and the ids
- * the user deleted from the box. `onBattle` gets the current battle, or null.
+ * the user deleted from the box. `onBattle` gets the current battle, or null,
+ * and `onLevelCap` the cap the save has reached.
  */
 export function useMgbaSync(
   active: boolean,
   onSnapshot: (game: BoxMon[], gone: ReadonlySet<string>, hidden: ReadonlySet<string>) => void,
   getSyncedIds: () => string[],
   onBattle: (battle: LiveBattle | null) => void,
+  onLevelCap: (cap: number) => void,
 ) {
   const [config, setConfig] = useState<Config>({ host: '', enabled: false, hidden: [] });
   const [status, setStatus] = useState<SyncStatus>('off');
@@ -52,8 +55,8 @@ export function useMgbaSync(
   const [embedded] = useState(getEmbeddedGame);
 
   const hidden = useRef<Set<string>>(new Set());
-  const latest = useRef({ onSnapshot, getSyncedIds, onBattle });
-  latest.current = { onSnapshot, getSyncedIds, onBattle };
+  const latest = useRef({ onSnapshot, getSyncedIds, onBattle, onLevelCap });
+  latest.current = { onSnapshot, getSyncedIds, onBattle, onLevelCap };
 
   useEffect(() => {
     AsyncStorage.getItem(KEY).then(raw => {
@@ -92,6 +95,8 @@ export function useMgbaSync(
         } else {
           const mode = modeOf(snap);
           if (mode !== undefined) saveMode(snap.game ?? 'radical-red', mode);
+          const cap = levelCapOf(snap);
+          if (cap !== undefined) latest.current.onLevelCap(cap);
           const game  = decodeSnapshot(snap);
           const there = new Set(game.map(m => m.id));
           const gone  = new Set<string>();
