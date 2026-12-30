@@ -11,13 +11,19 @@ Imperium, in two forms:
 | | |
 |---|---|
 | [**REDex-Setup.exe**](https://github.com/Jackfr0stt/pokemonApp/releases/latest/download/REDex-Setup.exe) | Installs REDex, with a Start menu entry and a desktop shortcut. Starts faster. |
-| [**REDex-Portable.exe**](https://github.com/Jackfr0stt/pokemonApp/releases/latest/download/REDex-Portable.exe) | Nothing to install: open it and play. |
+| [**REDex-Portable.exe**](https://github.com/Jackfr0stt/pokemonApp/releases/latest/download/REDex-Portable.exe) | Nothing to install. Keeps everything in a `REDex` folder beside it. |
 
 For 64-bit Windows 10 or newer. Windows may warn about an unknown publisher,
 because the files are not signed. All versions are on the
 [releases page](https://github.com/Jackfr0stt/pokemonApp/releases).
 
-**ROMs are not included.** REDex asks for your own `.gba` file of each game once.
+**ROMs are not included.** You need your own `.gba` file of each game. Set it up
+once, in either way:
+
+- Click a game in REDex and choose its `.gba` file. It is copied into REDex's
+  `ROMs` folder.
+- Or put the files in the `ROMs` folder yourself. Radical Red 4.1 and Emerald
+  Imperium 1.3.1 are recognised whatever the files are called.
 
 ## Using REDex
 
@@ -49,15 +55,23 @@ date in its name; **Use another save** brings it back.
 Press F for maximum speed and again to go back, or hold Space for 3×. Every key
 and controller button can be changed in the settings, under **Change controls**.
 
-### Your saves
+### Your files
 
-The first time you open a ROM, the `.sav` next to it is copied, and the original
-is never changed. REDex's own saves are in `%APPDATA%\REDex\saves`, with a backup
-from the start of each session. The installed and portable versions share them,
-and uninstalling keeps them.
+| | ROMs, saves and settings are in |
+|---|---|
+| Portable | the `REDex` folder beside `REDex-Portable.exe` |
+| Installed | `%APPDATA%\REDex` |
 
-A `Radical Red Companion` folder, from the app's old name, is renamed to `REDex`
-the first time the app starts.
+`ROMs` has your games and `saves` your saves, with a backup from the start of each
+session. **Show ROM folder** and **Show save folder** in the settings menu open them.
+
+To take the portable version to another PC or a USB drive, move the `.exe` and its
+`REDex` folder together. Updating or uninstalling the installed version keeps your
+files.
+
+If there is a `.sav` next to a ROM the first time you open it, REDex plays on a copy
+and never changes the original. The portable version also starts from a copy of what
+an installed or older REDex has on the same PC. From then on, the two are separate.
 
 ## Mobile app: sync your Radical Red box from mGBA
 
@@ -77,9 +91,17 @@ includes `plugins/withLocalHttp.js`, which allows local network connections.
 The script only reads game memory. Anyone on the same network can read your box
 while it runs. Pokémon you add by hand are never changed.
 
-## Build REDex
+## Credits
 
-`desktop/` holds REDex. Building needs Node.js, and internet the first time:
+REDex includes [mGBA](https://mgba.io) and other software, listed in
+[desktop/THIRD-PARTY.txt](desktop/THIRD-PARTY.txt). This is a fan project, not
+affiliated with Nintendo, Game Freak, The Pokémon Company or the makers of
+Radical Red and Emerald Imperium.
+
+## For developers: build REDex
+
+Playing needs none of this. `desktop/` holds REDex. Building it needs Node.js, and
+internet the first time:
 
 ```bash
 npm install
@@ -89,10 +111,3 @@ npm run build
 ```
 
 `REDex-Setup.exe` and `REDex-Portable.exe` end up in `desktop/release/`.
-
-## Credits
-
-REDex includes [mGBA](https://mgba.io) and other software, listed in
-[desktop/THIRD-PARTY.txt](desktop/THIRD-PARTY.txt). This is a fan project, not
-affiliated with Nintendo, Game Freak, The Pokémon Company or the makers of
-Radical Red and Emerald Imperium.

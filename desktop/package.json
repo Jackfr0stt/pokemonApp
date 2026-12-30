@@ -1,7 +1,7 @@
 {
   "name": "redex",
   "productName": "REDex",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Radical Red and Emerald Imperium with the damage calculator beside them",
   "author": "Jackfr0stt",
   "private": true,
@@ -22,6 +22,7 @@
     "appId": "com.personal.pokemonapp.desktop",
     "files": [
       "main.js",
+      "library.js",
       "preload.js",
       "icon.png",
       "play/**",
