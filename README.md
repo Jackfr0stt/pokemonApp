@@ -1,7 +1,63 @@
-# pokemonApp
-Radical Red and Emerald Imperium helper mobile app
+# REDex and pokemonApp
 
-## Sync your Radical Red box from mGBA
+Trainer teams, items and a damage calculator for Pokémon Radical Red and Emerald
+Imperium, in two forms:
+
+- **REDex**, a Windows app with the game and the calculator in one window.
+- **pokemonApp**, the calculator as a mobile app.
+
+## Download REDex
+
+| | |
+|---|---|
+| [**REDex-Setup.exe**](https://github.com/Jackfr0stt/pokemonApp/releases/latest/download/REDex-Setup.exe) | Installs REDex, with a Start menu entry and a desktop shortcut. Starts faster. |
+| [**REDex-Portable.exe**](https://github.com/Jackfr0stt/pokemonApp/releases/latest/download/REDex-Portable.exe) | Nothing to install: open it and play. |
+
+For 64-bit Windows 10 or newer. Windows may warn about an unknown publisher,
+because the files are not signed. All versions are on the
+[releases page](https://github.com/Jackfr0stt/pokemonApp/releases).
+
+**ROMs are not included.** REDex asks for your own `.gba` file of each game once.
+
+## Using REDex
+
+REDex has mGBA built in and works without internet. It opens on the logo: click
+the left half for Radical Red or the right half for Emerald Imperium. To change
+game later, use **Main menu** under the game. It closes the game, so save first.
+
+With Radical Red 4.1, My Box follows the game beside it, with no script or
+connection to set up. Emerald Imperium has the calculator, but the box and the
+battle panel do not follow the game.
+
+In Radical Red the game has the whole window while you explore. When a fight
+starts, wild or against a trainer, a panel opens beside it with both teams, who
+moves first and what every move does, and it closes when the fight ends. The full
+calculator is one click away, with the opponent already selected.
+
+If the save is in Hardcore Mode, the trainer list and the calculator switch to
+the teams from that mode by themselves.
+
+Click a Pokémon in either team to compare with it. Right-click one to turn its
+picture black and white, to keep track of who is still standing.
+
+**New run** in the settings menu starts the game from the beginning and empties
+its box in the calculator. The save you had is kept in the save folder, with the
+date in its name; **Use another save** brings it back.
+
+Press F for maximum speed and again to go back, or hold Space for 3×. Every key
+and controller button can be changed in the settings, under **Change controls**.
+
+### Your saves
+
+The first time you open a ROM, the `.sav` next to it is copied, and the original
+is never changed. REDex's own saves are in `%APPDATA%\REDex\saves`, with a backup
+from the start of each session. The installed and portable versions share them,
+and uninstalling keeps them.
+
+A `Radical Red Companion` folder, from the app's old name, is renamed to `REDex`
+the first time the app starts.
+
+## Mobile app: sync your Radical Red box from mGBA
 
 The calculator can read your party and PC boxes from a running game. It needs
 Radical Red 4.1 and mGBA 0.10 or newer on a PC.
@@ -19,38 +75,9 @@ includes `plugins/withLocalHttp.js`, which allows local network connections.
 The script only reads game memory. Anyone on the same network can read your box
 while it runs. Pokémon you add by hand are never changed.
 
-## REDex: the game and calculator in one window
+## Build REDex
 
-`desktop/` is REDex, a Windows app with mGBA built in, for Radical Red and
-Emerald Imperium. It works without internet.
-
-It opens on the logo: click the left half for Radical Red or the right half for
-Emerald Imperium. Each game asks for its ROM once. To change game later, use
-**Main menu** under the game. It closes the game, so save first.
-
-With Radical Red 4.1, My Box follows the game beside it, with no script or
-connection to set up. Emerald Imperium has the calculator, but the box and the
-battle panel do not follow the game.
-
-In Radical Red the game has the whole window while you explore. When a fight starts, wild or
-against a trainer, a panel opens beside it with both teams, who moves first and
-what every move does, and it closes when the fight ends. The full calculator is
-one click away, with the opponent already selected.
-
-If the save is in Hardcore Mode, the trainer list and the calculator switch to
-the teams from that mode by themselves.
-
-Click a Pokémon in either team to compare with it. Right-click one to turn its
-picture black and white, to keep track of who is still standing.
-
-**New run** in the settings menu starts the game from the beginning and empties
-its box in the calculator. The save you had is kept in the save folder, with the
-date in its name; **Use another save** brings it back.
-
-Press F for maximum speed and again to go back, or hold Space for 3×. Every key
-and controller button can be changed in the settings, under **Change controls**.
-
-Build it (needs internet the first time):
+`desktop/` holds REDex. Building needs Node.js, and internet the first time:
 
 ```bash
 npm install
@@ -59,11 +86,11 @@ npm install
 npm run build
 ```
 
-The results are in `desktop/release/`: `REDex-Setup.exe` installs the app, and
-`REDex-Portable.exe` runs without installing. Both use the same saves.
+`REDex-Setup.exe` and `REDex-Portable.exe` end up in `desktop/release/`.
 
-ROMs are not included: open your own `.gba` file. The first time, the `.sav`
-next to it is copied, and the original is never changed. The app's own saves are
-in `%APPDATA%\REDex\saves`, with a backup from the start of each session. A
-`Radical Red Companion` folder, from the app's old name, is renamed to `REDex`
-the first time the app starts.
+## Credits
+
+REDex includes [mGBA](https://mgba.io) and other software, listed in
+[desktop/THIRD-PARTY.txt](desktop/THIRD-PARTY.txt). This is a fan project, not
+affiliated with Nintendo, Game Freak, The Pokémon Company or the makers of
+Radical Red and Emerald Imperium.
