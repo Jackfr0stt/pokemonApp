@@ -1,8 +1,8 @@
 // Desktop app: the game on one side, the calculator on the other. Fully offline.
 const { app, BrowserWindow, dialog, ipcMain, Menu, protocol, session, shell } = require('electron');
-const { createHash } = require('crypto');
 const fs   = require('fs');
 const path = require('path');
+const { GAMES, MAX_SAVE_BYTES, Library, findFolders, writeAtomic } = require('./library');
 
 const ORIGIN = 'app://local';
 const APP_DIR = path.join(__dirname, 'web');   // the Expo web export
@@ -11,39 +11,21 @@ const DIRS = {
   mgba: path.join(__dirname, 'node_modules/@thenick775/mgba-wasm/dist'),
   'icon.png': path.join(__dirname, 'icon.png'),
 };
-// The code in the ROM's header is that of the game each one was made from
-const GAMES = {
-  'radical-red':      { name: 'Radical Red',      code: 'BPRE' },
-  'emerald-imperium': { name: 'Emerald Imperium', code: 'BPEE' },
-};
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.wasm': 'application/wasm', '.png': 'image/png', '.gif': 'image/gif', '.ttf': 'font/ttf', '.ico': 'image/x-icon',
 };
-const MAX_ROM_BYTES = 32 * 1024 * 1024;
-const MAX_SAVE_BYTES = 256 * 1024;
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
 ]);
 
-/**
- * Where saves and settings are. The app was called Radical Red Companion before,
- * so a folder from then is renamed, with everything in it.
- */
-function dataFolder() {
-  const folder = path.join(app.getPath('appData'), 'REDex');
-  const old    = path.join(app.getPath('appData'), 'Radical Red Companion');
-  if (!fs.existsSync(old) || fs.existsSync(path.join(folder, 'config.json'))) return folder;
-  try {
-    if (fs.existsSync(folder)) fs.rmdirSync(folder);   // only works on an empty one
-    fs.renameSync(old, folder);
-    return folder;
-  } catch {
-    return old;   // in use, perhaps by an older copy of the app: try again next time
-  }
-}
-if (!app.commandLine.hasSwitch('user-data-dir')) app.setPath('userData', dataFolder());
+// With --user-data-dir everything is kept there, which is how a test copy stays apart
+const folders = app.commandLine.hasSwitch('user-data-dir')
+  ? { home: app.getPath('userData'), data: app.getPath('userData') }
+  : findFolders(app.getPath('appData'), process.env.PORTABLE_EXECUTABLE_DIR);
+app.setPath('userData', folders.data);
+const library = new Library(folders);
 
 // ─── Files inside the app ────────────────────────────────────────────────────
 
@@ -75,66 +57,13 @@ async function serve(request) {
 }
 
 // ─── ROMs and saves ──────────────────────────────────────────────────────────
-// The player's own save is copied once and never written to. The app then keeps
-// its own save per ROM file, plus a backup from the start of each session.
-
-const savesDir   = () => path.join(app.getPath('userData'), 'saves');
-const configPath = () => path.join(app.getPath('userData'), 'config.json');
-
-function readConfig() {
-  try { return JSON.parse(fs.readFileSync(configPath(), 'utf8')); } catch { return {}; }
-}
-
-function writeAtomic(file, data) {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file + '.tmp', data);
-  fs.renameSync(file + '.tmp', file);
-}
-
-let game = null;              // { name, savePath }
+let game = null;              // the game being played, as library.open gives it
 const backedUp = new Set();   // saves already backed up in this session
 
-const codeOf = rom => rom.toString('latin1', 0xAC, 0xB0);
-
-/** The ROM file of each game, by game id. */
-function knownRoms() {
-  const { roms, lastRom } = readConfig();
-  if (roms) return roms;
-  // Older versions only remembered the last ROM, whichever game it was
-  try {
-    const code = codeOf(fs.readFileSync(lastRom));
-    const id   = Object.keys(GAMES).find(key => GAMES[key].code === code);
-    return id ? { [id]: lastRom } : {};
-  } catch { return {}; }
-}
-const rememberRoms = roms => writeAtomic(configPath(), JSON.stringify({ ...readConfig(), roms }));
-
-function savePathFor(romPath) {
-  const id = createHash('sha1').update(path.resolve(romPath).toLowerCase()).digest('hex').slice(0, 8);
-  return path.join(savesDir(), `${path.parse(romPath).name}-${id}.sav`);
-}
-
-function openRom(id, romPath) {
-  const size = fs.statSync(romPath).size;
-  if (size > MAX_ROM_BYTES) throw new Error('That file is too big to be a GBA game.');
-  const rom = fs.readFileSync(romPath);
-  if (rom[0xB2] !== 0x96) throw new Error('That file is not a GBA game.');
-  const other = Object.keys(GAMES).find(key => key !== id && GAMES[key].code === codeOf(rom));
-  if (other) throw new Error(`That ROM is for ${GAMES[other].name}, not ${GAMES[id].name}.`);
-
-  const savePath = savePathFor(romPath);
-  let importedFrom = null;
-  if (!fs.existsSync(savePath)) {
-    const { dir, name } = path.parse(romPath);
-    const own = path.join(dir, `${name}.sav`);
-    if (fs.existsSync(own) && fs.statSync(own).size <= MAX_SAVE_BYTES) {
-      writeAtomic(savePath, fs.readFileSync(own));
-      importedFrom = own;
-    }
-  }
-  game = { name: path.parse(romPath).name, savePath };
-  rememberRoms({ ...knownRoms(), [id]: romPath });
-  return { id, name: game.name, savePath, rom, save: fs.existsSync(savePath) ? fs.readFileSync(savePath) : null, importedFrom };
+function openRom(id, file) {
+  const { rom, save, ...opened } = library.open(id, file);
+  game = opened;
+  return { ...opened, rom, save };
 }
 
 function backUp() {
@@ -151,10 +80,9 @@ function handle(channel, fn) {
 }
 
 async function askForRom(win, id) {
-  const roms = knownRoms();
   const { filePaths } = await dialog.showOpenDialog(win, {
     title: `Open your ${GAMES[id].name} ROM`,
-    defaultPath: roms[id] ?? Object.values(roms)[0],
+    defaultPath: fs.readdirSync(library.roms).length ? library.roms : app.getPath('downloads'),
     filters: [{ name: 'GBA games', extensions: ['gba'] }],
     properties: ['openFile'],
   });
@@ -162,22 +90,13 @@ async function askForRom(win, id) {
 }
 
 /** Which games already have a ROM. */
-handle('ready-games', () => {
-  const roms = knownRoms();
-  return Object.keys(GAMES).filter(id => roms[id] && fs.existsSync(roms[id]));
-});
+handle('ready-games', () => Object.keys(GAMES).filter(id => library.romFor(id)));
 
-/** Starts a game, asking for its ROM the first time or when `ask` is set. */
+/** Starts a game, asking for its ROM when there is none or when `ask` is set. */
 handle('open-game', async (win, id, ask) => {
   if (!Object.hasOwn(GAMES, id)) throw new Error('Unknown game.');
-  const { [id]: known, ...others } = knownRoms();
-  if (ask || !known || !fs.existsSync(known)) return askForRom(win, id);
-  try {
-    return openRom(id, known);
-  } catch (error) {
-    rememberRoms(others);   // ask for another file next time
-    throw error;
-  }
+  const file = !ask && library.romFor(id);
+  return file ? openRom(id, file) : askForRom(win, id);
 });
 
 handle('import-save', async win => {
@@ -223,10 +142,10 @@ handle('new-run', (_win, savePath, state) => {
 });
 
 handle('show-saves', () => {
-  fs.mkdirSync(savesDir(), { recursive: true });
   if (game && fs.existsSync(game.savePath)) shell.showItemInFolder(game.savePath);
-  else shell.openPath(savesDir());
+  else shell.openPath(library.saves);
 });
+handle('show-roms', () => shell.openPath(library.roms));
 
 handle('fullscreen', win => win.setFullScreen(!win.isFullScreen()));
 
@@ -280,6 +199,7 @@ if (!app.requestSingleInstanceLock()) {
     win?.focus();
   });
   app.whenReady().then(() => {
+    library.prepare();
     protocol.handle('app', serve);
     session.defaultSession.webRequest.onBeforeRequest((details, done) =>
       done({ cancel: /^(https?|wss?|ftp):/i.test(details.url) }));

@@ -84,7 +84,7 @@ async function open(id, ask = false) {
     current = { id, name: picked.name, savePath: picked.savePath };
     if (otherGame) reloadPanels();   // they show the game they were opened for
     loadIntoEmulator(picked.name, picked.rom, picked.save);
-    if (picked.importedFrom) toast('Your save was copied. This app plays on the copy.');
+    if (picked.importedSave) toast('Your save was copied. This app plays on the copy.');
   } catch (error) {
     if (running) toast(friendly(error)); else await showPicker(friendly(error));
   } finally { opening = false; }
@@ -100,15 +100,18 @@ function highlight(half) {
   for (const other of halves) other.classList.toggle('on', other === half);
 }
 
+async function noteMissingRoms() {
+  const ready = await window.desktop.readyGames();
+  for (const half of halves) half.querySelector('.note').textContent = ready.includes(half.dataset.game) ? '' : 'Choose your ROM';
+}
+// One may have been put in the ROM folder meanwhile
+window.addEventListener('focus', () => { if (picking() && !opening) noteMissingRoms(); });
+
 async function showPicker(text = 'Choose a game') {
   current = null;
   setControls(false);
-  const ready = await window.desktop.readyGames();
-  for (const half of halves) {
-    const { game } = half.dataset;
-    half.querySelector('.note').textContent = ready.includes(game) ? '' : 'Choose your ROM';
-    half.disabled = false;
-  }
+  await noteMissingRoms();
+  for (const half of halves) half.disabled = false;
   $('message').textContent = text;
   $('start').hidden = false;
 }
@@ -394,6 +397,7 @@ $('speed').onchange = () => { speedBefore = '1'; applySpeed(); canvas.focus(); }
 $('volume').oninput = event => emulator?.setVolume(event.target.value / 100);
 $('volume').onchange = () => canvas.focus();
 $('saves').onclick = () => { $('menu').hidePopover(); window.desktop.showSaves(); };
+$('roms').onclick = () => { $('menu').hidePopover(); window.desktop.showRoms(); };
 $('fullscreen').onclick = () => { window.desktop.fullscreen(); canvas.focus(); };
 $('save-state').onclick = async () => {
   const ok = emulator.saveState(1);
