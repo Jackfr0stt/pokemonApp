@@ -12,6 +12,9 @@ import openpyxl
 ROOT = Path(__file__).parent.parent
 OUT_DIR = ROOT / "lib" / "data"
 
+# What the official Emerald Imperium documents say where the spreadsheets are wrong
+EI_OFFICIAL = json.loads((Path(__file__).parent / "emerald-imperium-1.3.1.json").read_text(encoding="utf-8"))
+
 # ─── Helpers ──────────────────────────────────────────────────────────────────
 
 def cell(v):
@@ -650,7 +653,8 @@ def ei_parse_block(block_rows, n_pokemon):
         moves = []
         for mrow in moves_rows:
             mv = get(mrow, col)
-            if mv:
+            # Some trainers have a note about speed below the moves, in the same column
+            if mv and not mv.lower().startswith("the level cap"):
                 moves.append(re.sub(r"^-\s*", "", mv).strip())
 
         team.append({
@@ -742,6 +746,8 @@ def ei_parse_battles(wb):
                 if candidate and re.match(r"^speed stat:", candidate, re.IGNORECASE):
                     candidate = None
                 mon["species"] = candidate
+                if candidate in EI_OFFICIAL["trainerStats"]:
+                    mon["stats"] = dict(EI_OFFICIAL["trainerStats"][candidate])
 
             # Trainer name: look back up to 7 rows for col-C text that isn't a keyword
             # or a parsing artifact ("The level cap...", "- Move", species names)
@@ -1135,34 +1141,6 @@ def ei_item_parse_tutors(wb):
     return EI_TUTORS_HARDCODED
 
 
-def ei_item_parse_mega(wb):
-    rows = rows_of(wb, "Mega Stones")
-    megas = []
-    pending_left = pending_right = None
-    for row in rows:
-        left_stone  = get(row, 5)   # col F — stone name (left panel)
-        right_stone = get(row, 22)  # col W — stone name (right panel)
-        left_loc    = get(row, 4)   # col E — location (left panel)
-        right_loc   = get(row, 21)  # col V — location (right panel)
-
-        if left_stone or right_stone:
-            pending_left  = left_stone
-            pending_right = right_stone
-        elif (left_loc or right_loc) and (pending_left or pending_right):
-            if pending_left:
-                megas.append({
-                    "stone":    pending_left,
-                    "location": (left_loc or "").replace("\n", " ").strip() or None,
-                })
-            if pending_right:
-                megas.append({
-                    "stone":    pending_right,
-                    "location": (right_loc or "").replace("\n", " ").strip() or None,
-                })
-            pending_left = pending_right = None
-    return megas
-
-
 # ─── Main ─────────────────────────────────────────────────────────────────────
 
 def main():
@@ -1195,16 +1173,19 @@ def main():
     ei_locations = ei_parse_battles(ei_wb)
     ei_caps, ei_codes = ei_parse_caps_and_codes(ei_wb)
 
-    ei_tms = ei_tutors = ei_mega = []
+    ei_codes += EI_OFFICIAL["codes"]
+
+    # The Mega Stones page of the local spreadsheet still has Radical Red's locations
+    ei_mega = EI_OFFICIAL["megaStones"]
+    ei_tms = ei_tutors = []
     if ei_item_path.exists():
         print("Parsing Emerald Imperium items...")
         ei_item_wb = openpyxl.load_workbook(ei_item_path, data_only=True)
         rr_move_type = {t["move"].lower(): t["type"].lower() for t in rr_tms if t["move"] and t["type"]}
         ei_tms    = ei_item_parse_tms(ei_item_wb, rr_move_type)
         ei_tutors = ei_item_parse_tutors(ei_item_wb)
-        ei_mega   = ei_item_parse_mega(ei_item_wb)
     else:
-        print(f"Warning: {ei_item_path.name} not found — EI TMs/tutors/megas will be empty")
+        print(f"Warning: {ei_item_path.name} not found — EI TMs/tutors will be empty")
 
     ei_out = {
         "game":       "emerald-imperium",

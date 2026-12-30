@@ -579,8 +579,7 @@
                 "Giga Drain",
                 "Sludge",
                 "Sleep Powder",
-                "HP Fire",
-                "The level cap used for speed calculation was 20"
+                "HP Fire"
               ],
               "stats": {
                 "hp": 60,
@@ -618,8 +617,7 @@
                 "Leech Seed",
                 "Protect",
                 "Mega Drain",
-                "Facade",
-                "The level cap used for speed calculation was 20"
+                "Facade"
               ],
               "stats": {
                 "hp": 52,
@@ -657,8 +655,7 @@
                 "Rock Tomb",
                 "Bulldoze",
                 "Trailblaze",
-                "Power-Up Punch",
-                "The level cap used for speed calculation was 20"
+                "Power-Up Punch"
               ],
               "stats": {
                 "hp": 90,
@@ -1314,8 +1311,7 @@
                 "Grass Knot",
                 "Brine",
                 "Icy Wind",
-                "HP Ground",
-                "The level cap used for the speed calculation was 30"
+                "HP Ground"
               ],
               "stats": {
                 "hp": 75,
@@ -1353,8 +1349,7 @@
                 "Rock Smash",
                 "Mach Punch",
                 "Aerial Ace",
-                "Thief",
-                "The level cap used for the speed calculation was 30"
+                "Thief"
               ],
               "stats": {
                 "hp": 50,
@@ -1399,8 +1394,7 @@
                 "Giga Drain",
                 "Power Gem",
                 "Synthesis",
-                "HP Bug",
-                "The level cap used for the speed calculation was 30"
+                "HP Bug"
               ],
               "stats": {
                 "hp": 75,
@@ -1438,8 +1432,7 @@
                 "Mach Punch",
                 "Fire Punch",
                 "Ice Punch",
-                "Thunder Punch",
-                "The level cap used for the speed calculation was 30"
+                "Thunder Punch"
               ],
               "stats": {
                 "hp": 50,
@@ -1484,8 +1477,7 @@
                 "Mystical Fire",
                 "Scorching Sands",
                 "Grass Knot",
-                "HP Psychic",
-                "The level cap used for the speed calculation was 30"
+                "HP Psychic"
               ],
               "stats": {
                 "hp": 75,
@@ -1523,8 +1515,7 @@
                 "Mach Punch",
                 "Low Sweep",
                 "Triple Axel",
-                "Aqua Step",
-                "The level cap used for the speed calculation was 30"
+                "Aqua Step"
               ],
               "stats": {
                 "hp": 50,
@@ -1569,8 +1560,7 @@
                 "Protect",
                 "Rock Slide",
                 "Brick Break",
-                "Pounce",
-                "The level cap used for the speed calculation was 44"
+                "Pounce"
               ],
               "stats": {
                 "hp": 80,
@@ -1608,8 +1598,7 @@
                 "Discharge",
                 "Mud Bomb",
                 "Rock Slide",
-                "Silver Wind",
-                "The level cap used for the speed calculation was 44"
+                "Silver Wind"
               ],
               "stats": {
                 "hp": 109,
@@ -1647,8 +1636,7 @@
                 "Aqua Tail",
                 "Play Rough",
                 "Aqua Jet",
-                "Ice Punch",
-                "The level cap used for the speed calculation was 44"
+                "Ice Punch"
               ],
               "stats": {
                 "hp": 100,
@@ -1693,8 +1681,7 @@
                 "Fire Fang",
                 "Extreme Speed",
                 "Thunder Fang",
-                "Crunch",
-                "The level cap used for the speed calculation was 44"
+                "Crunch"
               ],
               "stats": {
                 "hp": 90,
@@ -1732,8 +1719,7 @@
                 "Swords Dance",
                 "Aerial Ace",
                 "Bug Bite",
-                "Rock Smash",
-                "The level cap used for the speed calculation was 44"
+                "Rock Smash"
               ],
               "stats": {
                 "hp": 70,
@@ -1771,8 +1757,7 @@
                 "Scald",
                 "Aurora Beam",
                 "Air Cutter",
-                "Ominous Wind",
-                "The level cap used for the speed calculation was 44"
+                "Ominous Wind"
               ],
               "stats": {
                 "hp": 79,
@@ -1817,8 +1802,7 @@
                 "Dark Pulse",
                 "Sucker Punch",
                 "Grass Knot",
-                "Psychic",
-                "The level cap used for the speed calculation was 44"
+                "Psychic"
               ],
               "stats": {
                 "hp": 70,
@@ -1856,8 +1840,7 @@
                 "Roost",
                 "Surf",
                 "Icy Wind",
-                "Air Slash",
-                "The level cap used for the speed calculation was 44"
+                "Air Slash"
               ],
               "stats": {
                 "hp": 85,
@@ -1895,8 +1878,7 @@
                 "X-Scissor",
                 "Brick Break",
                 "Rock Slide",
-                "Cut",
-                "The level cap used for the speed calculation was 44"
+                "Cut"
               ],
               "stats": {
                 "hp": 65,
@@ -1941,8 +1923,7 @@
                 "Air Slash",
                 "Bug Buzz",
                 "Psychic",
-                "Detect",
-                "The level cap used for the speed calculation was 56"
+                "Detect"
               ],
               "stats": {
                 "hp": 86,
@@ -1980,8 +1961,7 @@
                 "Scald",
                 "Ice Beam",
                 "Shadow Ball",
-                "Yawn",
-                "The level cap used for the speed calculation was 56"
+                "Yawn"
               ],
               "stats": {
                 "hp": 130,
@@ -2019,8 +1999,7 @@
                 "Giga Drain",
                 "Draining Kiss",
                 "Ancient Power",
-                "Synthesis",
-                "The level cap used for the speed calculation was 56"
+                "Synthesis"
               ],
               "stats": {
                 "hp": 80,
@@ -2186,8 +2165,7 @@
                 "Flash Cannon",
                 "Shadow Ball",
                 "Toxic",
-                "King's Shield",
-                "The level cap used for the speed calculation was 56"
+                "King's Shield"
               ],
               "stats": {
                 "hp": 60,
@@ -2225,8 +2203,7 @@
                 "Flame Charge",
                 "Sacred Fire",
                 "Facade",
-                "Superpower",
-                "The level cap used for the speed calculation was 56"
+                "Superpower"
               ],
               "stats": {
                 "hp": 65,
@@ -2264,8 +2241,7 @@
                 "Razor Shell",
                 "Night Slash",
                 "Sacred Sword",
-                "Shell Smash",
-                "The level cap used for the speed calculation was 56"
+                "Shell Smash"
               ],
               "stats": {
                 "hp": 95,
@@ -2308,8 +2284,7 @@
               "item": "Focus Sash",
               "moves": [
                 "Crunch",
-                "Last Resort",
-                "The level cap used for the speed calculation was 64"
+                "Last Resort"
               ],
               "stats": {
                 "hp": 160,
@@ -2347,8 +2322,7 @@
                 "Psychic",
                 "Shadow Ball",
                 "Thunderbolt",
-                "HP Bug",
-                "The level cap used for the speed calculation was 64"
+                "HP Bug"
               ],
               "stats": {
                 "hp": 70,
@@ -2386,8 +2360,7 @@
                 "Substitute",
                 "Spore",
                 "Focus Punch",
-                "Rock Slide",
-                "The level cap used for the speed calculation was 64"
+                "Rock Slide"
               ],
               "stats": {
                 "hp": 60,
@@ -2432,8 +2405,7 @@
                 "Moonblast",
                 "Body Press",
                 "Iron Defense",
-                "Rest",
-                "The level cap used for the speed calculation was 64"
+                "Rest"
               ],
               "stats": {
                 "hp": 50,
@@ -2471,8 +2443,7 @@
                 "Thunderbolt",
                 "HP Grass",
                 "Flash Cannon",
-                "Body Press",
-                "The level cap used for the speed calculation was 64"
+                "Body Press"
               ],
               "stats": {
                 "hp": 70,
@@ -2510,8 +2481,7 @@
                 "Pursuit",
                 "Icicle Crash",
                 "Low Kick",
-                "Ice Shard",
-                "The level cap used for the speed calculation was 64"
+                "Ice Shard"
               ],
               "stats": {
                 "hp": 70,
@@ -2556,8 +2526,7 @@
                 "Steel Wing",
                 "Facade",
                 "Dual Wingbeat",
-                "U-turn",
-                "The level cap used for the speed calculation was 64"
+                "U-turn"
               ],
               "stats": {
                 "hp": 60,
@@ -2595,8 +2564,7 @@
                 "Earthquake",
                 "Stone Edge",
                 "Swords Dance",
-                "Sucker Punch",
-                "The level cap used for the speed calculation was 64"
+                "Sucker Punch"
               ],
               "stats": {
                 "hp": 35,
@@ -2634,8 +2602,7 @@
                 "Hyper Voice",
                 "Torch Song",
                 "Dark Pulse",
-                "Scorching Sand",
-                "The level cap used for the speed calculation was 64"
+                "Scorching Sand"
               ],
               "stats": {
                 "hp": 86,
@@ -2680,8 +2647,7 @@
                 "Multi-Attack",
                 "Psychic Fangs",
                 "Rock Slide",
-                "Parting Shot",
-                "The level cap used for the speed calculation was 71"
+                "Parting Shot"
               ],
               "stats": {
                 "hp": 100,
@@ -2719,8 +2685,7 @@
                 "Air Slash",
                 "HP Fighting",
                 "Shadow Ball",
-                "Tailwind",
-                "The level cap used for the speed calculation was 71"
+                "Tailwind"
               ],
               "stats": {
                 "hp": 100,
@@ -2758,8 +2723,7 @@
                 "Multi-Attack",
                 "X-Scissor",
                 "Flame Charge",
-                "Swords Dance",
-                "The level cap used for the speed calculation was 71"
+                "Swords Dance"
               ],
               "stats": {
                 "hp": 100,
@@ -2797,8 +2761,7 @@
                 "Multi-Attack",
                 "U-turn",
                 "Fire Fang",
-                "Ice Fang",
-                "The level cap used for the speed calculation was 71"
+                "Ice Fang"
               ],
               "stats": {
                 "hp": 100,
@@ -2836,8 +2799,7 @@
                 "Ice Beam",
                 "Thunderbolt",
                 "Flamethrower",
-                "Surf",
-                "The level cap used for the speed calculation was 71"
+                "Surf"
               ],
               "stats": {
                 "hp": 100,
@@ -2875,8 +2837,7 @@
                 "Multi-Attack",
                 "Iron Head",
                 "Dragon Claw",
-                "Shadow Claw",
-                "The level cap used for the speed calculation was 71"
+                "Shadow Claw"
               ],
               "stats": {
                 "hp": 100,
@@ -2921,8 +2882,7 @@
                 "Shadow Ball",
                 "Tri Attack",
                 "Ice Beam",
-                "Parting Shot",
-                "The level cap used for the speed calculation was 71"
+                "Parting Shot"
               ],
               "stats": {
                 "hp": 100,
@@ -2960,8 +2920,7 @@
                 "Ice Beam",
                 "Thunderbolt",
                 "Flamethrower",
-                "Surf",
-                "The level cap used for the speed calculation was 71"
+                "Surf"
               ],
               "stats": {
                 "hp": 100,
@@ -2999,8 +2958,7 @@
                 "Multi-Attack",
                 "Thunder Fang",
                 "Flame Charge",
-                "Swords Dance",
-                "The level cap used for the speed calculation was 71"
+                "Swords Dance"
               ],
               "stats": {
                 "hp": 100,
@@ -3038,8 +2996,7 @@
                 "Multi-Attack",
                 "U-turn",
                 "Rock Slide",
-                "Fire Fang",
-                "The level cap used for the speed calculation was 71"
+                "Fire Fang"
               ],
               "stats": {
                 "hp": 100,
@@ -3077,8 +3034,7 @@
                 "Multi-Attack",
                 "Fire Fang",
                 "Psychic Fangs",
-                "Swords Dance",
-                "The level cap used for the speed calculation was 71"
+                "Swords Dance"
               ],
               "stats": {
                 "hp": 100,
@@ -3116,8 +3072,7 @@
                 "Steel Beam",
                 "Explosion",
                 "Shadow Claw",
-                "Parting Shot",
-                "The level cap used for the speed calculation was 71"
+                "Parting Shot"
               ],
               "stats": {
                 "hp": 100,
@@ -3162,8 +3117,7 @@
                 "Multi-Attack",
                 "Thunderbolt",
                 "Surf",
-                "Ice Beam",
-                "The level cap used for the speed calculation was 71"
+                "Ice Beam"
               ],
               "stats": {
                 "hp": 100,
@@ -3201,8 +3155,7 @@
                 "Multi-Attack",
                 "Iron Head",
                 "Flame Charge",
-                "Swords Dance",
-                "The level cap used for the speed calculation was 71"
+                "Swords Dance"
               ],
               "stats": {
                 "hp": 100,
@@ -3240,8 +3193,7 @@
                 "Multi-Attack",
                 "X-Scissor",
                 "Crunch",
-                "Rock Slide",
-                "The level cap used for the speed calculation was 71"
+                "Rock Slide"
               ],
               "stats": {
                 "hp": 100,
@@ -3279,8 +3231,7 @@
                 "Multi-Attack",
                 "Surf",
                 "Crunch",
-                "Thunderbolt",
-                "The level cap used for the speed calculation was 71"
+                "Thunderbolt"
               ],
               "stats": {
                 "hp": 100,
@@ -3318,8 +3269,7 @@
                 "Multi-Attack",
                 "Air Slash",
                 "X-Scissor",
-                "Parting Shot",
-                "The level cap used for the speed calculation was 71"
+                "Parting Shot"
               ],
               "stats": {
                 "hp": 100,
@@ -3357,8 +3307,7 @@
                 "Multi-Attack",
                 "Surf",
                 "Flamethrower",
-                "Work Up",
-                "The level cap used for the speed calculation was 71"
+                "Work Up"
               ],
               "stats": {
                 "hp": 100,
@@ -3402,8 +3351,7 @@
               "moves": [
                 "Bulldoze",
                 "Parabolic Charge",
-                "Substitute",
-                "The level cap used for the speed calculation was 80"
+                "Substitute"
               ],
               "stats": {
                 "hp": 85,
@@ -3441,8 +3389,7 @@
                 "Stone Edge",
                 "Hammer Arm",
                 "Drill Run",
-                "Dragon Tail",
-                "The level cap used for the speed calculation was 80"
+                "Dragon Tail"
               ],
               "stats": {
                 "hp": 115,
@@ -3480,8 +3427,7 @@
                 "Air Slash",
                 "Discharge",
                 "Shadow Ball",
-                "Will-O-Wisp",
-                "The level cap used for the speed calculation was 80"
+                "Will-O-Wisp"
               ],
               "stats": {
                 "hp": 50,
@@ -3519,8 +3465,7 @@
                 "Heavy Slam",
                 "Body Press",
                 "Stomping Tantrum",
-                "Coil",
-                "The level cap used for the speed calculation was 80"
+                "Coil"
               ],
               "stats": {
                 "hp": 70,
@@ -3558,8 +3503,7 @@
                 "Heat Wave",
                 "Shadow Bone",
                 "Bonemerang",
-                "Icy Wind",
-                "The level cap used for the speed calculation was 80"
+                "Icy Wind"
               ],
               "stats": {
                 "hp": 60,
@@ -3597,8 +3541,7 @@
                 "Parabolic Charge",
                 "Scald",
                 "Dazzling Gleam",
-                "Ice Beam",
-                "The level cap used for the speed calculation was 80"
+                "Ice Beam"
               ],
               "stats": {
                 "hp": 125,
@@ -3643,8 +3586,7 @@
                 "Jet Punch",
                 "Flip Turn",
                 "Close Combat",
-                "Ice Punch",
-                "The level cap used for the speed calculation was 80"
+                "Ice Punch"
               ],
               "stats": {
                 "hp": 100,
@@ -3682,8 +3624,7 @@
                 "Toxic Spikes",
                 "Haze",
                 "Barb Barrage",
-                "Throat Chop",
-                "The level cap used for the speed calculation was 80"
+                "Throat Chop"
               ],
               "stats": {
                 "hp": 95,
@@ -3721,8 +3662,7 @@
                 "Sticky Web",
                 "Thunder",
                 "Bug Buzz",
-                "Giga Drain",
-                "The level cap used for the speed calculation was 80"
+                "Giga Drain"
               ],
               "stats": {
                 "hp": 70,
@@ -3760,8 +3700,7 @@
                 "Fickle Beam",
                 "Energy Ball",
                 "Earth Power",
-                "HP Fire",
-                "The level cap used for the speed calculation was 80"
+                "HP Fire"
               ],
               "stats": {
                 "hp": 106,
@@ -3799,8 +3738,7 @@
                 "Armor Cannon",
                 "Aura Sphere",
                 "Dragon Pulse",
-                "Psyshock",
-                "The level cap used for the speed calculation was 80"
+                "Psyshock"
               ],
               "stats": {
                 "hp": 85,
@@ -3838,8 +3776,7 @@
                 "Dragon Dance",
                 "Earthquake",
                 "Crunch",
-                "Rock Slide",
-                "The level cap used for the speed calculation was 80"
+                "Rock Slide"
               ],
               "stats": {
                 "hp": 100,
@@ -3877,8 +3814,7 @@
                 "Gyro Ball",
                 "Power Whip",
                 "Stealth Rocks",
-                "Explosion",
-                "The level cap used for the speed calculation was 80"
+                "Explosion"
               ],
               "stats": {
                 "hp": 74,
@@ -3916,8 +3852,7 @@
                 "Bitter Blade",
                 "Shadow Claw",
                 "Close Combat",
-                "Shadow Sneak",
-                "The level cap used for the speed calculation was 80"
+                "Shadow Sneak"
               ],
               "stats": {
                 "hp": 75,
@@ -3955,8 +3890,7 @@
                 "Hyper Voice",
                 "Moonblast",
                 "Energy Ball",
-                "Psychic",
-                "The level cap used for the speed calculation was 80"
+                "Psychic"
               ],
               "stats": {
                 "hp": 80,
@@ -3994,8 +3928,7 @@
                 "Encore",
                 "Counter",
                 "Mirror Coat",
-                "Destiny Bond",
-                "The level cap used for the speed calculation was 80"
+                "Destiny Bond"
               ],
               "stats": {
                 "hp": 190,
@@ -4033,8 +3966,7 @@
                 "Poison Jab",
                 "Close Combat",
                 "Knock Off",
-                "U-turn",
-                "The level cap used for the speed calculation was 80"
+                "U-turn"
               ],
               "stats": {
                 "hp": 65,
@@ -4072,8 +4004,7 @@
                 "Double-Edge",
                 "Iron Head",
                 "Dragon Claw",
-                "Dragon Dance",
-                "The level cap used for the speed calculation was 80"
+                "Dragon Dance"
               ],
               "stats": {
                 "hp": 95,
@@ -5945,8 +5876,7 @@
                 "Revelation Dance",
                 "Quiver Dance",
                 "Air Cutter",
-                "Roost",
-                "The level cap used for speed calculation the was 44"
+                "Roost"
               ],
               "stats": {
                 "hp": 75,
@@ -5984,8 +5914,7 @@
                 "Revelation Dance",
                 "Quiver Dance",
                 "Air Cutter",
-                "Roost",
-                "The level cap used for the speed calculation was 44"
+                "Roost"
               ],
               "stats": {
                 "hp": 75,
@@ -6023,8 +5952,7 @@
                 "Revelation Dance",
                 "Quiver Dance",
                 "Air Cutter",
-                "Roost",
-                "The level cap used for the speed calculation was 44"
+                "Roost"
               ],
               "stats": {
                 "hp": 75,
@@ -6069,8 +5997,7 @@
                 "Giga Drain",
                 "Toxic",
                 "Sludge Bomb",
-                "Synthesis",
-                "The level cap used for the speed calculation was 44"
+                "Synthesis"
               ],
               "stats": {
                 "hp": 75,
@@ -6108,8 +6035,7 @@
                 "Leech Seed",
                 "Protect",
                 "Giga Drain",
-                "Hyper Voice",
-                "The level cap used for the speed calculation was 44"
+                "Hyper Voice"
               ],
               "stats": {
                 "hp": 78,
@@ -6147,8 +6073,7 @@
                 "Rock Slide",
                 "High Horsepower",
                 "Trailblaze",
-                "Sucker Punch",
-                "The level cap used for the speed calculation was 44"
+                "Sucker Punch"
               ],
               "stats": {
                 "hp": 90,
@@ -6435,8 +6360,7 @@
                 "Play Rough",
                 "Ice Fang",
                 "Jaw Lock",
-                "Roar",
-                "The level cap used for the speed calculation was 44"
+                "Roar"
               ],
               "stats": {
                 "hp": 100,
@@ -6474,8 +6398,7 @@
                 "Earthquake",
                 "Stone Edge",
                 "Knock Off",
-                "Cut",
-                "The level cap used for the speed calculation was 44"
+                "Cut"
               ],
               "stats": {
                 "hp": 95,
@@ -6513,8 +6436,7 @@
                 "Triple Axel",
                 "Triple Kick",
                 "Sucker Punch",
-                "Facade",
-                "The level cap used for the speed calculation was 44"
+                "Facade"
               ],
               "stats": {
                 "hp": 50,
@@ -7876,8 +7798,7 @@
                 "Relic Song",
                 "Drain Punch",
                 "Psychic",
-                "Aura Sphere",
-                "The level cap used for the speed calculation was 47"
+                "Aura Sphere"
               ],
               "stats": {
                 "hp": 100,
@@ -7915,8 +7836,7 @@
                 "Drain Punch",
                 "Knock Off",
                 "Fire Punch",
-                "Thunder Punch",
-                "The level cap used for the speed calculation was 47"
+                "Thunder Punch"
               ],
               "stats": {
                 "hp": 95,
@@ -7954,8 +7874,7 @@
                 "Salt Cure",
                 "Earthquake",
                 "Hammer Arm",
-                "Recover",
-                "The level cap used for the speed calculation was 47"
+                "Recover"
               ],
               "stats": {
                 "hp": 100,
@@ -7993,8 +7912,7 @@
                 "Leaf Blade",
                 "Drain Punch",
                 "Facade",
-                "Victory Dance",
-                "The level cap used for the speed calculation was 47"
+                "Victory Dance"
               ],
               "stats": {
                 "hp": 70,
@@ -8032,8 +7950,7 @@
                 "Aura Sphere",
                 "Flash Cannon",
                 "Vacuum Wave",
-                "Dragon Pulse",
-                "The level cap used for the speed calculation was 47"
+                "Dragon Pulse"
               ],
               "stats": {
                 "hp": 70,
@@ -8071,8 +7988,7 @@
                 "Swords Dance",
                 "Knock Off",
                 "Iron Head",
-                "Sucker Punch",
-                "The level cap used for the speed calculation was 47"
+                "Sucker Punch"
               ],
               "stats": {
                 "hp": 100,
@@ -8358,8 +8274,7 @@
                 "Thunder Fang",
                 "Ice Fang",
                 "Psychic Fangs",
-                "Crunch",
-                "The level cap used for the speed calculation was 56"
+                "Crunch"
               ],
               "stats": {
                 "hp": 69,
@@ -8397,8 +8312,7 @@
                 "Hurricane",
                 "Facade",
                 "Heat Wave",
-                "Roost",
-                "The level cap used for the speed calculation was 56"
+                "Roost"
               ],
               "stats": {
                 "hp": 83,
@@ -8443,8 +8357,7 @@
                 "Icicle Crash",
                 "Body Slam",
                 "Bulldoze",
-                "Ice Shard",
-                "The level cap used for the speed calculation was 56"
+                "Ice Shard"
               ],
               "stats": {
                 "hp": 170,
@@ -8482,8 +8395,7 @@
                 "Scald",
                 "Psychic",
                 "Yawn",
-                "Slack Off",
-                "The level cap used for the speed calculation was 56"
+                "Slack Off"
               ],
               "stats": {
                 "hp": 95,
@@ -8528,8 +8440,7 @@
                 "Scald",
                 "Hurricane",
                 "Ice Beam",
-                "Roost",
-                "The level cap used for the speed calculation was 56"
+                "Roost"
               ],
               "stats": {
                 "hp": 60,
@@ -8567,8 +8478,7 @@
                 "Bullet Punch",
                 "Pounce",
                 "Swords Dance",
-                "Dual Wingbeat",
-                "The level cap used for the speed calculation was 56"
+                "Dual Wingbeat"
               ],
               "stats": {
                 "hp": 70,
@@ -8613,8 +8523,7 @@
                 "Flash Cannon",
                 "Dragon Pulse",
                 "Body Press",
-                "Thunderbolt",
-                "The level cap used for the speed calculation was 56"
+                "Thunderbolt"
               ],
               "stats": {
                 "hp": 85,
@@ -8652,8 +8561,7 @@
                 "Fake Out",
                 "Drain Punch",
                 "Zen Headbutt",
-                "Ice Punch",
-                "The level cap used for the speed calculation was 56"
+                "Ice Punch"
               ],
               "stats": {
                 "hp": 60,
@@ -9054,8 +8962,7 @@
                 "Discharge",
                 "Giga Drain",
                 "Hex",
-                "Confuse Ray",
-                "The level cap used for the speed calculation was 56"
+                "Confuse Ray"
               ],
               "stats": {
                 "hp": 50,
@@ -9093,8 +9000,7 @@
                 "Head Smash",
                 "Flare Blitz",
                 "Extremespeed",
-                "Headlong Rush",
-                "The level cap used for the speed calculation was 56"
+                "Headlong Rush"
               ],
               "stats": {
                 "hp": 95,
@@ -9132,8 +9038,7 @@
                 "Freeze Dry",
                 "Psychic",
                 "Focus Blast",
-                "Teeter Dance",
-                "The level cap used for the speed calculation was 56"
+                "Teeter Dance"
               ],
               "stats": {
                 "hp": 80,
@@ -10857,8 +10762,7 @@
                 "Scald",
                 "Ice Beam",
                 "Haze",
-                "Psychic",
-                "The level cap used for the speed calculation was 64"
+                "Psychic"
               ],
               "stats": {
                 "hp": 90,
@@ -10896,8 +10800,7 @@
                 "Aqua Tail",
                 "Earthquake",
                 "Ice Fang",
-                "Dragon Dance",
-                "The level cap used for the speed calculation was 64"
+                "Dragon Dance"
               ],
               "stats": {
                 "hp": 95,
@@ -10935,8 +10838,7 @@
                 "Dragon Pulse",
                 "Surf",
                 "Hurricane",
-                "Ice Beam",
-                "The level cap used for the speed calculation was 64"
+                "Ice Beam"
               ],
               "stats": {
                 "hp": 75,
@@ -10974,8 +10876,7 @@
                 "Sludge Bomb",
                 "Flash Cannon",
                 "Earth Power",
-                "Energy Ball",
-                "The level cap used for the speed calculation was 64"
+                "Energy Ball"
               ],
               "stats": {
                 "hp": 80,
@@ -11013,8 +10914,7 @@
                 "Surging Strikes",
                 "Drain Punch",
                 "Poison Jab",
-                "Bulk Up",
-                "The level cap used for the speed calculation was 64"
+                "Bulk Up"
               ],
               "stats": {
                 "hp": 100,
@@ -11052,8 +10952,7 @@
                 "Boomburst",
                 "Dragon Pulse",
                 "Thunderbolt",
-                "Ice Beam",
-                "The level cap used for the speed calculation was 64"
+                "Ice Beam"
               ],
               "stats": {
                 "hp": 130,
@@ -12273,8 +12172,7 @@
                 "High Horsepower",
                 "Wood Hammer",
                 "Taunt",
-                "Drain Punch",
-                "The level cap used for the speed calculation was 68"
+                "Drain Punch"
               ],
               "stats": {
                 "hp": 100,
@@ -12312,8 +12210,7 @@
                 "Psychic",
                 "Shadow Ball",
                 "Grass Knot",
-                "Focus Blast",
-                "The level cap used for the speed calculation was 68"
+                "Focus Blast"
               ],
               "stats": {
                 "hp": 55,
@@ -12351,8 +12248,7 @@
                 "Crunch",
                 "Rock Slide",
                 "High Horsepower",
-                "Dragon Dance",
-                "The level cap used for the speed calculation was 68"
+                "Dragon Dance"
               ],
               "stats": {
                 "hp": 100,
@@ -12390,8 +12286,7 @@
                 "Thunderbolt",
                 "Dragon Pulse",
                 "Signal Beam",
-                "Aura Sphere",
-                "The level cap used for the speed calculation was 68"
+                "Aura Sphere"
               ],
               "stats": {
                 "hp": 90,
@@ -12429,8 +12324,7 @@
                 "Moonblast",
                 "Energy Ball",
                 "Wish",
-                "HP Fire",
-                "The level cap used for the speed calculation was 68"
+                "HP Fire"
               ],
               "stats": {
                 "hp": 78,
@@ -12468,8 +12362,7 @@
                 "Iron Head",
                 "Liquidation",
                 "Drill Peck",
-                "Brick Break",
-                "The level cap used for the speed calculation was 68"
+                "Brick Break"
               ],
               "stats": {
                 "hp": 84,
@@ -12514,8 +12407,7 @@
                 "Sticky Web",
                 "Thunder",
                 "Bug Buzz",
-                "Giga Drain",
-                "The level cap used for the speed calculation was 68"
+                "Giga Drain"
               ],
               "stats": {
                 "hp": 70,
@@ -12553,8 +12445,7 @@
                 "Superpower",
                 "Night Slash",
                 "Psycho Cut",
-                "Pluck",
-                "The level cap used for the speed calculation was 68"
+                "Pluck"
               ],
               "stats": {
                 "hp": 86,
@@ -12592,14 +12483,13 @@
                 "Flare Blitz",
                 "Rock Slide",
                 "Earthquake",
-                "Brick Break",
-                "The level cap used for the speed calculation was 68"
+                "Brick Break"
               ],
               "stats": {
                 "hp": 105,
                 "atk": 140,
                 "def": 55,
-                "spa": 60,
+                "spa": 30,
                 "spd": 55,
                 "spe": 95
               },
@@ -12631,8 +12521,7 @@
                 "Swords Dance",
                 "Shadow Claw",
                 "Play Rough",
-                "Shadow Sneak",
-                "The level cap used for the speed calculation was 68"
+                "Shadow Sneak"
               ],
               "stats": {
                 "hp": 55,
@@ -12670,8 +12559,7 @@
                 "Water Shuriken",
                 "Ice Beam",
                 "Dark Pulse",
-                "Surf",
-                "The level cap used for the speed calculation was 68"
+                "Surf"
               ],
               "stats": {
                 "hp": 72,
@@ -12709,8 +12597,7 @@
                 "Seed Bomb",
                 "Earthquake",
                 "Rock Slide",
-                "Heavy Slam",
-                "The level cap used for the speed calculation was 68"
+                "Heavy Slam"
               ],
               "stats": {
                 "hp": 115,
@@ -12755,8 +12642,7 @@
                 "Knock Off",
                 "Poison Jab",
                 "Ice Punch",
-                "Toxic",
-                "The level cap used for the speed calculation was 68"
+                "Toxic"
               ],
               "stats": {
                 "hp": 105,
@@ -12794,8 +12680,7 @@
                 "Drain Punch",
                 "Thunder Punch",
                 "Mach Punch",
-                "Fire Punch",
-                "The level cap used for the speed calculation was 68"
+                "Fire Punch"
               ],
               "stats": {
                 "hp": 105,
@@ -12833,8 +12718,7 @@
                 "Earthquake",
                 "Knock Off",
                 "Rock Slide",
-                "Play Rough",
-                "The level cap used for the speed calculation was 68"
+                "Play Rough"
               ],
               "stats": {
                 "hp": 90,
@@ -12872,8 +12756,7 @@
                 "Scald",
                 "Thunder Wave",
                 "Confuse Ray",
-                "Thunderbolt",
-                "The level cap used for the speed calculation was 68"
+                "Thunderbolt"
               ],
               "stats": {
                 "hp": 125,
@@ -12911,8 +12794,7 @@
                 "Air Slash",
                 "Flamethrower",
                 "Flash Cannon",
-                "Giga Drain",
-                "The level cap used for the speed calculation was 68"
+                "Giga Drain"
               ],
               "stats": {
                 "hp": 97,
@@ -12950,8 +12832,7 @@
                 "Earthquake",
                 "Flare Blitz",
                 "Dragon Claw",
-                "Dragon Dance",
-                "The level cap used for the speed calculation was 68"
+                "Dragon Dance"
               ],
               "stats": {
                 "hp": 78,
@@ -13237,8 +13118,7 @@
                 "Stealth Rock",
                 "Whirlwind",
                 "Drill Peck",
-                "Iron Head",
-                "The level cap used for the speed calculation was 71"
+                "Iron Head"
               ],
               "stats": {
                 "hp": 65,
@@ -13276,8 +13156,7 @@
                 "Shadow Ball",
                 "Giga Drain",
                 "Stored Power",
-                "Shell Smash",
-                "The level cap used for the speed calculation was 71"
+                "Shell Smash"
               ],
               "stats": {
                 "hp": 60,
@@ -13315,8 +13194,7 @@
                 "Shed Tail",
                 "Body Press",
                 "Iron Head",
-                "Earthquake",
-                "The level cap used for the speed calculation was 71"
+                "Earthquake"
               ],
               "stats": {
                 "hp": 70,
@@ -13354,8 +13232,7 @@
                 "Bullet Punch",
                 "Bug Bite",
                 "Swords Dance",
-                "Dual Wingbeat",
-                "The level cap used for the speed calculation was 71"
+                "Dual Wingbeat"
               ],
               "stats": {
                 "hp": 70,
@@ -13393,8 +13270,7 @@
                 "Double Iron Bash",
                 "Earthquake",
                 "Thunder Punch",
-                "Ice Punch",
-                "The level cap used for the speed calculation was 71"
+                "Ice Punch"
               ],
               "stats": {
                 "hp": 135,
@@ -13432,8 +13308,7 @@
                 "Iron Head",
                 "Superpower",
                 "Play Rough",
-                "High Horsepower",
-                "The level cap used for the speed calculation was 71"
+                "High Horsepower"
               ],
               "stats": {
                 "hp": 122,
@@ -15099,8 +14974,7 @@
                 "Earthquake",
                 "Rock Slide",
                 "Roar",
-                "Stealth Rock",
-                "The level cap used for the speed calculation was 76"
+                "Stealth Rock"
               ],
               "stats": {
                 "hp": 108,
@@ -15138,8 +15012,7 @@
                 "Sandsear Storm",
                 "Stone Edge",
                 "Sludge Wave",
-                "Psychic",
-                "The level cap used for the speed calculation was 76"
+                "Psychic"
               ],
               "stats": {
                 "hp": 89,
@@ -15177,8 +15050,7 @@
                 "Headlong Rush",
                 "Close Combat",
                 "Knock Off",
-                "Ice Spinner",
-                "The level cap used for the speed calculation was 76"
+                "Ice Spinner"
               ],
               "stats": {
                 "hp": 115,
@@ -15223,8 +15095,7 @@
                 "Stealth Rock",
                 "HP Dark",
                 "Sludge Wave",
-                "Power Gem",
-                "The level cap used for the speed calculation was 76"
+                "Power Gem"
               ],
               "stats": {
                 "hp": 83,
@@ -15262,8 +15133,7 @@
                 "Fishous Rend",
                 "Crunch",
                 "Psychic Fangs",
-                "Ancient Power",
-                "The level cap used for the speed calculation was 76"
+                "Ancient Power"
               ],
               "stats": {
                 "hp": 90,
@@ -15301,8 +15171,7 @@
                 "Extreme Speed",
                 "Outrage",
                 "Aqua Tail",
-                "Dragon Dance",
-                "The level cap used for the speed calculation was 76"
+                "Dragon Dance"
               ],
               "stats": {
                 "hp": 91,
@@ -15340,8 +15209,7 @@
                 "Night Slash",
                 "U-Turn",
                 "Play Rough",
-                "Energy Ball",
-                "The level cap used for the speed calculation was 76"
+                "Energy Ball"
               ],
               "stats": {
                 "hp": 76,
@@ -15379,8 +15247,7 @@
                 "Snarl",
                 "Hex",
                 "Hyper Voice",
-                "Torch Song",
-                "The level cap used for the speed calculation was 76"
+                "Torch Song"
               ],
               "stats": {
                 "hp": 104,
@@ -15388,7 +15255,7 @@
                 "def": 100,
                 "spa": 110,
                 "spd": 75,
-                "spe": 68
+                "spe": 66
               },
               "ivs": {
                 "hp": 31,
@@ -15418,8 +15285,7 @@
                 "Poison Fang",
                 "Rock Slide",
                 "Crunch",
-                "Dragon Claw",
-                "The level cap used for the speed calculation was 76"
+                "Dragon Claw"
               ],
               "stats": {
                 "hp": 82,
@@ -15464,8 +15330,7 @@
                 "Dragon Darts",
                 "Hex",
                 "Will-O-Wisp",
-                "U-Turn",
-                "The level cap used for the speed calculation was 76"
+                "U-Turn"
               ],
               "stats": {
                 "hp": 88,
@@ -15503,8 +15368,7 @@
                 "Flame Charge",
                 "Flare Blitz",
                 "Swords Dance",
-                "Close Combat",
-                "The level cap used for the speed calculation was 76"
+                "Close Combat"
               ],
               "stats": {
                 "hp": 80,
@@ -15542,8 +15406,7 @@
                 "Close Combat",
                 "Dire Claw",
                 "U-Turn",
-                "Rock Slide",
-                "The level cap used for the speed calculation was 76"
+                "Rock Slide"
               ],
               "stats": {
                 "hp": 80,
@@ -15581,8 +15444,7 @@
                 "Dragon Dance",
                 "Icicle Spear",
                 "Scale Shot",
-                "Earthquake",
-                "The level cap used for the speed calculation was 76"
+                "Earthquake"
               ],
               "stats": {
                 "hp": 115,
@@ -15620,8 +15482,7 @@
                 "Waterfall",
                 "Crunch",
                 "Ice Fang",
-                "Dragon Dance",
-                "The level cap used for the speed calculation was 76"
+                "Dragon Dance"
               ],
               "stats": {
                 "hp": 95,
@@ -15659,8 +15520,7 @@
                 "Iron Head",
                 "Sucker Punch",
                 "Low Kick",
-                "Kowtow Cleave",
-                "The level cap used for the speed calculation was 76"
+                "Kowtow Cleave"
               ],
               "stats": {
                 "hp": 100,
@@ -15705,8 +15565,7 @@
                 "Hypnosis",
                 "Shadow Ball",
                 "Sludge Bomb",
-                "Nasty Plot",
-                "The level cap used for the speed calculation was 76"
+                "Nasty Plot"
               ],
               "stats": {
                 "hp": 60,
@@ -15744,8 +15603,7 @@
                 "Flame Charge",
                 "Brick Break",
                 "Swords Dance",
-                "Blaze Kick",
-                "The level cap used for the speed calculation was 76"
+                "Blaze Kick"
               ],
               "stats": {
                 "hp": 80,
@@ -15783,8 +15641,7 @@
                 "Blizzard",
                 "Aurora Veil",
                 "Dazzling Gleam",
-                "Freeze-Dry",
-                "The level cap used for the speed calculation was 76"
+                "Freeze-Dry"
               ],
               "stats": {
                 "hp": 73,
@@ -15822,8 +15679,7 @@
                 "Muddy Water",
                 "Rock Slide",
                 "Stealth Rock",
-                "Earthquake",
-                "The level cap used for the speed calculation was 76"
+                "Earthquake"
               ],
               "stats": {
                 "hp": 100,
@@ -15861,8 +15717,7 @@
                 "Calm Mind",
                 "Iron Tail",
                 "Dazzling Gleam",
-                "Psyshock",
-                "The level cap used for the speed calculation was 76"
+                "Psyshock"
               ],
               "stats": {
                 "hp": 95,
@@ -15900,8 +15755,7 @@
                 "Thunder Fang",
                 "Rock Slide",
                 "Parting Shot",
-                "Multi-Attack",
-                "The level cap used for the speed calculation was 76"
+                "Multi-Attack"
               ],
               "stats": {
                 "hp": 100,
@@ -16793,7 +16647,7 @@
                 "def": 70,
                 "spa": 95,
                 "spd": 70,
-                "spe": 115
+                "spe": 110
               },
               "ivs": {
                 "hp": 31,
@@ -17099,12 +16953,12 @@
                 "Water Spout"
               ],
               "stats": {
-                "hp": 70,
-                "atk": 140,
-                "def": 70,
-                "spa": 110,
-                "spd": 65,
-                "spe": 105
+                "hp": 100,
+                "atk": 150,
+                "def": 90,
+                "spa": 180,
+                "spd": 160,
+                "spe": 90
               },
               "ivs": {
                 "hp": 31,
@@ -17376,8 +17230,7 @@
                 "Surging Strikes",
                 "Close Combat",
                 "Aqua Jet",
-                "U-Turn",
-                "The level cap used for the speed calculation was 82"
+                "U-Turn"
               ],
               "stats": {
                 "hp": 100,
@@ -17415,8 +17268,7 @@
                 "Dark Pulse",
                 "Focus Blast",
                 "Dark Void",
-                "Nasty Plot",
-                "The level cap used for the speed calculation was 82"
+                "Nasty Plot"
               ],
               "stats": {
                 "hp": 70,
@@ -17454,8 +17306,7 @@
                 "Dragon Pulse",
                 "Shadow Ball",
                 "Flamethrower",
-                "Thunderbolt",
-                "The level cap used for the speed calculation was 82"
+                "Thunderbolt"
               ],
               "stats": {
                 "hp": 88,
@@ -17614,8 +17465,7 @@
                 "Freeze-Dry",
                 "Flip Turn",
                 "Ice Beam",
-                "Drill Peck",
-                "The level cap used for the speed calculation was 82"
+                "Drill Peck"
               ],
               "stats": {
                 "hp": 56,
@@ -17653,8 +17503,7 @@
                 "Triple Axel",
                 "Play Rough",
                 "Flower Trick",
-                "Sucker Punch",
-                "The level cap used for the speed calculation was 82"
+                "Sucker Punch"
               ],
               "stats": {
                 "hp": 76,
@@ -17692,8 +17541,7 @@
                 "Dazzling Gleam",
                 "HP Dark",
                 "Psychic",
-                "Energy Ball",
-                "The level cap used for the speed calculation was 82"
+                "Energy Ball"
               ],
               "stats": {
                 "hp": 55,
@@ -17731,8 +17579,7 @@
                 "Swords Dance",
                 "X-Scissor",
                 "Dual Wingbeat",
-                "First Impression",
-                "The level cap used for the speed calculation was 82"
+                "First Impression"
               ],
               "stats": {
                 "hp": 61,
@@ -17770,8 +17617,7 @@
                 "Surging Strikes",
                 "Close Combat",
                 "Iron Head",
-                "Bulk Up",
-                "The level cap used for the speed calculation was 82"
+                "Bulk Up"
               ],
               "stats": {
                 "hp": 100,
@@ -17809,8 +17655,7 @@
                 "Poison Jab",
                 "Close Combat",
                 "Pyro Ball",
-                "Acrobatics",
-                "The level cap used for the speed calculation was 82"
+                "Acrobatics"
               ],
               "stats": {
                 "hp": 76,
@@ -17855,8 +17700,7 @@
                 "Shadow Ball",
                 "Hypnosis",
                 "Hex",
-                "Sludge",
-                "The level cap used for the speed calculation was 82"
+                "Sludge"
               ],
               "stats": {
                 "hp": 60,
@@ -17894,8 +17738,7 @@
                 "Leaf Blade",
                 "Psycho Cut",
                 "Air Slash",
-                "X-Scissor",
-                "The level cap used for the speed calculation was 82"
+                "X-Scissor"
               ],
               "stats": {
                 "hp": 59,
@@ -17933,8 +17776,7 @@
                 "Earthquake",
                 "Rock Tomb",
                 "Rock Slide",
-                "Fusion Bolt",
-                "The level cap used for the speed calculation was 82"
+                "Fusion Bolt"
               ],
               "stats": {
                 "hp": 100,
@@ -17972,8 +17814,7 @@
                 "Fake Out",
                 "Plasma Fists",
                 "Electric Terrain",
-                "Force Palm",
-                "The level cap used for the speed calculation was 82"
+                "Force Palm"
               ],
               "stats": {
                 "hp": 154,
@@ -18011,8 +17852,7 @@
                 "Flamethrower",
                 "Bitter Blade",
                 "Shadow Claw",
-                "Flame Charge",
-                "The level cap used for the speed calculation was 82"
+                "Flame Charge"
               ],
               "stats": {
                 "hp": 75,
@@ -18050,8 +17890,7 @@
                 "Discharge",
                 "Agility",
                 "Electro Ball",
-                "Nature's Madness",
-                "The level cap used for the speed calculation was 82"
+                "Nature's Madness"
               ],
               "stats": {
                 "hp": 70,
@@ -18096,8 +17935,7 @@
                 "Return",
                 "Dragon Claw",
                 "Earthquake",
-                "Dragon Dance",
-                "The level cap used for the speed calculation was 82"
+                "Dragon Dance"
               ],
               "stats": {
                 "hp": 95,
@@ -18135,8 +17973,7 @@
                 "Hyper Voice",
                 "Moonblast",
                 "Flip Turn",
-                "Icy Wind",
-                "The level cap used for the speed calculation was 82"
+                "Icy Wind"
               ],
               "stats": {
                 "hp": 80,
@@ -18174,8 +18011,7 @@
                 "Overdrive",
                 "Sludge Wave",
                 "Nuzzle",
-                "Volt Switch",
-                "The level cap used for the speed calculation was 82"
+                "Volt Switch"
               ],
               "stats": {
                 "hp": 75,
@@ -18213,8 +18049,7 @@
                 "Sucker Punch",
                 "Knock Off",
                 "Iron Head",
-                "Low Kick",
-                "The level cap used for the speed calculation was 82"
+                "Low Kick"
               ],
               "stats": {
                 "hp": 100,
@@ -18252,8 +18087,7 @@
                 "Psycho Cut",
                 "Sacred Sword",
                 "X-Scissor",
-                "Swords Dance",
-                "The level cap used for the speed calculation was 82"
+                "Swords Dance"
               ],
               "stats": {
                 "hp": 68,
@@ -18291,8 +18125,7 @@
                 "Bitter Blade",
                 "Shadow Claw",
                 "Will-O-Wisp",
-                "Swords Dance",
-                "The level cap used for the speed calculation was 82"
+                "Swords Dance"
               ],
               "stats": {
                 "hp": 75,
@@ -18337,8 +18170,7 @@
                 "Dragon Dance",
                 "Dragon Darts",
                 "U-Turn",
-                "Shadow Claw",
-                "The level cap used for the speed calculation was 82"
+                "Shadow Claw"
               ],
               "stats": {
                 "hp": 88,
@@ -18376,8 +18208,7 @@
                 "Drain Punch",
                 "Dire Claw",
                 "Mach Punch",
-                "Swords Dance",
-                "The level cap used for the speed calculation was 82"
+                "Swords Dance"
               ],
               "stats": {
                 "hp": 80,
@@ -18415,8 +18246,7 @@
                 "Fire Lash",
                 "Flame Charge",
                 "Play Rough",
-                "Wild Charge",
-                "The level cap used for the speed calculation was 82"
+                "Wild Charge"
               ],
               "stats": {
                 "hp": 65,
@@ -18454,8 +18284,7 @@
                 "Earthquake",
                 "Ice Shard",
                 "Icicle Crash",
-                "Stone Edge",
-                "The level cap used for the speed calculation was 82"
+                "Stone Edge"
               ],
               "stats": {
                 "hp": 110,
@@ -18493,8 +18322,7 @@
                 "Close Combat",
                 "Wicked Blow",
                 "Sucker Punch",
-                "Swords Dance",
-                "The level cap used for the speed calculation was 82"
+                "Swords Dance"
               ],
               "stats": {
                 "hp": 100,
@@ -18532,8 +18360,7 @@
                 "Swords Dance",
                 "Iron Head",
                 "Aqua Jet",
-                "Liquidation",
-                "The level cap used for the speed calculation was 82"
+                "Liquidation"
               ],
               "stats": {
                 "hp": 84,
@@ -18578,8 +18405,7 @@
                 "Ice Fang",
                 "Aqua Tail",
                 "Crunch",
-                "Twister",
-                "The level cap used for the speed calculation was 82"
+                "Twister"
               ],
               "stats": {
                 "hp": 95,
@@ -18617,8 +18443,7 @@
                 "Scald",
                 "Icy Wind",
                 "Extrasensory",
-                "Water Pulse",
-                "The level cap used for the speed calculation was 82"
+                "Water Pulse"
               ],
               "stats": {
                 "hp": 72,
@@ -18656,8 +18481,7 @@
                 "Triple Arrows",
                 "Brave Bird",
                 "Blaze Kick",
-                "Quick Attack",
-                "The level cap used for the speed calculation was 82"
+                "Quick Attack"
               ],
               "stats": {
                 "hp": 80,
@@ -18695,8 +18519,7 @@
                 "Night Slash",
                 "Dragon Claw",
                 "Zen Headbutt",
-                "Headbutt",
-                "The level cap used for the speed calculation was 82"
+                "Headbutt"
               ],
               "stats": {
                 "hp": 105,
@@ -18734,8 +18557,7 @@
                 "Dynamic Punch",
                 "Wicked Blow",
                 "Iron Head",
-                "Detect",
-                "The level cap used for the speed calculation was 82"
+                "Detect"
               ],
               "stats": {
                 "hp": 100,
@@ -18773,8 +18595,7 @@
                 "Thunder Fang",
                 "Crunch",
                 "Zing Zap",
-                "Baby-Doll Eyes",
-                "The level cap used for the speed calculation was 82"
+                "Baby-Doll Eyes"
               ],
               "stats": {
                 "hp": 95,
@@ -18819,8 +18640,7 @@
                 "Fake Out",
                 "Overheat",
                 "Close Combat",
-                "Knock Off",
-                "The level cap used for the speed calculation was 82"
+                "Knock Off"
               ],
               "stats": {
                 "hp": 76,
@@ -18858,8 +18678,7 @@
                 "Heat Crash",
                 "Dragon Claw",
                 "Burning Bulwark",
-                "Morning Sun",
-                "The level cap used for the speed calculation was 82"
+                "Morning Sun"
               ],
               "stats": {
                 "hp": 105,
@@ -18897,8 +18716,7 @@
                 "Flip Turn",
                 "Moonblast",
                 "Ice Beam",
-                "Hyper Voice",
-                "The level cap used for the speed calculation was 82"
+                "Hyper Voice"
               ],
               "stats": {
                 "hp": 80,
@@ -18936,8 +18754,7 @@
                 "Aqua Tail",
                 "Ice Fang",
                 "Earthquake",
-                "Crunch",
-                "The level cap used for the speed calculation was 82"
+                "Crunch"
               ],
               "stats": {
                 "hp": 95,
@@ -18975,8 +18792,7 @@
                 "Kowtow Cleave",
                 "Iron Head",
                 "Sucker Punch",
-                "Brick Break",
-                "The level cap used for the speed calculation was 82"
+                "Brick Break"
               ],
               "stats": {
                 "hp": 100,
@@ -19014,8 +18830,7 @@
                 "First Impression",
                 "Skitter Smack",
                 "Facade",
-                "Rock Tomb",
-                "The level cap used for the speed calculation was 82"
+                "Rock Tomb"
               ],
               "stats": {
                 "hp": 85,
@@ -20088,8 +19903,8 @@
                 "hp": 70,
                 "atk": 115,
                 "def": 85,
-                "spa": 85,
-                "spd": 95,
+                "spa": 95,
+                "spd": 75,
                 "spe": 130
               },
               "ivs": {
@@ -20241,8 +20056,7 @@
                 "Electro Drift",
                 "Dragon Pulse",
                 "Overheat",
-                "Taunt",
-                "The level cap used for the speed calculation was 84"
+                "Taunt"
               ],
               "stats": {
                 "hp": 100,
@@ -20280,8 +20094,7 @@
                 "Psychic",
                 "Rising Voltage",
                 "Thunderbolt",
-                "Surf",
-                "The level cap used for the speed calculation was 84"
+                "Surf"
               ],
               "stats": {
                 "hp": 60,
@@ -20319,8 +20132,7 @@
                 "Fake Out",
                 "Supercell Slam",
                 "Close Combat",
-                "Heavy Slam",
-                "The level cap used for the speed calculation was 84"
+                "Heavy Slam"
               ],
               "stats": {
                 "hp": 154,
@@ -20358,8 +20170,7 @@
                 "Brave Bird",
                 "Double Edge",
                 "Quick Attack",
-                "Jump Kick",
-                "The level cap used for the speed calculation was 84"
+                "Jump Kick"
               ],
               "stats": {
                 "hp": 60,
@@ -20397,8 +20208,7 @@
                 "Plasma Fists",
                 "Aerial Ace",
                 "Fake Out",
-                "Facade",
-                "The level cap used for the speed calculation was 84"
+                "Facade"
               ],
               "stats": {
                 "hp": 88,
@@ -20436,8 +20246,7 @@
                 "Sludge Wave",
                 "Boomburst",
                 "HP Grass",
-                "Overdrive",
-                "The level cap used for the speed calculation was 84"
+                "Overdrive"
               ],
               "stats": {
                 "hp": 75,
@@ -21884,7 +21693,7 @@
               ],
               "stats": {
                 "hp": 115,
-                "atk": 110,
+                "atk": 100,
                 "def": 95,
                 "spa": 145,
                 "spd": 95,
@@ -21928,12 +21737,12 @@
                 "Mach Punch"
               ],
               "stats": {
-                "hp": 65,
-                "atk": 90,
-                "def": 120,
-                "spa": 85,
-                "spd": 70,
-                "spe": 60
+                "hp": 88,
+                "atk": 128,
+                "def": 115,
+                "spa": 58,
+                "spd": 86,
+                "spe": 80
               },
               "ivs": {
                 "hp": 31,
@@ -21966,12 +21775,12 @@
                 "Facade"
               ],
               "stats": {
-                "hp": 150,
-                "atk": 80,
-                "def": 44,
-                "spa": 90,
-                "spd": 54,
-                "spe": 80
+                "hp": 95,
+                "atk": 115,
+                "def": 100,
+                "spa": 55,
+                "spd": 80,
+                "spe": 85
               },
               "ivs": {
                 "hp": 31,
@@ -23107,7 +22916,7 @@
                 "atk": 150,
                 "def": 83,
                 "spa": 110,
-                "spd": 75,
+                "spd": 83,
                 "spe": 120
               },
               "ivs": {
@@ -24617,251 +24426,283 @@
   "megaStones": [
     {
       "stone": "Venusaurite",
-      "location": "Upstairs in northern gate on Route 16, from  Scientist upon showing Venusaur."
+      "location": "Fortree City, from creator X after defeating him"
+    },
+    {
+      "stone": "Torterrite",
+      "location": "Fortree City, from creator X after defeating him"
     },
     {
       "stone": "Charizardite X",
-      "location": "(Swapped with Charizardite Y in Hardcore) Upstairs in northern gate on Route 16, from  Scientist after showing Charizard."
+      "location": "Fortree City, from creator Cap after defeating him"
+    },
+    {
+      "stone": "Empoleonite O",
+      "location": "Fortree City, from creator iriv24 after defeating him"
     },
     {
       "stone": "Blastoisinite",
-      "location": "Upstairs in northern gate on Route 16, from  Scientist upon showing Blastoise."
+      "location": "Fortree City, from creator iriv24 after defeating him"
+    },
+    {
+      "stone": "Empoleonite D",
+      "location": "Lilycove City, from Dawn after defeating her"
     },
     {
       "stone": "Sceptilite",
-      "location": "From Brendan after defeating him on Route 23."
+      "location": "Fortree City, from creator X after defeating him"
+    },
+    {
+      "stone": "Infernapite",
+      "location": "Fortree City, from creator Cap after defeating him"
     },
     {
       "stone": "Blazikenite",
-      "location": "From May after defeating her on Cinnabar Island,  in front of the Pokémon Mansion."
+      "location": "Lavaridge Town, from Flannery after defeating her"
+    },
+    {
+      "stone": "Luxite",
+      "location": "Mauville City, from Wattson after defeating him"
     },
     {
       "stone": "Swampertite",
-      "location": "From the Dumbass Mudkip Kid in Saffron City,  after defeating him, then talking to him with a  Swampert follower."
+      "location": "Fortree City, from creator iriv24 after defeating him"
+    },
+    {
+      "stone": "Roseradite",
+      "location": "Trick House, reward for completing second puzzle"
     },
     {
       "stone": "Lucarionite",
-      "location": "In Celadon City, from the guy close to the  Pokémon Center having a Lucario if you have a  Lucario follower. (Soul Badge needed)"
+      "location": "Jagged Pass, from Maylene after defeating her"
+    },
+    {
+      "stone": "Dusknoirite",
+      "location": "Route 117, from Fantina after defeating her"
     },
     {
       "stone": "Alakazite",
-      "location": "Celadon City's Department Store, from a little girl on the rooftop."
+      "location": "Route 111, after defeating the Winstrate family"
     },
     {
       "stone": "Sablenite",
-      "location": "Lavender Town's Pokémon Tower in the 3rd floor,  north side of the room."
+      "location": "Route 117, from Fantina after defeating her"
     },
     {
       "stone": "Kangaskhanite",
-      "location": "Saffron City's Silph Co. 7th floor, in the bottom  left part of the floor, near a Scientist."
+      "location": "Route 111, after defeating the Winstrate family"
     },
     {
       "stone": "Audinite",
-      "location": "Saffron City's Silph Co. 6th floor, at the south  west part of the floor, near a Scientist."
+      "location": "Route 111, after defeating the Winstrate family"
     },
     {
       "stone": "Garbodorite",
-      "location": "Saffron City's Silph Co. 4th floor, in the far  western room, Keycard is required to enter."
+      "location": "Trick House, reward for completing first puzzle"
     },
     {
       "stone": "Gardevoirite",
-      "location": "(Swapped with Cameruptite in Hardcore) From  Sabrina after defeating her and showing a Pokémon  with 31 IVs in all stats. (or a shiny in MGM/Hardcore)"
+      "location": "Route 111, after defeating the Winstrate family"
     },
     {
       "stone": "Absolite",
-      "location": "Route 17, on the south side near a sign post  between two ponds."
+      "location": "Route 111, after defeating the Winstrate family"
     },
     {
       "stone": "Kinglerite",
-      "location": "Route 21, on an islet."
+      "location": "Trick House, reward for completing third puzzle"
     },
     {
       "stone": "Altarianite",
-      "location": "Route 18, near the grass."
+      "location": "Fortree City, from Winona after defeating her"
     },
     {
       "stone": "Drednawite",
-      "location": "Route 19, on a small islet on the south side of the  Route. (Surf HM required)"
+      "location": "Route 118, from Wake after defeating him"
     },
     {
       "stone": "Sharpedonite",
-      "location": "Route 12, from the Fisherman in a house if you  talk to him with a Sharpedo follower."
+      "location": "Route 111, after defeating the Winstrate family"
     },
     {
       "stone": "Toxtricitite",
-      "location": "From Koga after defeating him and showing him  a Pokémon with at least 150 EVs in Spe. (or 125 Base Spe in MGM/Hardcore)"
+      "location": "Trick House, reward for completing first puzzle"
     },
     {
       "stone": "Heracronite",
-      "location": "Safari Zone Eastern Area."
+      "location": "Route 111, after defeating the Winstrate family"
     },
     {
       "stone": "Lopunnite",
-      "location": "Safari Zone Western Area, at the south."
+      "location": "Route 111, after defeating the Winstrate family"
     },
     {
       "stone": "Pidgeotite",
-      "location": "Safari Zone North Area, up north."
+      "location": "Route 111, after defeating the Winstrate family"
     },
     {
-      "stone": "Beedrillite",
-      "location": "Safari Zone North Area, in the eastern part of  the area."
+      "stone": "Beedrilite",
+      "location": "Route 111, after defeating the Winstrate family"
     },
     {
       "stone": "Glalitite",
-      "location": "Route 20, from Pryce after defeating him."
+      "location": "Route 111, after defeating the Winstrate family"
     },
     {
       "stone": "Abomasite",
-      "location": "Seafoam Islands B2F, southern part of the floor."
+      "location": "Route 111, after defeating the Winstrate family"
     },
     {
       "stone": "Laprasite",
-      "location": "Seafoam Islands B2F, north eastern part of the  floor."
+      "location": "Route 118, from Wake after defeating him"
     },
     {
       "stone": "Medichamite",
-      "location": "Route 20 (Cinnabar Island side), on a small islet  below a stationary female Swimmer."
-    },
-    {
-      "stone": "Aggronite",
-      "location": "In the Pokémon Lab, from Jasmine after defeating  her."
-    },
-    {
-      "stone": "Latiosite",
-      "location": "In Pokémon Lab's rightmost room, from Scientist  at left table when showing Latios or Latias."
-    },
-    {
-      "stone": "Latiasite",
-      "location": "In Pokémon Lab's rightmost room, from Scientist  at left table when showing Latias or Latios."
-    },
-    {
-      "stone": "Steelixite",
-      "location": "From Jasmine after defeating her and showing her  a Pokémon with 150 EVs in Def. (125 Base Def in MGM/Hardcore)"
-    },
-    {
-      "stone": "Cameruptite",
-      "location": "(Swapped with Gardevoirite in Hardcore) Cinnabar Island's Pokémon Mansion 1F, accessed  by falling through the hole on 3F."
-    },
-    {
-      "stone": "Charizardite Y",
-      "location": "(Swapped with Charizardite X in Hardcore) From  Blaine after defeating him and showing a Pokémon  with 150 EVs in SpA. (125 Base SpA in MGM/Hardcore)"
-    },
-    {
-      "stone": "Tyranitarite",
-      "location": "Route 24, on a small islet."
-    },
-    {
-      "stone": "Mawilite",
-      "location": "Cerulean Cave 1F, from Ariana after defeating  her in battle."
-    },
-    {
-      "stone": "Houndoominite",
-      "location": "Cerulean Cave 1F, from Archer after defeating  him in battle."
-    },
-    {
-      "stone": "Mewtwonite Y",
-      "location": "From Giovanni after defeating him in Cerulean  Cave."
-    },
-    {
-      "stone": "Pinsirite",
-      "location": "Route 6, south west of the pond."
-    },
-    {
-      "stone": "Ampharosite",
-      "location": "Power Plant, in the north east corner."
-    },
-    {
-      "stone": "Machampite",
-      "location": "Power Plant, from Dumbass Jojo Fan after  defeating him."
-    },
-    {
-      "stone": "Coalossite",
-      "location": "Rock Tunnel 1F. (Rock Smash HM needed)"
-    },
-    {
-      "stone": "Slowbronite",
-      "location": "Route 12, on an islet just south of the sleeping  Snorlax."
-    },
-    {
-      "stone": "Salamencite",
-      "location": "From Lance after defeating Giovanni in Cerulean  Cave."
-    },
-    {
-      "stone": "Butterfrite",
-      "location": "Viridian Forest. (Rock Smash HM required)"
-    },
-    {
-      "stone": "Orbeetlite",
-      "location": "Route 2, above Diglett's Cave. (Rock Smash HM  required)"
-    },
-    {
-      "stone": "Scizorite",
-      "location": "Route 22, below the pond and a ledge in the  center. (Surf HM required)"
-    },
-    {
-      "stone": "Snorlaxite",
-      "location": "Route 23, to the north of the Route, above the  Volcano badge check gate."
-    },
-    {
-      "stone": "Garchompite",
-      "location": "Cerulean Cave B1F, in the north east area of the  floor."
-    },
-    {
-      "stone": "Metagrossite",
-      "location": "Victory Road 2F, near a Juggler at the northeast  part of the floor."
-    },
-    {
-      "stone": "Aerodactylite",
-      "location": "Pewter City, from Brock after defeating him in a  rematch."
-    },
-    {
-      "stone": "Gyaradosite",
-      "location": "Cerulean City, from Misty after defeating her  in a rematch."
-    },
-    {
-      "stone": "Manectite",
-      "location": "Vermilion City, from Lt. Surge after defeating  him in a rematch."
-    },
-    {
-      "stone": "Galladite",
-      "location": "From Chuck after defeating him, and showing  him a Pokémon with at least 150 EVs in Atk. (125 Base Atk in MGM/Hardcore)"
-    },
-    {
-      "stone": "Gengarite",
-      "location": "Lavender Town in Fuji's House, from Morty after  getting the Mega Ring if you show him a  Pokémon with max happiness."
-    },
-    {
-      "stone": "Copperajite",
-      "location": "On islet below Vermilion City Gym.  (Surf HM required)"
-    },
-    {
-      "stone": "Centiskite",
-      "location": "Route 8, from Ace Trainer Cole after defeating  him, only after getting the Mega Ring."
+      "location": "Route 111, after defeating the Winstrate family"
     },
     {
       "stone": "Sandacondite",
-      "location": "Route 15, from Ace Trainer Haley after defeating  her."
+      "location": "Route 111, after defeating the Winstrate family"
     },
     {
       "stone": "Applite",
-      "location": "Celadon City's Hotel, after getting the Mega Ring  and defeating the two Beauties in there."
+      "location": "Route 111, after defeating the Winstrate family"
     },
     {
-      "stone": "Alcremite",
-      "location": "From a woman in a Saffron City house, after bring  to her the ingredients for a cake. (x1 Rawst Berry,  x1 Aspear Berry, x2 Moomoo Milk)"
+      "stone": "Aggronite",
+      "location": "Route 111, after defeating the Winstrate family"
+    },
+    {
+      "stone": "Steelixite",
+      "location": "Trick House, reward for completing third puzzle"
+    },
+    {
+      "stone": "Cameruptite",
+      "location": "Route 111, after defeating the Winstrate family"
+    },
+    {
+      "stone": "Charizardite Y",
+      "location": "Fortree City, from creator Cap after defeating him"
+    },
+    {
+      "stone": "Tyranitarite",
+      "location": "Victory Road, from Wally after defeating him"
+    },
+    {
+      "stone": "Mawilite",
+      "location": "Route 111, after defeating the Winstrate family"
+    },
+    {
+      "stone": "Houndoominite",
+      "location": "Route 111, after defeating the Winstrate family"
     },
     {
       "stone": "Banettite",
-      "location": "Cinnabar Island's Pokémon Mansion B1F, south  western part of the floor."
+      "location": "Route 117, from Fantina after defeating her"
+    },
+    {
+      "stone": "Pinsirite",
+      "location": "Route 111, after defeating the Winstrate family"
+    },
+    {
+      "stone": "Ampharosite",
+      "location": "Mauville City, from Wattson after defeating him"
+    },
+    {
+      "stone": "Machampite",
+      "location": "Jagged Pass, from Maylene after defeating her"
+    },
+    {
+      "stone": "Coalossite",
+      "location": "Route 111, after defeating the Winstrate family"
+    },
+    {
+      "stone": "Slowbronite",
+      "location": "Route 111, after defeating the Winstrate family"
+    },
+    {
+      "stone": "Salamencite",
+      "location": "Victory Road, from Wally after defeating him"
+    },
+    {
+      "stone": "Slakite",
+      "location": "Victory Road, from Wally after defeating him"
+    },
+    {
+      "stone": "Butterfrite",
+      "location": "Trick House, reward for completing second puzzle"
+    },
+    {
+      "stone": "Orbeetlite",
+      "location": "Route 111, after defeating the Winstrate family"
+    },
+    {
+      "stone": "Scizorite",
+      "location": "Route 111, after defeating the Winstrate family"
+    },
+    {
+      "stone": "Snorlaxite",
+      "location": "Trick House, reward for completing second puzzle"
+    },
+    {
+      "stone": "Garchompite",
+      "location": "Victory Road, from Wally after defeating him"
+    },
+    {
+      "stone": "Metagrossite",
+      "location": "Victory Road, from Wally after defeating him"
+    },
+    {
+      "stone": "Aerodactylite",
+      "location": "Route 111, after defeating the Winstrate family"
+    },
+    {
+      "stone": "Gyaradosite",
+      "location": "Route 118, from Wake after defeating him"
+    },
+    {
+      "stone": "Manectite",
+      "location": "Mauville City, from Wattson after defeating him"
+    },
+    {
+      "stone": "Galladite",
+      "location": "Route 111, after defeating the Winstrate family"
+    },
+    {
+      "stone": "Gengarite",
+      "location": "Route 117, from Fantina after defeating her"
+    },
+    {
+      "stone": "Copperajite",
+      "location": "Route 120, from Byron after defeating him"
+    },
+    {
+      "stone": "Centiskite",
+      "location": "Route 111, after defeating the Winstrate family"
+    },
+    {
+      "stone": "Grimmite",
+      "location": "Sootopolis City, from Juan after defeating him"
+    },
+    {
+      "stone": "Latiasite",
+      "location": "Southern Island"
+    },
+    {
+      "stone": "Latiosite",
+      "location": "Southern Island"
     },
     {
       "stone": "Diancite",
-      "location": "Cerulean Cave 2F, in the north east area of the  floor, accessed by going up the north east ladder  on 1F."
+      "location": "Navel Rock, post game"
     },
     {
       "stone": "Mewtwonite X",
-      "location": "(POST-GAME) One Island, Treasure Beach, from  Red after defeating him on the beach. (Requires 4+ win streak in the Battle Simulator)"
+      "location": "Meteor Falls Steven's Cave, post game"
+    },
+    {
+      "stone": "Mewtwonite Y",
+      "location": "Meteor Falls Steven's Cave, post game"
     }
   ],
   "levelCaps": [
@@ -24970,6 +24811,10 @@
     {
       "code": "Mono",
       "description": "Enables Monotype Starter Selection"
+    },
+    {
+      "code": "Mega",
+      "description": "Gives every Mega Stone"
     }
   ]
 }

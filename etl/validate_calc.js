@@ -80,14 +80,14 @@ const CASES = [
     note:  'Standard: 50 BP Normal, no STAB → should be much lower than EI version',
   },
 
-  // ── 3. EI override: Mega Drain (40 BP → 120 BP in EI) ────────────────────
+  // ── 3. EI override: Mega Drain (40 BP → 60 BP in EI) ─────────────────────
   {
-    label: '[EI] Mega Drain 120 BP vs Gyarados',
+    label: '[EI] Mega Drain 60 BP vs Gyarados',
     game:  'emerald-imperium',
     atk:   { species: 'Venusaur', level: 100, nature: 'Modest', evs: { spa: 252 } },
     def:   { species: 'Gyarados',  level: 100, nature: 'Adamant', evs: { hp: 252 } },
     move:  'Mega Drain',
-    note:  'EI: 120 BP Grass + STAB; standard is only 40 BP. Should hit very hard.',
+    note:  'EI: 60 BP Grass + STAB; standard is only 40 BP.',
   },
   {
     label: '[RR] Mega Drain 40 BP vs Gyarados (for comparison)',
@@ -95,17 +95,17 @@ const CASES = [
     atk:   { species: 'Venusaur', level: 100, nature: 'Modest', evs: { spa: 252 } },
     def:   { species: 'Gyarados',  level: 100, nature: 'Adamant', evs: { hp: 252 } },
     move:  'Mega Drain',
-    note:  'Standard: 40 BP Grass + STAB. Should be ~3× weaker than EI version.',
+    note:  'Standard: 40 BP Grass + STAB. Should be ~1.5× weaker than EI version.',
   },
 
-  // ── 4. EI override: Fury Attack (15 BP → 20 BP per hit, multi-hit) ────────
+  // ── 4. EI override: Fury Attack (15 BP per hit, multi-hit) ────────────────
   {
-    label: '[EI] Fury Attack 20 BP×2-5 vs Blissey',
+    label: '[EI] Fury Attack 15 BP×2-5 vs Blissey',
     game:  'emerald-imperium',
     atk:   { species: 'Raticate', level: 100, nature: 'Jolly', evs: { atk: 252 } },
     def:   { species: 'Blissey',  level: 100, nature: 'Bold',  evs: { hp: 252, def: 252 } },
     move:  'Fury Attack',
-    note:  'EI: 20 BP/hit (was 15). Damage array will have rolls for all multi-hit combos.',
+    note:  'EI: 15 BP/hit. Damage array will have rolls for all multi-hit combos.',
   },
 
   // ── 5. High-level trainer calc: Cynthia's Garchomp Stone Edge vs Lucario ──
@@ -185,7 +185,7 @@ console.log(`  ${passed} passed  ${failed > 0 ? RED : GREEN}${failed} failed${RE
 console.log('──────────────────────────────────────────────────────────\n');
 
 // ── EI vs RR override ratio check ─────────────────────────────────────────
-console.log('Override ratio check (EI Mega Drain 120 BP vs RR 40 BP):\n');
+console.log('Override ratio check (EI Mega Drain 60 BP vs RR 40 BP):\n');
 try {
   const ei = runCase('emerald-imperium',
     { species: 'Venusaur', level: 100, nature: 'Modest', evs: { spa: 252 } },
@@ -198,10 +198,10 @@ try {
     'Mega Drain',
   );
   const ratio = (ei.pMax / rr.pMax).toFixed(2);
-  const ok = parseFloat(ratio) > 2.5;  // 120/40 = 3× power, so damage should be ~3× higher
+  const ok = Math.abs(parseFloat(ratio) - 1.5) < 0.1;  // 60/40 = 1.5× power
   console.log(`  EI: ${ei.pMin}%–${ei.pMax}%`);
   console.log(`  RR: ${rr.pMin}%–${rr.pMax}%`);
-  console.log(`  Ratio: ${ratio}× ${ok ? GREEN + '✓ (~3× expected)' : RED + '✗ override may not be applied'}${RESET}\n`);
+  console.log(`  Ratio: ${ratio}× ${ok ? GREEN + '✓ (~1.5× expected)' : RED + '✗ override may not be applied'}${RESET}\n`);
 } catch (e) {
   console.log(`  ${RED}ratio check failed: ${e.message}${RESET}\n`);
 }

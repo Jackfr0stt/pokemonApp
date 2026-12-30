@@ -14,7 +14,7 @@ export function battlerToCalcMon(b: Battler, opponent: boolean): CalcMon {
   const evolves = mega !== mon.species;
   return {
     species: mega, level: mon.level, nature: mon.nature, evs: mon.evs, ivs: mon.ivs,
-    ability: evolves ? getSpeciesAbility(mega) ?? undefined : mon.ability,
+    ability: evolves ? getSpeciesAbility(GAME, mega) ?? undefined : mon.ability,
     item: mon.item || undefined,
     boosts: b.boosts, status: b.status || undefined,
     curHP: b.maxHp ? Math.max(1, b.hp / b.maxHp * 100) : 100,

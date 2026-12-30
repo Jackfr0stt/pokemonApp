@@ -281,7 +281,10 @@ type AbilityOverride =
   | { kind: 'offTypeMult';  typeNames: string[];  mult: number }   // damage × mult when move type matches
   | { kind: 'offSEMult';    mult: number }                         // attacker: damage × mult when move is SE
   | { kind: 'offFlag';      flag: string;         mult: number }   // attacker: damage × mult when move has flag in overrides
+  | { kind: 'offAll';       mult: number }                         // attacker: damage × mult, always
   | { kind: 'defSEMult';    mult: number }                         // defender: damage × mult when hit by SE
+  | { kind: 'defTypeMult';  typeName: string;     mult: number }   // defender: damage × mult when hit by that type
+  | { kind: 'pierce';       flag?: string; moveType?: string; typeName?: string }  // attacker: these moves ignore typeName, or every type that resists them
   | { kind: 'typeImmunity'; typeName: string };                    // defender is immune to moves of that type
 
 function getAbilityOverride(game: GameId, ability: string | undefined): AbilityOverride | undefined {
@@ -303,12 +306,25 @@ function moveTypeEffectiveness(moveType: string, defTypes: readonly string[]): n
 const RR_MOVES = rrIds.moveData as unknown as Record<string, [type: string, power: number, category: string] | undefined>;
 const MOVE_DETAILS = ['type', 'basePower', 'category', 'flags', 'priority', 'secondaries', 'recoil', 'drain', 'multihit', 'willCrit', 'target'] as const;
 
+/** Rules of one game's moves that the library has no setting for. */
+interface MoveExtras {
+  flags?:       Record<string, boolean>;
+  damageMult?:  number;
+  betterStat?:  boolean;   // physical or special, whichever the user is better at
+  ignoresType?: string;    // hits as if the target did not have this type
+}
+
+function getMoveExtras(game: GameId, moveName: string): MoveExtras | undefined {
+  const moves = getOverrides(game)?.moves;
+  return moves?.[moveName] ?? moves?.[normalizeMoveName(moveName)];
+}
+
 function getMoveOverride(game: GameId, moveName: string) {
   const name   = normalizeMoveName(moveName);
   const id     = name.toLowerCase().replace(/[^a-z0-9]/g, '') as any;
   const result: Record<string, unknown> = {};
 
-  const ov = getOverrides(game)?.moves?.[moveName] as { basePower?: number; type?: string; category?: string; flags?: object } | undefined;
+  const ov = (game === 'radical-red' ? getOverrides(game).moves[moveName] : getMoveExtras(game, moveName)) as { basePower?: number; type?: string; category?: string; flags?: object } | undefined;
   if (!gen.moves.get(id)) {
     const newer = gen9.moves.get(id) as Record<string, unknown> | undefined;
     for (const k of MOVE_DETAILS) if (newer?.[k] !== undefined) result[k] = newer[k];
@@ -339,7 +355,7 @@ function applySpeciesOverride(mon: CalcMon, game: GameId): CalcMon {
   const normalized = species !== mon.species ? { ...mon, species } : mon;
 
   // Forms the dex lacks (Pikachu-Surfing, Dialga-Primal) are listed under their own name
-  const ownOv = game === 'radical-red' ? getSpeciesOverride(game, mon.species) : undefined;
+  const ownOv = getSpeciesOverride(game, mon.species);
   const spOv  = ownOv ?? getSpeciesOverride(game, species);
 
   // When caller already supplied baseStats (e.g. trainer mon with explicit stats),
@@ -429,7 +445,7 @@ function genWithSpecies(mon: CalcMon): typeof gen {
   return Object.create(gen, { species: { value: { get: () => entry } } });
 }
 
-const FANGAME_STONES = fangameStones as Record<string, string>;
+const FANGAME_STONES: Record<string, string> = { ...fangameStones, ...eiOverrides.stones };
 export const isMegaStone = (item: string) => /ite( [XYDO])?$/i.test(item) && item !== 'Eviolite';
 
 /**
@@ -490,14 +506,35 @@ export function runCalc(
 
     // Apply game-specific species overrides (partial base stat / type patches)
     const atkPoke = buildPokemon(applySpeciesOverride(atkMon, game));
-    const defPoke = buildPokemon(applySpeciesOverride(defMon, game));
+    let   defPoke = buildPokemon(applySpeciesOverride(defMon, game));
 
+    const moveExtras      = getMoveExtras(game, moveName);
     const moveOverride    = getMoveOverride(game, moveName);
+    if (moveExtras?.betterStat && moveOverride) {
+      const boosted = (stat: 'atk' | 'spa') => {
+        const stage = attacker.boosts?.[stat] ?? 0;
+        return atkPoke.stats[stat] * (stage >= 0 ? (2 + stage) / 2 : 2 / (2 - stage));
+      };
+      moveOverride.category = boosted('atk') > boosted('spa') ? 'Physical' : 'Special';
+    }
     const normalizedMove  = normalizeMoveName(moveName);
     const move = new Move(gen, normalizedMove, {
       ...(moveOverride ? { overrides: moveOverride } : {}),
       isCrit: field?.isCrit ?? false,
     });
+
+    const hasFlag = (flag: string) => !!moveExtras?.flags?.[flag] || !!(move.flags as Record<string, unknown> | undefined)?.[flag];
+
+    // Moves that hit through a type: calculate as if the defender did not have it
+    const pierce = atkAbOv?.kind === 'pierce'
+      && (!atkAbOv.flag || hasFlag(atkAbOv.flag)) && (!atkAbOv.moveType || atkAbOv.moveType === move.type) ? atkAbOv : undefined;
+    if (pierce || moveExtras?.ignoresType) {
+      const kept = defPoke.types.filter(t => t !== moveExtras?.ignoresType
+        && !(pierce && (pierce.typeName ? t === pierce.typeName : moveTypeEffectiveness(move.type as string, [t]) < 1)));
+      if (kept.length < defPoke.types.length) {
+        defPoke = buildPokemon({ ...applySpeciesOverride(defMon, game), types: kept.length ? kept : ['???'] });
+      }
+    }
 
     // Defender type immunity — return null (no damage) before the calc
     if (defAbOv?.kind === 'typeImmunity' && move.type === defAbOv.typeName) return null;
@@ -559,10 +596,12 @@ export function runCalc(
     // Compute type effectiveness once (used by SE-conditional overrides)
     const isSE = moveTypeEffectiveness(move.type as string, defPoke.types) > 1;
 
-    // Apply post-calc offensive ability multipliers
-    if (atkAbOv) {
+    // Apply post-calc move and offensive ability multipliers
+    if (atkAbOv || moveExtras?.damageMult) {
       let mult = 1;
-      if (atkAbOv.kind === 'offStat') {
+      if (!atkAbOv) {
+        // only the move's own multiplier
+      } else if (atkAbOv.kind === 'offStat') {
         if (atkAbOv.stat === 'spa' && move.category === 'Special')   mult = atkAbOv.mult;
         if (atkAbOv.stat === 'atk' && move.category === 'Physical')  mult = atkAbOv.mult;
       } else if (atkAbOv.kind === 'offTypeMult' && atkAbOv.typeNames.includes(move.type as string)) {
@@ -570,15 +609,19 @@ export function runCalc(
       } else if (atkAbOv.kind === 'offSEMult' && isSE) {
         mult = atkAbOv.mult;
       } else if (atkAbOv.kind === 'offFlag') {
-        const gameOv = getOverrides(game);
-        const moveFlags = gameOv?.moves?.[moveName]?.flags as Record<string, boolean> | undefined;
-        if (moveFlags?.[atkAbOv.flag]) mult = atkAbOv.mult;
+        if (hasFlag(atkAbOv.flag)) mult = atkAbOv.mult;
+      } else if (atkAbOv.kind === 'offAll') {
+        mult = atkAbOv.mult;
       }
+      mult *= moveExtras?.damageMult ?? 1;
       if (mult !== 1) dmg = dmg.map(d => Math.floor(d * mult));
     }
 
     // Apply post-calc defensive ability multipliers
     if (defAbOv?.kind === 'defSEMult' && isSE) {
+      dmg = dmg.map(d => Math.floor(d * defAbOv.mult));
+    }
+    if (defAbOv?.kind === 'defTypeMult' && move.type === defAbOv.typeName) {
       dmg = dmg.map(d => Math.floor(d * defAbOv.mult));
     }
 
@@ -587,7 +630,10 @@ export function runCalc(
       dmg = dmg.map(d => Math.floor(d * 0.5));
     }
 
-    const pctMin = Math.round((dmg[0]              / defHp) * 1000) / 10;
+    // The description and KO chance below must count the multipliers too
+    if (dmg !== result.damage) result.damage = dmg;
+
+    const pctMin = Math.round((dmg[0]             / defHp) * 1000) / 10;
     const pctMax = Math.round((dmg[dmg.length - 1] / defHp) * 1000) / 10;
 
     return {
@@ -605,14 +651,23 @@ export function runCalc(
   }
 }
 
-/** First ability for a species (overrides → Gen 8 → Gen 9) */
-export function getSpeciesAbility(species: string): string | null {
+/** A form only this game has, such as Empoleon-Mega-O: the dex cannot tell its stats. */
+function isCustomForm(game: GameId, species: string): boolean {
+  return Object.keys(getOverrides(game)?.species?.[species]?.baseStats ?? {}).length === 6 && !getBaseStats(species);
+}
+
+function getOwnAbilities(game: GameId, species: string): string[] {
+  const table = getOverrides(game)?.species as Record<string, { abilities?: Record<string, string> }> | undefined;
+  const own   = table?.[species]?.abilities ?? table?.[normalizeSpeciesName(species)]?.abilities ?? {};
+  return [...new Set(Object.values(own).filter(Boolean))];
+}
+
+/** First ability for a species in this game (overrides → Gen 8 → Gen 9) */
+export function getSpeciesAbility(game: GameId, species: string): string | null {
   const norm = normalizeSpeciesName(species);
   // Check game overrides first (covers custom megas)
-  for (const ov of [rrOverrides, eiOverrides]) {
-    const entry = (ov.species as Record<string, any>)[norm];
-    if (entry?.abilities?.['0']) return entry.abilities['0'] as string;
-  }
+  const own = getOwnAbilities(game, species);
+  if (own.length > 0) return own[0];
   try {
     const s = [...gen.species].find(sp => sp.name.toLowerCase() === norm.toLowerCase().trim());
     if (s) return (s.abilities as any)?.[0] ?? null;
@@ -621,9 +676,10 @@ export function getSpeciesAbility(species: string): string | null {
   } catch { return null; }
 }
 
-/** True if the species is known to @smogon/calc Gen 8 or Gen 9 */
-export function isKnownSpecies(name: string): boolean {
+/** True if the species is in this game, or known to @smogon/calc Gen 8 or Gen 9 */
+export function isKnownSpecies(game: GameId, name: string): boolean {
   const norm = normalizeSpeciesName(name);
+  if (isCustomForm(game, norm)) return true;
   try { new Pokemon(gen, norm, { level: 50 }); return true; } catch {}
   try { new Pokemon(gen9, norm, { level: 50 }); return true; } catch {}
   return false;
@@ -645,17 +701,12 @@ export function getBaseStats(species: string): { hp: number; atk: number; def: n
   return null;
 }
 
-/** All ability slots for a known species (overrides → Gen 8 → Gen 9) */
-export function getSpeciesAbilities(species: string): string[] {
+/** All ability slots for a known species in this game (overrides → Gen 8 → Gen 9) */
+export function getSpeciesAbilities(game: GameId, species: string): string[] {
   const norm = normalizeSpeciesName(species);
   // Check game overrides first (covers custom megas with fan-game abilities)
-  for (const ov of [rrOverrides, eiOverrides]) {
-    const entry = (ov.species as Record<string, any>)[norm];
-    if (entry?.abilities) {
-      const result = Object.values(entry.abilities as Record<string, string>).filter(Boolean);
-      if (result.length > 0) return [...new Set(result)];
-    }
-  }
+  const own = getOwnAbilities(game, species);
+  if (own.length > 0) return own;
   try {
     const p = new Pokemon(gen, norm, { level: 50 });
     const abs = p.species.abilities as Record<string, string | undefined>;
@@ -669,16 +720,21 @@ export function getSpeciesAbilities(species: string): string[] {
   } catch { return []; }
 }
 
-let _allAbilities: string[] | null = null;
-export function getAllAbilities(): string[] {
-  if (!_allAbilities) _allAbilities = [...gen.abilities].map(a => a.name).sort();
-  return _allAbilities;
+const _allAbilities: Partial<Record<GameId, string[]>> = {};
+export function getAllAbilities(game: GameId): string[] {
+  const { species = {}, abilities = {} } = getOverrides(game) ?? {};
+  return _allAbilities[game] ??= [...new Set<string>([
+    ...[...gen.abilities].map(a => a.name as string), ...Object.keys(abilities),
+    ...Object.values(species as Record<string, { abilities?: Record<string, string> }>).flatMap(s => Object.values(s.abilities ?? {})),
+  ])].filter(Boolean).sort();
 }
 
-let _allSpecies: string[] | null = null;
-export function getAllSpecies(): string[] {
-  if (!_allSpecies) _allSpecies = [...gen.species].map(s => s.name).sort();
-  return _allSpecies;
+const _allSpecies: Partial<Record<GameId, string[]>> = {};
+export function getAllSpecies(game: GameId): string[] {
+  return _allSpecies[game] ??= [...new Set<string>([
+    ...[...gen.species].map(s => s.name as string),
+    ...Object.keys(getOverrides(game)?.species ?? {}).filter(s => isCustomForm(game, s)),
+  ])].sort();
 }
 
 /** Default types for a known species (Gen 8, then Gen 9 fallback) */
@@ -696,7 +752,8 @@ export function getSpeciesTypes(species: string): string[] {
 /** Base species name — 'Charizard-Mega-X' → 'Charizard', 'Charizard' → 'Charizard' */
 export function getBaseSpeciesName(species: string): string {
   try {
-    const entry = [...gen.species].find(s => s.name.toLowerCase() === species.toLowerCase().trim());
+    const byName = (name: string) => [...gen.species].find(s => s.name.toLowerCase() === name.toLowerCase().trim());
+    const entry  = byName(species) ?? byName(species.split('-Mega')[0]);
     return (entry as any)?.baseSpecies ?? entry?.name ?? species;
   } catch { return species; }
 }
@@ -717,22 +774,25 @@ export function getMegaForm(game: GameId, species: string, item?: string | null,
     const own = { ...getBaseStats(form), ...custom[form]?.baseStats } as Record<string, number>;
     return !!stats && Object.entries(stats).every(([k, v]) => own[k] === v);
   };
-  const letter = item.match(/ ([XY])$/)?.[1];
+  const letter = item.match(/ ([XYDO])$/)?.[1];
   return forms.find(sameStats)
     ?? forms.find(f => letter && f.endsWith(`-${letter}`))
     ?? (forms.length === 1 ? forms[0] : species);
 }
 
 /** All alternate forms for a species family, excluding the current form */
-export function getSpeciesForms(species: string): string[] {
+export function getSpeciesForms(game: GameId, species: string): string[] {
   try {
     const allSpecies = [...gen.species];
-    const entry = allSpecies.find(s => s.name.toLowerCase() === species.toLowerCase().trim());
+    const current = normalizeSpeciesName(species.trim());
+    const base  = getBaseSpeciesName(current);
+    const entry = allSpecies.find(s => s.name.toLowerCase() === current.toLowerCase()) ?? allSpecies.find(s => s.name === base);
     if (!entry) return [];
     const rootName: string = (entry as any).baseSpecies ?? entry.name;
     const root = rootName === entry.name ? entry : allSpecies.find(s => s.name === rootName);
     const otherForms: string[] = (root as any)?.otherFormes ?? [];
-    return [rootName, ...otherForms].filter(f => f !== entry.name);
+    const custom = getAllSpecies(game).filter(s => s.startsWith(`${rootName}-Mega`));
+    return [...new Set([rootName, ...otherForms, ...custom])].filter(f => f.toLowerCase() !== current.toLowerCase());
   } catch { return []; }
 }
 
@@ -744,7 +804,7 @@ export function getAllMoves(): string[] {
 
 let _allItems: string[] | null = null;
 export function getAllItems(): string[] {
-  if (!_allItems) _allItems = [...new Set([...[...gen.items].map(i => i.name), ...Object.keys(fangameStones)])].sort();
+  if (!_allItems) _allItems = [...new Set([...[...gen.items].map(i => i.name), ...Object.keys(FANGAME_STONES)])].sort();
   return _allItems;
 }
 
@@ -779,7 +839,7 @@ export function getComputedSpeed(mon: CalcMon): number {
 export function getBattleSpeed(game: GameId, mon: CalcMon, field: CalcField = {}, tailwind = false): number {
   const stage = mon.boosts?.spe ?? 0;
   let speed = Math.floor(getComputedSpeed(getMonInGame(game, mon)) * (stage >= 0 ? (2 + stage) / 2 : 2 / (2 - stage)));
-  speed = Math.floor(speed * (getAbilityStatMods(mon, field).speMult ?? 1));
+  speed = Math.floor(speed * (getAbilityStatMods(mon, field, game).speMult ?? 1));
   if (!field.magicRoom) {
     if (mon.item === 'Choice Scarf') speed = Math.floor(speed * 1.5);
     if (mon.item === 'Iron Ball' || mon.item === 'Macho Brace') speed = Math.floor(speed / 2);
@@ -809,7 +869,7 @@ export interface AbilityStatMods {
  * Covers: always-active mults, on-entry stage boosts, weather/terrain/status conditionals.
  * Handles both standard Gen 8 abilities and EI/RR fangame abilities.
  */
-export function getAbilityStatMods(mon: CalcMon, field?: CalcField): AbilityStatMods {
+export function getAbilityStatMods(mon: CalcMon, field?: CalcField, game?: GameId): AbilityStatMods {
   if (!mon.ability || mon.abilityIgnored) return {};
   const ab      = mon.ability;
   const weather = field?.weather;
@@ -838,13 +898,16 @@ export function getAbilityStatMods(mon: CalcMon, field?: CalcField): AbilityStat
   // ── Status-conditional ────────────────────────────────────────────────
   if (ab === 'Guts'       && statused)                            result.atkMult = 1.5;
   if (ab === 'Marvel Scale' && statused)                          result.defMult = 1.5;
-  if (ab === 'Quick Feet'   && statused)                          result.speMult = 1.5;
+  if (ab === 'Quick Feet'   && statused)                          result.speMult = game === 'emerald-imperium' ? 2 : 1.5;
   if (ab === 'Toxic Boost'  && (status === 'psn' || status === 'tox')) result.atkMult = 1.5;
   if (ab === 'Flare Boost'  && status === 'brn')                  result.spaMult = 1.5;
 
   // ── Weather-conditional ───────────────────────────────────────────────
   if (ab === 'Solar Power'  && weather === 'Sun') result.spaMult = 1.5;
-  if (ab === 'Flower Gift'  && weather === 'Sun') result.atkMult = 1.5;
+  if (ab === 'Flower Gift'  && weather === 'Sun') {
+    result.atkMult = 1.5;
+    if (game === 'emerald-imperium') result.speMult = 1.5;
+  }
 
   // ── Weather/terrain speed doublers ────────────────────────────────────
   if (

@@ -5,14 +5,15 @@ const SECTIONS: { heading: string; rows: { label: string; value: string }[] }[] 
   {
     heading: 'Games',
     rows: [
-      { label: 'Radical Red 4.1',   value: 'by HackMew — FireRed romhack' },
-      { label: 'Emerald Imperium',  value: 'by Lunos — Emerald romhack' },
+      { label: 'Radical Red 4.1',   value: 'by soupercell — FireRed romhack' },
+      { label: 'Emerald Imperium',  value: 'by iriv24 — Emerald romhack' },
     ],
   },
   {
     heading: 'Battle Data',
     rows: [
       { label: 'Trainer teams & EVs',       value: 'Community spreadsheets' },
+      { label: 'Emerald Imperium changes',  value: 'Official 1.3.1 documents' },
       { label: 'TM / HM & tutor lists',     value: 'hzla / Dynamic-Calc-Decomps' },
       { label: 'Damage calc overrides',     value: 'hzla / Dynamic-Calc-Decomps' },
       { label: 'Type chart',                value: 'Bulbapedia (Gen IX)' },
