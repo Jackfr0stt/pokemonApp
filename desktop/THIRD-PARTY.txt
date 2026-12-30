@@ -1,0 +1,18 @@
+REDex includes software made by others:
+
+mGBA, the Game Boy Advance emulator, as built for the web in
+@thenick775/mgba-wasm 2.7.1
+  Mozilla Public License 2.0: https://mozilla.org/MPL/2.0/
+  Source code: https://github.com/thenick775/mgba
+  Original project: https://github.com/mgba-emu/mgba
+
+@smogon/calc, the damage calculator
+  MIT License: https://github.com/smogon/damage-calc
+
+Electron and Chromium
+  MIT License and others: see LICENSE.electron.txt and LICENSES.chromium.html
+  in the folder where REDex is installed, or https://github.com/electron/electron
+
+REDex is a fan project. It is not affiliated with Nintendo, Game Freak or
+The Pokemon Company, or with the makers of Radical Red and Emerald Imperium.
+No game is included.
