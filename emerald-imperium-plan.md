@@ -13,7 +13,6 @@ The newest version in the documents is 1.3.1. What we use from them is in
 
 ## Already correct
 
-- Trainers: all 134 fights match the official sheet in every cell.
 - TMs and HMs, the three move helpers, the 19 level caps.
 
 ## Fixed on 30 December
@@ -28,6 +27,8 @@ The newest version in the documents is 1.3.1. What we use from them is in
   Corrosion, Bone Zone, Quick Feet, Flower Gift, Explosion, Draco Barrage.
 - Nine trainer Pokémon that had another Pokémon's stats, or a typo, in the
   official trainer sheet. The 1.3.1 sheet decides.
+- Trainer teams: 95 Pokémon of 60 trainers were lost when the sheet was read. All
+  teams now have the Pokémon the game gives them.
 - The `Mega` code, and the credits: iriv24 and soupercell.
 
 `node etl/validate_ei.js` checks all of this.
@@ -38,8 +39,16 @@ The newest version in the documents is 1.3.1. What we use from them is in
 - Kyurem Black and White, and two Oricorio, are swapped in the 1.3.1 sheet. We
   keep the normal games' values; a trainer's Kyurem Black agrees with that.
 
+## Live from the game
+
+REDex reads the party, boxes and battles of version 1.3.1, and follows Easy Mode,
+Minimal Grinding Mode and the Ability Randomizer.
+
 ## Next
 
-With an Emerald Imperium 1.3.1 ROM and a save: play it in REDex, then find out
-whether its party, boxes and battles can be read like Radical Red's. That decides
-whether live support is worth building.
+- Play a normal run in REDex; so far the Pokémon and fights were made by script.
+- The 13 Hot House fights are not matched to the trainer list.
+- The Species Randomizer is not tested.
+- A few custom items and abilities, such as Kicking Shoes, do nothing in the
+  calculator.
+- The phone app's mGBA script only knows Radical Red.

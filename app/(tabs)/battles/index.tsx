@@ -7,7 +7,7 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useGame } from '@/lib/GameContext';
 import { getLocations } from '@/lib/data';
-import { useHardcore } from '@/lib/hardcore';
+import { modeName, useGameMode } from '@/lib/gameMode';
 import { useIsTablet } from '@/lib/layout';
 import { colors, spacing, radius, font } from '@/lib/theme';
 import TrainerAvatar from '@/components/TrainerAvatar';
@@ -15,14 +15,14 @@ import Sprite from '@/components/Sprite';
 
 export default function BattlesScreen() {
   const { game } = useGame();
-  const hardcore = useHardcore(game);
+  const mode = useGameMode(game);
   const router   = useRouter();
   const isTablet = useIsTablet();
   const [query, setQuery] = useState('');
 
   const sections = useMemo(() => {
     const q = query.toLowerCase().trim();
-    return getLocations(game, hardcore)
+    return getLocations(game, mode)
       .map(loc => ({
         title: loc.name,
         locationId: loc.id,
@@ -31,7 +31,7 @@ export default function BattlesScreen() {
         ),
       }))
       .filter(s => s.data.length > 0);
-  }, [game, hardcore, query]);
+  }, [game, mode, query]);
 
   return (
     <View style={styles.container}>
@@ -48,7 +48,7 @@ export default function BattlesScreen() {
         />
       </View>
 
-      {hardcore && <Text style={styles.mode}>Hardcore Mode teams, as in your save</Text>}
+      {mode !== '' && <Text style={styles.mode}>{modeName(mode)} teams, as in your save</Text>}
 
       <SectionList
         sections={sections}

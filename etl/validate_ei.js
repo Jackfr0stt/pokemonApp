@@ -48,9 +48,11 @@ check('types match the 1.3.1 sheet', wrong.types);
 check('abilities match the 1.3.1 sheet', wrong.abilities);
 check('every Mega can be picked and has stats', wrong.picker);
 
+// The game's own numbers for these two are not the sheet's, and the game decides
+const ROM_POWER = { Octazooka: 65, 'Fury Attack': 20 };
 check('moves match the 1.3.1 sheet', Object.entries(official.moves).flatMap(([name, want]) => {
   const got = calc.getMoveDetails(EI, name);
-  const ok = got.type === want.type && got.category === want.category && (!want.basePower || got.power === want.basePower);
+  const ok = got.type === want.type && got.category === want.category && (!want.basePower || got.power === (ROM_POWER[name] ?? want.basePower));
   return ok ? [] : [`${name}: ${JSON.stringify(got)}, want ${JSON.stringify(want)}`];
 }));
 same('powers that were cut off or the Z-Move\'s', ['Icicle Spear', 'Sucker Punch', 'Headlong Rush', 'Raging Fury', 'Hex', 'Weather Ball'].map(m => calc.getMoveDetails(EI, m).power), [25, 70, 120, 120, 65, 50]);
@@ -85,6 +87,46 @@ same('Empoleon\'s two Megas are told apart', ['Empoleonite O', 'Empoleonite D'].
 same('forms of Empoleon', calc.getSpeciesForms(EI, 'Empoleon-Mega-O'), ['Empoleon', 'Empoleon-Mega-D']);
 same('Radical Red keeps its own abilities', calc.getSpeciesAbilities(RR, 'Crobat').includes('Corrosion'), false);
 same('Radical Red does not get Emerald Imperium\'s Torchic', calc.getSpeciesAbilities(RR, 'Torchic').includes('Striker'), false);
+
+// ─── The trainer list ────────────────────────────────────────────────────────
+
+const listed = data.locations.flatMap(l => l.trainers), sizeOf = id => listed.find(t => t.id === id)?.team.length;
+check('every listed Pokémon is complete', listed.flatMap(t => t.team.flatMap(m =>
+  m.species && calc.isKnownSpecies(EI, m.species) && m.level && m.nature && m.ability && m.moves.length ? [] : [`${t.id}: ${JSON.stringify(m)}`])));
+// Teams of more than three take two rows in the sheet; these were cut short once
+same('teams have all their Pokémon', ['roxanne', 'wattson', 'dawn-route-111', 'roark-outside-shoal-cave'].map(sizeOf), [4, 5, 5, 6]);
+same('trainers and Pokémon in the list', [listed.length, listed.reduce((n, t) => n + t.team.length, 0)], [137, 677]);
+
+const { getLocations } = require('../lib/data.ts');
+const roxanne = mode => getLocations(EI, mode).flatMap(l => l.trainers).find(t => t.id === 'roxanne').team.map(m => m.level);
+const dawnIn = mode => { const m = getLocations(EI, mode).flatMap(l => l.trainers).find(t => t.id === 'dawn-route-111').team[4]; return [m.level, m.evs.hp]; };
+const firstRival = mode => getLocations(EI, mode)[0].trainers.find(t => t.id.startsWith('rival-fight-brendan-may-route-103')).team[0].level;
+same('Easy Mode takes 2 levels off bosses', [roxanne(''), roxanne('easy'), dawnIn('easy')], [[14, 15, 15, 15], [12, 13, 13, 13], ['Highest Lv -3', 252]]);
+same('the first rival fight is not a boss', [firstRival(''), firstRival('easy')], [5, 5]);
+same('Minimal Grinding Mode has no EVs', [dawnIn(''), dawnIn('no-evs'), dawnIn('easy+no-evs')], [['Highest Lv -1', 252], ['Highest Lv -1', 0], ['Highest Lv -3', 0]]);
+
+// ─── Reading the running game ────────────────────────────────────────────────
+// Two battles recorded in the game, both with the Ability Randomizer and Minimal
+// Grinding Mode on. Every stat worked out must be the one the game stored.
+
+const { decodeBattle, decodeSnapshot } = require('../lib/mgba/decode.ts');
+const sample = require('./ei-sample.json');
+const dawn = decodeBattle(sample.trainer), wild = decodeBattle(sample.wild);
+
+check('stats of recorded Pokémon are the game\'s', [dawn, wild].flatMap((battle, i) => {
+  const { battle: raw } = i ? sample.wild : sample.trainer;
+  return battle.team.flatMap((m, at) => {
+    const b = Buffer.from(raw.party[at], 'hex'), stats = calc.getComputedStats(calc.getMonInGame(EI, m));
+    const want = [88, 90, 92, 96, 98, 94].map(o => b.readUInt16LE(o)), got = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'].map(s => stats[s]);
+    return String(got) === String(want) ? [] : [`${m.species}: ${got}, want ${want}`];
+  });
+}));
+same('a trainer is recognised', [dawn.game, dawn.locationId, dawn.trainerId, dawn.theirs[dawn.theirsOut[0]].mon.species], [EI, 'badge-4-flannery', 'dawn-route-111', 'Lopunny']);
+same('a trainer keeps its ability with the randomizer on', [dawn.team[0].ability, dawn.theirs[dawn.theirsOut[0]].mon.ability], ['Limber', 'Limber']);
+same('a wild Pokémon has the randomizer\'s', [wild.number, wild.team[0].species, wild.team[0].ability, wild.theirs[0].mon.ability], [0, 'Samurott-Hisui', 'White Smoke', 'White Smoke']);
+same('party and boxes are read', decodeSnapshot(sample.trainer).length, sample.trainer.party.length + sample.trainer.boxes.length);
+const damaged = sample.wild.battle.party[0].replace(/^(.{70})(.)/, (_, a, c) => a + (c === '0' ? '1' : '0'));
+same('a damaged record is left out', decodeBattle({ ...sample.wild, battle: { ...sample.wild.battle, party: [damaged] } }), null);
 
 console.log(failed ? `\n${failed} failed` : '\nAll checks passed');
 process.exit(failed ? 1 : 0);
