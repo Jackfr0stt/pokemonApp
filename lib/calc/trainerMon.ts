@@ -77,6 +77,7 @@ export function liveTeam(game: GameId, listed: Pokemon[], live: BoxMon[]): Pokem
       ability: (isMega ? getSpeciesAbility(game, getMegaForm(game, mon.species, mon.item)) : mon.ability) ?? null,
       item: mon.item || null, moves: mon.moves.filter(Boolean),
       stats: isMega ? {} : mon.baseStats ?? {}, ivs: mon.ivs ?? {}, evs: mon.evs, speedStat: null,
+      ...(mon.types && !isMega ? { types: mon.types } : {}),
     };
   });
 }
@@ -99,5 +100,6 @@ export function trainerMonToCalcMon(game: GameId, mon: Pokemon, level: number): 
     ...(ability   ? { ability }        : {}),
     ...(mon.item  ? { item: mon.item } : {}),
     ...(baseStats ? { baseStats }      : {}),
+    ...(mon.types ? { types: mon.types } : {}),
   };
 }

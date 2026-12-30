@@ -74,7 +74,7 @@ export function levelFromExp(growth: number, exp: number): number {
   return level;
 }
 
-/** Location and trainer id in radical-red.json, and when its abilities are never randomized (0 no, 1 in restricted mode, 2 always). */
+/** Location and trainer id in radical-red.json, and when its abilities are never randomized (0 no, 1 in Hardcore Mode, 2 always). */
 type ListedTrainer = [location: string, trainer: string, fixedAbilities: number];
 const TRAINERS = trainers as unknown as Record<string, ListedTrainer | undefined>;
 
@@ -87,13 +87,22 @@ interface AbilityRules {
 
 const FIRST_FLAG = 0x900;
 
+const HARDCORE = 0x1034, RESTRICTED = 0x103c;
+
+function flagReader(flags: string) {
+  const bytes = toBytes(flags);
+  return (n: number) => ((bytes[(n - FIRST_FLAG) >> 3] >> (n & 7)) & 1) !== 0;
+}
+
+/** Whether the save is in Hardcore Mode; undefined when the snapshot does not tell. */
+export const isHardcore = (snap: MgbaSnapshot) => snap.flags ? flagReader(snap.flags)(HARDCORE) : undefined;
+
 function abilityRules(snap: MgbaSnapshot, opponent?: ListedTrainer): AbilityRules | undefined {
   if (!snap.trainer || !snap.flags) return undefined;
-  const bytes = toBytes(snap.flags);
-  const flag = (n: number) => ((bytes[(n - FIRST_FLAG) >> 3] >> (n & 7)) & 1) !== 0;
-  const restricted = flag(0x1034) || flag(0x103c);
+  const flag = flagReader(snap.flags);
+  const restricted = flag(HARDCORE) || flag(RESTRICTED);
   // Many trainers keep their normal abilities (ROM code at 0x0907797c)
-  const exempt = opponent !== undefined && (opponent[2] === 2 || (opponent[2] === 1 && flag(0x1034)) || flag(0x104e));
+  const exempt = opponent !== undefined && (opponent[2] === 2 || (opponent[2] === 1 && flag(HARDCORE)) || flag(0x104e));
   return {
     trainerId:  u32(toBytes(snap.trainer), 0),
     // Ability randomizer, unless in a battle facility or a mode that ignores it
