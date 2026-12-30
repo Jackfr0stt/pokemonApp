@@ -221,8 +221,9 @@ function NaturePicker({
 // ─── Ability picker modal ─────────────────────────────────────────────────────
 
 function AbilityPicker({
-  visible, species, current, onSelect, onClose,
+  game, visible, species, current, onSelect, onClose,
 }: {
+  game:     GameId;
   visible:  boolean;
   species:  string;
   current:  string | undefined;
@@ -232,8 +233,8 @@ function AbilityPicker({
   const [q, setQ] = useState('');
   useEffect(() => { if (!visible) setQ(''); }, [visible]);
 
-  const speciesAbilities = useMemo(() => getSpeciesAbilities(species), [species]);
-  const allAbilities     = useMemo(() => getAllAbilities(), []);
+  const speciesAbilities = useMemo(() => getSpeciesAbilities(game, species), [game, species]);
+  const allAbilities     = useMemo(() => getAllAbilities(game), [game]);
 
   const sections = useMemo(() => {
     const qLow = q.toLowerCase().trim();
@@ -404,8 +405,9 @@ function ItemPicker({
 // ─── Species picker modal ─────────────────────────────────────────────────────
 
 function SpeciesPicker({
-  visible, current, onSelect, onClose,
+  game, visible, current, onSelect, onClose,
 }: {
+  game:     GameId;
   visible:  boolean;
   current:  string;
   onSelect: (species: string) => void;
@@ -414,7 +416,7 @@ function SpeciesPicker({
   const [q, setQ] = useState('');
   useEffect(() => { if (!visible) setQ(''); }, [visible]);
 
-  const allSpecies = useMemo(() => getAllSpecies(), []);
+  const allSpecies = useMemo(() => getAllSpecies(game), [game]);
   const filtered   = useMemo(() => {
     const qLow = q.toLowerCase().trim();
     return qLow ? allSpecies.filter(s => s.toLowerCase().includes(qLow)) : allSpecies;
@@ -753,8 +755,9 @@ function MovesList({
 // ─── Box mon edit modal ───────────────────────────────────────────────────────
 
 function BoxMonEditModal({
-  visible, initial, defaultLevel, onSave, onDelete, onClose,
+  game, visible, initial, defaultLevel, onSave, onDelete, onClose,
 }: {
+  game:          GameId;
   visible:       boolean;
   initial:       BoxMon | null;
   defaultLevel:  number;
@@ -785,7 +788,7 @@ function BoxMonEditModal({
       baseStats: undefined,
       types: undefined,
       // Auto-fill first ability when none set yet
-      ability: d.ability || (getSpeciesAbility(sp) ?? ''),
+      ability: d.ability || (getSpeciesAbility(game, sp) ?? ''),
     }));
     setShowSpecies(false);
   }
@@ -885,7 +888,7 @@ function BoxMonEditModal({
             activeOpacity={0.7}
           >
             <Text style={[{ flex: 1, fontSize: 14 }, draft.ability ? { color: colors.text } : { color: colors.textDim }]} numberOfLines={1}>
-              {draft.ability || (getSpeciesAbility(draft.species.trim()) ?? 'Ability…')}
+              {draft.ability || (getSpeciesAbility(game, draft.species.trim()) ?? 'Ability…')}
             </Text>
             <Ionicons name="chevron-down" size={12} color={colors.textDim} />
           </TouchableOpacity>
@@ -987,6 +990,7 @@ function BoxMonEditModal({
         </ScrollView>
 
         <SpeciesPicker
+          game={game}
           visible={showSpecies}
           current={draft.species}
           onSelect={selectSpecies}
@@ -999,6 +1003,7 @@ function BoxMonEditModal({
           onClose={() => setShowNature(false)}
         />
         <AbilityPicker
+          game={game}
           visible={showAbility}
           species={draft.species.trim()}
           current={draft.ability}
@@ -1353,13 +1358,13 @@ function MonPanel({
   const trimmed = mon.species.trim();
   const speciesState: 'known' | 'unknown' | 'empty' =
     trimmed === ''           ? 'empty'   :
-    isKnownSpecies(trimmed)  ? 'known'   :
+    isKnownSpecies(game, trimmed) ? 'known'   :
                                'unknown';
 
   const inGame     = useMemo(() => getMonInGame(game, mon), [game, mon]);
   const knownBase  = speciesState === 'known' ? inGame.baseStats ?? getBaseStats(trimmed) : null;
   const computed   = speciesState !== 'empty' ? getComputedStats(inGame) : null;
-  const abMods     = getAbilityStatMods(mon, field);
+  const abMods     = getAbilityStatMods(mon, field, game);
   const buff       = NATURE_BUFF[mon.nature];
   const nerf       = NATURE_NERF[mon.nature];
 
@@ -1395,7 +1400,7 @@ function MonPanel({
   const [showItem,    setShowItem]    = useState(false);
 
   // Form/mega selector data
-  const forms          = useMemo(() => speciesState === 'known' ? getSpeciesForms(trimmed) : [], [trimmed, speciesState]);
+  const forms          = useMemo(() => speciesState === 'known' ? getSpeciesForms(game, trimmed) : [], [game, trimmed, speciesState]);
   const baseSpecies    = useMemo(() => speciesState === 'known' ? getBaseSpeciesName(trimmed) : trimmed, [trimmed, speciesState]);
   const defaultTypes   = useMemo(() => speciesState === 'known' ? getSpeciesTypes(trimmed)    : [], [trimmed, speciesState]);
   const activeTypes    = inGame.types ?? defaultTypes;
@@ -1640,7 +1645,7 @@ function MonPanel({
             style={[stSt.abilityText, !mon.ability && { color: colors.textDim }, mon.abilityIgnored && { color: colors.textDim, textDecorationLine: 'line-through' }]}
             numberOfLines={1}
           >
-            {mon.ability || (getSpeciesAbility(trimmed) ?? 'Ability…')}
+            {mon.ability || (getSpeciesAbility(game, trimmed) ?? 'Ability…')}
           </Text>
           <Ionicons name="chevron-down" size={12} color={colors.textDim} />
         </TouchableOpacity>
@@ -1722,6 +1727,7 @@ function MonPanel({
         onClose={() => setShowNature(false)}
       />
       <AbilityPicker
+        game={game}
         visible={showAbility}
         species={trimmed}
         current={mon.ability}
@@ -2208,6 +2214,7 @@ export default function CalcScreen() {
       <View style={{ height: spacing.xxl }} />
 
       <BoxMonEditModal
+        game={game}
         visible={editTarget !== null}
         initial={editTarget?.mon ?? null}
         defaultLevel={maxLevel}

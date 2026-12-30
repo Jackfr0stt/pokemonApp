@@ -71,7 +71,7 @@ export function liveTeam(game: GameId, listed: Pokemon[], live: BoxMon[]): Pokem
     return {
       species: mon.species, level: mon.level, nature: mon.nature,
       // Trainers Mega Evolve straight away, and a Mega has its own ability
-      ability: (isMega ? getSpeciesAbility(getMegaForm(game, mon.species, mon.item)) : mon.ability) ?? null,
+      ability: (isMega ? getSpeciesAbility(game, getMegaForm(game, mon.species, mon.item)) : mon.ability) ?? null,
       item: mon.item || null, moves: mon.moves.filter(Boolean),
       stats: isMega ? {} : mon.baseStats ?? {}, ivs: mon.ivs ?? {}, evs: mon.evs, speedStat: null,
     };

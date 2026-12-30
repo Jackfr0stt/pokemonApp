@@ -5,6 +5,7 @@ import { Markable, MarkedSprite, useMarks, useMyMarks } from '@/components/Marka
 import { getTrainer } from '@/lib/data';
 import type { Battler, LiveBattle } from '@/lib/mgba/decode';
 import { getSpeciesTypes } from '@/lib/calc';
+import { useGame } from '@/lib/GameContext';
 import { matchup, type MoveResult } from '@/lib/mgba/matchup';
 import { useLiveBattle } from '@/lib/mgba/useLiveBattle';
 import { colors, font } from '@/lib/theme';
@@ -161,12 +162,17 @@ function Fight({ battle }: { battle: LiveBattle }) {
 
 export default function LiveScreen() {
   const battle = useLiveBattle();
+  const { game } = useGame();
   return (
     <ScrollView style={st.screen} contentContainerStyle={st.content}>
       {battle ? <Fight key={battle.number} battle={battle} /> : (
         <View style={st.empty}>
-          <Text style={st.title}>No battle right now</Text>
-          <Text style={[bt.muted, st.center]}>This panel fills in by itself when a fight starts.</Text>
+          <Text style={st.title}>{game === 'radical-red' ? 'No battle right now' : 'Radical Red only'}</Text>
+          <Text style={[bt.muted, st.center]}>
+            {game === 'radical-red'
+              ? 'This panel fills in by itself when a fight starts.'
+              : 'This panel cannot follow Emerald Imperium yet. The calculator has its trainers and Pokémon.'}
+          </Text>
         </View>
       )}
     </ScrollView>

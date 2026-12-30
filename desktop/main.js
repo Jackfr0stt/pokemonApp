@@ -9,6 +9,12 @@ const APP_DIR = path.join(__dirname, 'web');   // the Expo web export
 const DIRS = {
   play: path.join(__dirname, 'play'),
   mgba: path.join(__dirname, 'node_modules/@thenick775/mgba-wasm/dist'),
+  'icon.png': path.join(__dirname, 'icon.png'),
+};
+// The code in the ROM's header is that of the game each one was made from
+const GAMES = {
+  'radical-red':      { name: 'Radical Red',      code: 'BPRE' },
+  'emerald-imperium': { name: 'Emerald Imperium', code: 'BPEE' },
 };
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -20,6 +26,11 @@ const MAX_SAVE_BYTES = 256 * 1024;
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
 ]);
+
+// The app was called Radical Red Companion before. Players who used it then keep
+// that folder, with their saves and settings in it.
+const OLD_DATA = path.join(app.getPath('appData'), 'Radical Red Companion');
+if (!app.commandLine.hasSwitch('user-data-dir') && fs.existsSync(OLD_DATA)) app.setPath('userData', OLD_DATA);
 
 // ─── Files inside the app ────────────────────────────────────────────────────
 
@@ -67,18 +78,36 @@ function writeAtomic(file, data) {
   fs.renameSync(file + '.tmp', file);
 }
 
-let game = null;   // { name, savePath, backedUp }
+let game = null;              // { name, savePath }
+const backedUp = new Set();   // saves already backed up in this session
+
+const codeOf = rom => rom.toString('latin1', 0xAC, 0xB0);
+
+/** The ROM file of each game, by game id. */
+function knownRoms() {
+  const { roms, lastRom } = readConfig();
+  if (roms) return roms;
+  // Older versions only remembered the last ROM, whichever game it was
+  try {
+    const code = codeOf(fs.readFileSync(lastRom));
+    const id   = Object.keys(GAMES).find(key => GAMES[key].code === code);
+    return id ? { [id]: lastRom } : {};
+  } catch { return {}; }
+}
+const rememberRoms = roms => writeAtomic(configPath(), JSON.stringify({ ...readConfig(), roms }));
 
 function savePathFor(romPath) {
   const id = createHash('sha1').update(path.resolve(romPath).toLowerCase()).digest('hex').slice(0, 8);
   return path.join(savesDir(), `${path.parse(romPath).name}-${id}.sav`);
 }
 
-function openRom(romPath) {
+function openRom(id, romPath) {
   const size = fs.statSync(romPath).size;
   if (size > MAX_ROM_BYTES) throw new Error('That file is too big to be a GBA game.');
   const rom = fs.readFileSync(romPath);
   if (rom[0xB2] !== 0x96) throw new Error('That file is not a GBA game.');
+  const other = Object.keys(GAMES).find(key => key !== id && GAMES[key].code === codeOf(rom));
+  if (other) throw new Error(`That ROM is for ${GAMES[other].name}, not ${GAMES[id].name}.`);
 
   const savePath = savePathFor(romPath);
   let importedFrom = null;
@@ -90,15 +119,15 @@ function openRom(romPath) {
       importedFrom = own;
     }
   }
-  game = { name: path.parse(romPath).name, savePath, backedUp: false };
-  writeAtomic(configPath(), JSON.stringify({ ...readConfig(), lastRom: romPath }));
-  return { name: game.name, rom, save: fs.existsSync(savePath) ? fs.readFileSync(savePath) : null, importedFrom };
+  game = { name: path.parse(romPath).name, savePath };
+  rememberRoms({ ...knownRoms(), [id]: romPath });
+  return { id, name: game.name, savePath, rom, save: fs.existsSync(savePath) ? fs.readFileSync(savePath) : null, importedFrom };
 }
 
 function backUp() {
-  if (game.backedUp || !fs.existsSync(game.savePath)) return;
+  if (backedUp.has(game.savePath) || !fs.existsSync(game.savePath)) return;
   fs.copyFileSync(game.savePath, game.savePath.replace(/\.sav$/, '.backup.sav'));
-  game.backedUp = true;
+  backedUp.add(game.savePath);
 }
 
 function handle(channel, fn) {
@@ -108,19 +137,34 @@ function handle(channel, fn) {
   });
 }
 
-handle('open-rom', async win => {
+async function askForRom(win, id) {
+  const roms = knownRoms();
   const { filePaths } = await dialog.showOpenDialog(win, {
-    title: 'Open your ROM',
-    defaultPath: readConfig().lastRom,
+    title: `Open your ${GAMES[id].name} ROM`,
+    defaultPath: roms[id] ?? Object.values(roms)[0],
     filters: [{ name: 'GBA games', extensions: ['gba'] }],
     properties: ['openFile'],
   });
-  return filePaths[0] ? openRom(filePaths[0]) : null;
+  return filePaths[0] ? openRom(id, filePaths[0]) : null;
+}
+
+/** Which games already have a ROM. */
+handle('ready-games', () => {
+  const roms = knownRoms();
+  return Object.keys(GAMES).filter(id => roms[id] && fs.existsSync(roms[id]));
 });
 
-handle('last-rom', () => {
-  const { lastRom } = readConfig();
-  return lastRom && fs.existsSync(lastRom) ? openRom(lastRom) : null;
+/** Starts a game, asking for its ROM the first time or when `ask` is set. */
+handle('open-game', async (win, id, ask) => {
+  if (!Object.hasOwn(GAMES, id)) throw new Error('Unknown game.');
+  const { [id]: known, ...others } = knownRoms();
+  if (ask || !known || !fs.existsSync(known)) return askForRom(win, id);
+  try {
+    return openRom(id, known);
+  } catch (error) {
+    rememberRoms(others);   // ask for another file next time
+    throw error;
+  }
 });
 
 handle('import-save', async win => {
@@ -133,14 +177,15 @@ handle('import-save', async win => {
   if (!filePaths[0]) return null;
   if (fs.statSync(filePaths[0]).size > MAX_SAVE_BYTES) throw new Error('That file is not a GBA save.');
   const save = fs.readFileSync(filePaths[0]);
-  game.backedUp = false;
+  backedUp.delete(game.savePath);
   backUp();
   writeAtomic(game.savePath, save);
   return save;
 });
 
-handle('write-save', (_win, data) => {
-  if (!game || !(data instanceof Uint8Array) || !data.length || data.length > MAX_SAVE_BYTES) return false;
+// The page names the save it means, so one game's save never lands in another's file
+handle('write-save', (_win, savePath, data) => {
+  if (!game || savePath !== game.savePath || !(data instanceof Uint8Array) || !data.length || data.length > MAX_SAVE_BYTES) return false;
   backUp();
   writeAtomic(game.savePath, data);
   return true;
@@ -166,6 +211,13 @@ function createWindow() {
       backgroundThrottling: false,              // keep playing behind other windows
       autoplayPolicy: 'no-user-gesture-required',
     },
+  });
+
+  // Here rather than in the page, so they also work while a panel has the keyboard
+  win.webContents.on('before-input-event', (event, { type, key, isAutoRepeat }) => {
+    if (type !== 'keyDown' || isAutoRepeat) return;
+    if (key === 'F11') { event.preventDefault(); win.setFullScreen(!win.isFullScreen()); }
+    if (key === 'Escape' && win.isFullScreen()) win.setFullScreen(false);
   });
 
   // Poképaste links open in the normal browser; nothing else leaves the app

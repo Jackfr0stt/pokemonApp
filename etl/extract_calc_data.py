@@ -4,6 +4,9 @@ Extract move + species override data from hzla/Dynamic-Calc-Decomps backup JS fi
 Produces:
   lib/calc/emerald-imperium-overrides.json
 
+Run etl/build_ei_overrides.js afterwards: it repairs this data with the official
+numbers. The "abilities" table in that file is written by hand, so keep it.
+
 Radical Red is not handled here: this parser finds nothing in its backup file and
 would overwrite lib/calc/radical-red-overrides.json with empty tables. Its species
 come from the ROM, through etl/build_rr_species_overrides.js.

@@ -1,5 +1,5 @@
 # pokemonApp
-RR and EE helper mobile app
+Radical Red and Emerald Imperium helper mobile app
 
 ## Sync your Radical Red box from mGBA
 
@@ -19,12 +19,20 @@ includes `plugins/withLocalHttp.js`, which allows local network connections.
 The script only reads game memory. Anyone on the same network can read your box
 while it runs. Pokémon you add by hand are never changed.
 
-## Desktop app: the game and calculator in one window
+## REDex: the game and calculator in one window
 
-`desktop/` is a Windows app with mGBA built in. My Box follows the game beside
-it, with no script or connection to set up, and it works without internet.
+`desktop/` is REDex, a Windows app with mGBA built in, for Radical Red and
+Emerald Imperium. It works without internet.
 
-The game has the whole window while you explore. When a fight starts, wild or
+It opens on the logo: click the left half for Radical Red or the right half for
+Emerald Imperium. Each game asks for its ROM once. To change game later, use
+**Main menu** under the game. It closes the game, so save first.
+
+With Radical Red 4.1, My Box follows the game beside it, with no script or
+connection to set up. Emerald Imperium has the calculator, but the box and the
+battle panel do not follow the game.
+
+In Radical Red the game has the whole window while you explore. When a fight starts, wild or
 against a trainer, a panel opens beside it with both teams, who moves first and
 what every move does, and it closes when the fight ends. The full calculator is
 one click away, with the opponent already selected.
@@ -41,8 +49,9 @@ npm install
 npm run build
 ```
 
-The result is `desktop/release/Radical Red Companion.exe`. ROMs are not
-included: open your own Radical Red 4.1 `.gba` file. The first time, the `.sav`
+The result is `desktop/release/REDex.exe`. ROMs are not included: open your
+own `.gba` file. The first time, the `.sav`
 next to it is copied, and the original is never changed. The app's own saves are
-in `%APPDATA%\Radical Red Companion\saves`, with a backup from the start of each
-session.
+in `%APPDATA%\REDex\saves`, with a backup from the start of each session. If you
+used the app when it was called Radical Red Companion, they stay in
+`%APPDATA%\Radical Red Companion\saves`.

@@ -53,11 +53,15 @@ const MEGA_STONE_MAP: Record<string, string> = {
   Sandacondite:  'Sandaconda',  Applite:       'Appletun',
   Alcremite:     'Alcremie',    Coalossite:    'Coalossal',
   Duraludonite:  'Duraludon',   Butterfrite:   'Butterfree',
-  Orbeetlite:    'Orbeetle',
+  Orbeetlite:    'Orbeetle',    Torterrite:    'Torterra',
+  Empoleonite:   'Empoleon',    Infernapite:   'Infernape',
+  Luxite:        'Luxray',      Roseradite:    'Roserade',
+  Dusknoirite:   'Dusknoir',    Slakite:       'Slaking',
+  Grimmite:      'Grimmsnarl',
 };
 
 function megaStoneToSpecies(stone: string): string {
-  const base = stone.replace(/\s+[XY]$/, ''); // strip " X" / " Y"
+  const base = stone.replace(/\s+[XYDO]$/, ''); // strip " X", " Y", " D" or " O"
   return MEGA_STONE_MAP[base] ?? base;
 }
 
