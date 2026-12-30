@@ -24,6 +24,10 @@ while it runs. Pokémon you add by hand are never changed.
 `desktop/` is REDex, a Windows app with mGBA built in, for Radical Red and
 Emerald Imperium. It works without internet.
 
+It opens on the logo: click the left half for Radical Red or the right half for
+Emerald Imperium. Each game asks for its ROM once. To change game later, use
+**Main menu** under the game. It closes the game, so save first.
+
 With Radical Red 4.1, My Box follows the game beside it, with no script or
 connection to set up. Emerald Imperium has the calculator, but the box and the
 battle panel do not follow the game.

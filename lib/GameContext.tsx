@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState } from 'react';
+import { getEmbeddedGame } from './mgba/embedded';
 
 export type GameId = 'radical-red' | 'emerald-imperium';
 
@@ -13,7 +14,7 @@ const GameContext = createContext<GameContextValue>({
 });
 
 export function GameProvider({ children }: { children: React.ReactNode }) {
-  const [game, setGame] = useState<GameId>('radical-red');
+  const [game, setGame] = useState<GameId>(() => getEmbeddedGame()?.id ?? 'radical-red');
   return (
     <GameContext.Provider value={{ game, setGame }}>
       {children}
