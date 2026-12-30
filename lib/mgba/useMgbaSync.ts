@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { BoxMon } from '../myBox';
-import { decodeBattle, decodeSnapshot, type LiveBattle, type MgbaSnapshot } from './decode';
+import { saveHardcore } from '../hardcore';
+import { decodeBattle, decodeSnapshot, isHardcore, type LiveBattle, type MgbaSnapshot } from './decode';
 import { getEmbeddedGame } from './embedded';
 
 const KEY          = 'mgba_sync_v1';
@@ -89,6 +90,8 @@ export function useMgbaSync(
         } else if (!snap.party?.length) {
           setStatus('no-save');
         } else {
+          const hardcore = isHardcore(snap);
+          if (hardcore !== undefined) saveHardcore(hardcore);
           const game  = decodeSnapshot(snap);
           const there = new Set(game.map(m => m.id));
           const gone  = new Set<string>();

@@ -9,7 +9,8 @@ import { useGame, type GameId } from '@/lib/GameContext';
 import { runCalc, isKnownSpecies, getBaseStats, getSpeciesAbilities, getAllAbilities, getAllMoves, getAllItems, getAllSpecies, getSpeciesTypes, getBaseSpeciesName, getSpeciesForms, getBattleSpeed, getComputedStats, getMonInGame, getAbilityStatMods, getSpeciesAbility, type CalcMon, type CalcResult, type CalcField } from '@/lib/calc';
 import { trainerMonToCalcMon, liveTeam, resolveLevel, loadMaxLevel, saveMaxLevel } from '@/lib/calc/trainerMon';
 import { takePendingDefender } from '@/lib/calcStore';
-import { getGameData, type Pokemon, type Trainer } from '@/lib/data';
+import { getLocations, type Pokemon, type Trainer } from '@/lib/data';
+import { useHardcore } from '@/lib/hardcore';
 import { useIsTablet } from '@/lib/layout';
 import { colors, spacing, radius, font } from '@/lib/theme';
 import Sprite from '@/components/Sprite';
@@ -474,13 +475,13 @@ function TrainerPickerSheet({
   const [query, setQuery] = useState('');
   useEffect(() => { if (!visible) setQuery(''); }, [visible]);
 
-  const data = getGameData(game);
+  const hardcore = useHardcore(game);
 
   const allTrainers: FlatTrainer[] = useMemo(() =>
-    data.locations.flatMap(loc =>
+    getLocations(game, hardcore).flatMap(loc =>
       loc.trainers.map(t => ({ trainer: t, locationId: loc.id, locationName: loc.name }))
     ),
-    [data],
+    [game, hardcore],
   );
 
   const sections = useMemo(() => {
@@ -508,7 +509,7 @@ function TrainerPickerSheet({
       >
         <View style={[styles.sheet, pickerSt.sheet]}>
           <View style={styles.sheetHandle} />
-          <Text style={styles.sheetTitle}>Select Trainer</Text>
+          <Text style={styles.sheetTitle}>Select Trainer{hardcore ? ' · Hardcore Mode' : ''}</Text>
           <TextInput
             style={styles.sheetSearch}
             placeholder="Search trainer or location…"
@@ -1886,6 +1887,8 @@ export default function CalcScreen() {
 
   function persistBox(next: BoxMon[]) { setBoxOf({ game, mons: next }); saveBox(game, next); }
 
+  const hardcore = useHardcore(game);
+
   // Live box from mGBA (Radical Red only)
   const sync = useMgbaSync(
     game === 'radical-red' && boxLoaded,
@@ -1913,7 +1916,7 @@ export default function CalcScreen() {
     const mine = battle.ours.find(m => m.slot === battle.oursOut[0])?.mon.id ?? '';
     const conditions = `${battle.weather}/${battle.terrain}`;
     if (last?.number !== battle.number) {
-      const location = getGameData(game).locations.find(l => l.id === battle.locationId);
+      const location = getLocations(game, hardcore).find(l => l.id === battle.locationId);
       const trainer  = location?.trainers.find(t => t.id === battle.trainerId);
       const listed   = [...(trainer?.team ?? []), ...(trainer?.partner?.team ?? [])].filter(m => m.species);
       applyTrainer({
@@ -2026,6 +2029,14 @@ export default function CalcScreen() {
     setSelectedMonIdx(idx);
     setDef(trainerMonToCalcMon(game, mon, resolveLevel(mon.level, maxLevel)));
   }
+
+  // The save turned out to be in the other mode: show the same trainer's team there
+  useEffect(() => {
+    if (!selectedTrainer || lastBattle.current?.following) return;
+    const { locationId, locationName, trainer } = selectedTrainer;
+    const same = getLocations(game, hardcore).find(l => l.id === locationId)?.trainers.find(t => t.id === trainer.id);
+    if (same && same !== trainer) applyTrainer({ trainer: same, locationId, locationName });
+  }, [hardcore]);  // eslint-disable-line react-hooks/exhaustive-deps
 
   // Pick up any defender pre-filled from the trainer detail screen
   useFocusEffect(

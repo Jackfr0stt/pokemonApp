@@ -3,6 +3,7 @@ import type { GameId } from './GameContext';
 // Bundled JSON — imported at build time so the app is fully offline
 import rrRaw from './data/radical-red.json';
 import eiRaw from './data/emerald-imperium.json';
+import hardcoreRaw from './data/rr-hardcore.json';
 
 export interface StatBlock {
   hp?: number; atk?: number; def?: number;
@@ -20,6 +21,7 @@ export interface Pokemon {
   ivs:        StatBlock;
   evs:        StatBlock;
   speedStat:  number | null;
+  types?:     string[];   // only where the name alone gives the wrong ones
 }
 
 export interface TrainerPartner {
@@ -76,15 +78,30 @@ const DATA: Record<GameId, GameData> = {
   'emerald-imperium': eiRaw as GameData,
 };
 
+// Radical Red's Hardcore Mode: the same trainers, most of them with another team
+const HARDCORE_TEAMS = hardcoreRaw as unknown as Record<string, Pokemon[] | undefined>;
+let hardcoreLocations: Location[] | undefined;
+
+function getHardcoreLocations(): Location[] {
+  return hardcoreLocations ??= DATA['radical-red'].locations.map(loc => ({
+    ...loc,
+    trainers: loc.trainers.map(t => {
+      const team = HARDCORE_TEAMS[`${loc.id}/${t.id}`];
+      // The Poképaste and the partner's team are the ones from Normal Mode
+      return team ? { ...t, team, pokepaste: null, partner: undefined } : t;
+    }),
+  }));
+}
+
 export function getGameData(game: GameId): GameData {
   return DATA[game];
 }
 
-export function getLocations(game: GameId): Location[] {
-  return DATA[game].locations;
+export function getLocations(game: GameId, hardcore: boolean): Location[] {
+  return hardcore && game === 'radical-red' ? getHardcoreLocations() : DATA[game].locations;
 }
 
-export function getTrainer(game: GameId, locationId: string, trainerId: string): Trainer | undefined {
-  const loc = DATA[game].locations.find(l => l.id === locationId);
+export function getTrainer(game: GameId, locationId: string, trainerId: string, hardcore = false): Trainer | undefined {
+  const loc = getLocations(game, hardcore).find(l => l.id === locationId);
   return loc?.trainers.find(t => t.id === trainerId);
 }

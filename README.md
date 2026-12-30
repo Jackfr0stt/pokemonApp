@@ -37,6 +37,9 @@ against a trainer, a panel opens beside it with both teams, who moves first and
 what every move does, and it closes when the fight ends. The full calculator is
 one click away, with the opponent already selected.
 
+If the save is in Hardcore Mode, the trainer list and the calculator switch to
+the teams from that mode by themselves.
+
 Click a Pokémon in either team to compare with it. Right-click one to turn its
 picture black and white, to keep track of who is still standing.
 
