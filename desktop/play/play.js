@@ -280,7 +280,7 @@ try {
   });
   for (const [key, button] of Object.entries(KEYS)) emulator.bindKey(key, button);
   readPads();
-  if (!await open(window.desktop.lastRom)) showStart($('message').textContent === 'Starting…' ? 'Open your Radical Red 4.1 ROM to play.' : $('message').textContent);
+  if (!await open(window.desktop.lastRom)) showStart($('message').textContent === 'Starting…' ? 'Open your Radical Red or Emerald Imperium ROM to play.' : $('message').textContent);
 } catch (error) {
   showStart(`The emulator could not start: ${friendly(error)}`);
 }

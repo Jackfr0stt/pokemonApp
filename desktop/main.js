@@ -21,6 +21,11 @@ protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
 ]);
 
+// The app was called Radical Red Companion before. Players who used it then keep
+// that folder, with their saves and settings in it.
+const OLD_DATA = path.join(app.getPath('appData'), 'Radical Red Companion');
+if (!app.commandLine.hasSwitch('user-data-dir') && fs.existsSync(OLD_DATA)) app.setPath('userData', OLD_DATA);
+
 // ─── Files inside the app ────────────────────────────────────────────────────
 
 function fileFor(url) {

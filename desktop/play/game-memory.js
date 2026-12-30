@@ -79,10 +79,15 @@ export class GameMemory {
 
   #inBattle(at) { return (this.heap()[at.wram + EWRAM_SIZE + (IN_BATTLE & 0x7FFF)] & 2) !== 0; }
 
+  /** The addresses above only mean something in this game. */
+  #isRadicalRed(at) {
+    return new DataView(this.heap().buffer).getUint32(at.rom + SPECIES_TABLE_POINTER, true) === RR41_SPECIES_TABLE;
+  }
+
   /** Whether a battle is on. Cheap enough to ask often. */
   get inBattle() {
     const at = this.#located();
-    return at !== null && this.#inBattle(at);
+    return at !== null && this.#isRadicalRed(at) && this.#inBattle(at);
   }
 
   /** Same shape as the Lua script's /box answer; decoded by lib/mgba/decode.ts. */
@@ -90,9 +95,7 @@ export class GameMemory {
     const at = this.#located();
     if (!at) return { ok: false, error: 'no-game' };
     const heap = this.heap();
-    if (new DataView(heap.buffer).getUint32(at.rom + SPECIES_TABLE_POINTER, true) !== RR41_SPECIES_TABLE) {
-      return { ok: false, error: 'wrong-game' };
-    }
+    if (!this.#isRadicalRed(at)) return { ok: false, error: 'wrong-game' };
     const read = (address, size) => heap.slice(at.wram + address - EWRAM, at.wram + address - EWRAM + size);
 
     const count = read(PARTY_COUNT, 1)[0];

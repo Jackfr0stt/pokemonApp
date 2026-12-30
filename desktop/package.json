@@ -1,8 +1,8 @@
 {
-  "name": "radical-red-companion",
-  "productName": "Radical Red Companion",
+  "name": "redex",
+  "productName": "REDex",
   "version": "0.1.0",
-  "description": "Radical Red with the damage calculator beside it",
+  "description": "Radical Red and Emerald Imperium with the damage calculator beside them",
   "author": "Jackfr0stt",
   "private": true,
   "main": "main.js",
@@ -24,6 +24,6 @@
     "directories": { "output": "release" },
     "electronLanguages": ["en-US"],
     "win": { "icon": "icon.png", "signAndEditExecutable": false },
-    "portable": { "artifactName": "Radical Red Companion.exe", "splashImage": "splash.bmp" }
+    "portable": { "artifactName": "REDex.exe", "splashImage": "splash.bmp" }
   }
 }

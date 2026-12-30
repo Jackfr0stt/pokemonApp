@@ -6,7 +6,7 @@ import { colors, spacing, radius, font } from '@/lib/theme';
 
 const GAMES: { id: GameId; label: string }[] = [
   { id: 'radical-red',      label: 'Radical Red' },
-  { id: 'emerald-imperium', label: 'Imperium' },
+  { id: 'emerald-imperium', label: 'Emerald Imperium' },
 ];
 
 function GameSelector() {
