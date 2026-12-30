@@ -10,7 +10,7 @@ type Stats = NonNullable<CalcMon['baseStats']>;
 
 const MAX_LEVEL_KEY = 'max_level_v1';
 
-/** The player's highest level, as set in the calculator's My Box (100 until then). */
+/** The player's highest level: the level cap of the game being followed, or as set in My Box (100 until then). */
 export async function loadMaxLevel(game: GameId): Promise<number> {
   const read = (key: string) => AsyncStorage.getItem(key).catch(() => null);
   // Both games used to share one level
@@ -21,6 +21,22 @@ export async function loadMaxLevel(game: GameId): Promise<number> {
 export function saveMaxLevel(game: GameId, n: number): Promise<void> {
   return AsyncStorage.setItem(gameKey(MAX_LEVEL_KEY, game), String(n));
 }
+
+const LEVEL_CAP_KEY = 'level_cap_v1';
+
+/**
+ * Takes over the level cap read from the game. Only when it is another than last
+ * time, so a level set by hand lasts until then. Says whether it was.
+ */
+export async function followLevelCap(game: GameId, cap: number): Promise<boolean> {
+  const key = gameKey(LEVEL_CAP_KEY, game);
+  if (await AsyncStorage.getItem(key).catch(() => null) === String(cap)) return false;
+  await saveMaxLevel(game, cap);
+  await AsyncStorage.setItem(key, String(cap));
+  return true;
+}
+
+export const forgetLevelCap = (game: GameId) => AsyncStorage.removeItem(gameKey(LEVEL_CAP_KEY, game));
 
 // Resolves trainer level strings like "Lv Scale -2 (25)" or "Highest Lv -1"
 // against the player's current max level.

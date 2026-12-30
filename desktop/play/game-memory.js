@@ -16,6 +16,9 @@ const PARTY_SIZE = 100;
 const TRAINER_POINTER = 0x0300500C; // the trainer ID is 10 bytes into this block
 const FLAGS = 0x0203B174;           // flags 0x900 and up; they decide how abilities work
 const FLAGS_SIZE = 0xEA;
+const PROGRESS_POINTER = 0x03005008; // the flags below 0x900, badges among them, are 0xEE0 bytes into this block
+const PROGRESS = 0xEE0;
+const PROGRESS_SIZE = 0x120;
 const IN_BATTLE = 0x03003529;         // bit 1
 const BATTLE_TYPE = 0x02022B4C;       // bit 0: double battle, bit 3: against a trainer
 const OPPONENT = 0x020386AE;          // the trainer's number
@@ -46,6 +49,7 @@ const EI = {
   storage: 0x03006220,       // points to the PC: a word, then 14 boxes of 30 records
   saveBlock1: 0x03006218, flags: 0x19C4 + (0x260 >> 3), flagsSize: 24,   // from flag 0x260: the modes chosen for the run
   difficulty: 0x1AF0 + 2 * 0xDC,   // variable 0x40DC
+  progress: 0x19C4,          // flags 0 to 0x8FF, badges among them
   saveBlock2: 0x0300621C, trainer: 10,
   boxMonSize: 80, boxMons: 14 * 30,
   inBattle: 0x03004651,      // bit 1
@@ -167,9 +171,11 @@ export class GameMemory {
       };
     }
     // The two RAM blocks follow each other, so the second starts at EWRAM_SIZE
-    const block = new DataView(heap.buffer).getUint32(at.wram + EWRAM_SIZE + (TRAINER_POINTER & 0x7FFF), true);
-    const inRam = block >= EWRAM && block + 14 <= EWRAM + EWRAM_SIZE;
-    return { ok: true, party, boxes, ...(battle ? { battle } : {}), ...(inRam ? { trainer: hex(read(block + 10, 4)), flags: hex(read(FLAGS, FLAGS_SIZE)) } : {}) };
+    const word = address => new DataView(heap.buffer).getUint32(at.wram + EWRAM_SIZE + (address & 0x7FFF), true);
+    const inRam = (address, size) => address >= EWRAM && address + size <= EWRAM + EWRAM_SIZE;
+    const trainer = word(TRAINER_POINTER) + 10, progress = word(PROGRESS_POINTER) + PROGRESS;
+    return { ok: true, party, boxes, ...(battle ? { battle } : {}), ...(inRam(trainer, 4) ? { trainer: hex(read(trainer, 4)), flags: hex(read(FLAGS, FLAGS_SIZE)) } : {}),
+      ...(inRam(progress, PROGRESS_SIZE) ? { progress: hex(read(progress, PROGRESS_SIZE)) } : {}) };
   }
 }
 
@@ -203,9 +209,10 @@ function imperiumSnapshot(read, word, inBattle) {
       weather: hex(read(EI.weather, 2)), field: hex(read(EI.field, 4)), sides: hex(read(EI.sides, 8)),
     };
   }
-  const trainer = word(EI.saveBlock2) + EI.trainer, flags = word(EI.saveBlock1) + EI.flags;
+  const trainer = word(EI.saveBlock2) + EI.trainer, flags = word(EI.saveBlock1) + EI.flags, progress = word(EI.saveBlock1) + EI.progress;
   return {
     ok: true, game: 'emerald-imperium', party, boxes, ...(battle ? { battle } : {}),
     ...(inRam(trainer, 4) && inRam(flags, EI.flagsSize) ? { trainer: hex(read(trainer, 4)), flags: hex(read(flags, EI.flagsSize)), difficulty: number(word(EI.saveBlock1) + EI.difficulty, 2) } : {}),
+    ...(inRam(progress, PROGRESS_SIZE) ? { progress: hex(read(progress, PROGRESS_SIZE)) } : {}),
   };
 }

@@ -45,6 +45,10 @@ switch to the teams from that mode by themselves. In Emerald Imperium they follo
 Easy Mode (bosses 2 levels lower) and Minimal Grinding Mode (no EVs), and the box
 and the battle panel take the Ability Randomizer into account.
 
+The level in My Box, which trainers with scaled levels go by, follows the game's
+level cap: it goes up with each badge and story fight that raises it. You can still
+set it by hand, and it stays until the cap changes.
+
 Click a Pokémon in either team to compare with it. Right-click one to turn its
 picture black and white, to keep track of who is still standing.
 

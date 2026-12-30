@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import { useGame, type GameId } from '@/lib/GameContext';
 import { runCalc, isKnownSpecies, getBaseStats, getSpeciesAbilities, getAllAbilities, getAllMoves, getAllItems, getAllSpecies, getSpeciesTypes, getBaseSpeciesName, getSpeciesForms, getBattleSpeed, getComputedStats, getMonInGame, getAbilityStatMods, getSpeciesAbility, type CalcMon, type CalcResult, type CalcField } from '@/lib/calc';
-import { trainerMonToCalcMon, liveTeam, resolveLevel, loadMaxLevel, saveMaxLevel } from '@/lib/calc/trainerMon';
+import { trainerMonToCalcMon, liveTeam, resolveLevel, followLevelCap, loadMaxLevel, saveMaxLevel } from '@/lib/calc/trainerMon';
 import { takePendingDefender } from '@/lib/calcStore';
 import { getLocations, type Pokemon, type Trainer } from '@/lib/data';
 import { modeName, useGameMode } from '@/lib/gameMode';
@@ -1854,6 +1854,14 @@ export default function CalcScreen() {
     saveMaxLevel(game, n);
   }
 
+  // Badges and story fights raise the cap in the game beside the app
+  const lastCap = useRef<{ game: GameId; cap: number } | null>(null);
+  function onLevelCap(cap: number) {
+    if (lastCap.current?.game === game && lastCap.current.cap === cap) return;
+    const now = lastCap.current = { game, cap };
+    followLevelCap(game, cap).then(changed => { if (changed && lastCap.current === now) setMaxLevel(cap); });
+  }
+
   const [atk,   setAtk]   = useState<CalcMon>(EMPTY_MON());
   const [def,   setDef]   = useState<CalcMon>(EMPTY_MON());
   const [field, setField] = useState<CalcField>({});
@@ -1907,6 +1915,7 @@ export default function CalcScreen() {
     },
     () => box.filter(m => m.synced !== undefined).map(m => m.id),
     followBattle,
+    onLevelCap,
   );
 
   // Select the trainer being fought, then whichever of their Pokémon is out.
@@ -2031,6 +2040,16 @@ export default function CalcScreen() {
     setSelectedMonIdx(idx);
     setDef(trainerMonToCalcMon(game, mon, resolveLevel(mon.level, maxLevel)));
   }
+
+  // A Pokémon already chosen follows the new level too, unless its level was edited
+  const levelBefore = useRef(maxLevel);
+  useEffect(() => {
+    const before = levelBefore.current;
+    levelBefore.current = maxLevel;
+    if (!activeMon || before === maxLevel) return;
+    const was = resolveLevel(activeMon.level, before), is = resolveLevel(activeMon.level, maxLevel);
+    setDef(d => d.level === was ? { ...d, level: is } : d);
+  }, [maxLevel]);  // eslint-disable-line react-hooks/exhaustive-deps
 
   // The save turned out to be in the other mode: show the same trainer's team there
   useEffect(() => {
