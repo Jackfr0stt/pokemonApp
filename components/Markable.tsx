@@ -19,6 +19,11 @@ function stored(): string[] {
   try { return JSON.parse(localStorage.getItem(STORE) ?? '[]'); } catch { return []; }
 }
 
+/** Forgets the marks on these Pokémon. */
+export function unmark(ids: string[]) {
+  try { localStorage.setItem(STORE, JSON.stringify(stored().filter(key => !ids.includes(key)))); } catch { /* the phone app has none */ }
+}
+
 /** Marks on your own Pokémon, by id: kept, and shared by the battle panel and the calculator. */
 export function useMyMarks() {
   const [keys, setKeys] = useState<string[]>([]);

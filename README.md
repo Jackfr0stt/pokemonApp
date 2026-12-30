@@ -40,6 +40,13 @@ one click away, with the opponent already selected.
 Click a Pokémon in either team to compare with it. Right-click one to turn its
 picture black and white, to keep track of who is still standing.
 
+**New run** in the settings menu starts the game from the beginning and empties
+its box in the calculator. The save you had is kept in the save folder, with the
+date in its name; **Use another save** brings it back.
+
+Press F for maximum speed and again to go back, or hold Space for 3×. Every key
+and controller button can be changed in the settings, under **Change controls**.
+
 Build it (needs internet the first time):
 
 ```bash

@@ -191,6 +191,24 @@ handle('write-save', (_win, savePath, data) => {
   return true;
 });
 
+// A save that was never written to: the game offers New Game. It has to be a file,
+// because without one the save next to the ROM would be copied again.
+const BLANK_SAVE = Buffer.alloc(128 * 1024, 0xFF);
+const MAX_STATE_BYTES = 8 * 1024 * 1024;
+
+/** Puts the save and saved state away under today's date and starts from a blank save. */
+handle('new-run', (_win, savePath, state) => {
+  if (!game || savePath !== game.savePath) throw new Error('That game is not open.');
+  const when = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 19).replace('T', ' ').replaceAll(':', '.');
+  const kept = savePath.replace(/\.sav$/, ` (run until ${when})`);
+  if (fs.existsSync(savePath) && !fs.readFileSync(savePath).every(byte => byte === 0xFF)) {
+    fs.copyFileSync(savePath, `${kept}.sav`, fs.constants.COPYFILE_EXCL);
+  }
+  if (state instanceof Uint8Array && state.length && state.length <= MAX_STATE_BYTES) writeAtomic(`${kept}.ss1`, state);
+  writeAtomic(savePath, BLANK_SAVE);
+  return BLANK_SAVE;
+});
+
 handle('show-saves', () => {
   fs.mkdirSync(savesDir(), { recursive: true });
   if (game && fs.existsSync(game.savePath)) shell.showItemInFolder(game.savePath);

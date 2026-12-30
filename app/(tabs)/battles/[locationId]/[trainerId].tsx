@@ -46,7 +46,7 @@ export default function TrainerDetailScreen() {
   }
 
   async function sendToCalc(mon: Pokemon) {
-    const level = resolveLevel(mon.level, await loadMaxLevel());
+    const level = resolveLevel(mon.level, await loadMaxLevel(game));
     setPendingDefender(trainerMonToCalcMon(game, mon, level));
     router.navigate('/(tabs)/calc');
   }
