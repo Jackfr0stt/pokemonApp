@@ -1,9 +1,11 @@
 import type { GameId } from './GameContext';
+import type { GameMode } from './gameMode';
 
 // Bundled JSON — imported at build time so the app is fully offline
 import rrRaw from './data/radical-red.json';
 import eiRaw from './data/emerald-imperium.json';
 import hardcoreRaw from './data/rr-hardcore.json';
+import eiTrainers from './data/ei-trainers.json';
 
 export interface StatBlock {
   hp?: number; atk?: number; def?: number;
@@ -97,11 +99,45 @@ export function getGameData(game: GameId): GameData {
   return DATA[game];
 }
 
-export function getLocations(game: GameId, hardcore: boolean): Location[] {
-  return hardcore && game === 'radical-red' ? getHardcoreLocations() : DATA[game].locations;
+// Emerald Imperium's modes keep the teams and change their levels or EVs
+const BOSSES = new Set((Object.values(eiTrainers) as [string, string, number?][]).filter(t => t[2] !== undefined).map(t => `${t[0]}/${t[2]}`));
+const imperiumLocations = new Map<GameMode, Location[]>();
+
+/** Easy Mode takes 2 levels off, also from "Highest Lv -1". */
+export function easyLevel(level: Pokemon['level']): Pokemon['level'] {
+  if (typeof level === 'number') return Math.max(1, level - 2);
+  return level.replace(/^(Highest\s+Lv)(?:\s+-(\d+))?/i, (_, name, below) => `${name} -${Number(below ?? 0) + 2}`);
 }
 
-export function getTrainer(game: GameId, locationId: string, trainerId: string, hardcore = false): Trainer | undefined {
-  const loc = getLocations(game, hardcore).find(l => l.id === locationId);
+function getImperiumLocations(mode: GameMode): Location[] {
+  const made = imperiumLocations.get(mode);
+  if (made) return made;
+  const easy = mode.startsWith('easy'), noEvs = mode.endsWith('no-evs');
+  const locations = DATA['emerald-imperium'].locations.map(loc => ({
+    ...loc,
+    trainers: loc.trainers.map((t, at) => {
+      const boss = easy && BOSSES.has(`${loc.id}/${at}`);
+      if (!boss && !noEvs) return t;
+      return {
+        ...t, pokepaste: null,   // the team as it is in Normal Mode, like the speeds
+        team: t.team.map(m => ({
+          ...m, speedStat: null,
+          ...(boss ? { level: easyLevel(m.level) } : {}),
+          ...(noEvs ? { evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } } : {}),
+        })),
+      };
+    }),
+  }));
+  imperiumLocations.set(mode, locations);
+  return locations;
+}
+
+export function getLocations(game: GameId, mode: GameMode): Location[] {
+  if (!mode) return DATA[game].locations;
+  return game === 'radical-red' ? getHardcoreLocations() : getImperiumLocations(mode);
+}
+
+export function getTrainer(game: GameId, locationId: string, trainerId: string, mode: GameMode = ''): Trainer | undefined {
+  const loc = getLocations(game, mode).find(l => l.id === locationId);
   return loc?.trainers.find(t => t.id === trainerId);
 }

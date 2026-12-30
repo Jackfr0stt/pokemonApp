@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Markable, MarkedSprite } from './Markable';
 import { bt, BAD, GOOD, MoveRow, TypePill, WARN } from './battle';
 import type { CalcField, CalcMon, CalcResult } from '@/lib/calc';
+import { useGame } from '@/lib/GameContext';
 import { toMoveResult } from '@/lib/mgba/matchup';
 import { colors } from '@/lib/theme';
 
@@ -75,6 +76,7 @@ export function MovesCard({ heading, slots, results, crits, target, selectedRow,
   onOpenPicker: (row: number) => void;
   onToggleCrit: (row: number) => void;
 }) {
+  const { game } = useGame();
   return (
     <View style={[bt.card, bt.grow, st.moves]}>
       <Text style={[bt.heading, st.inset]} numberOfLines={1}>{heading}</Text>
@@ -87,7 +89,7 @@ export function MovesCard({ heading, slots, results, crits, target, selectedRow,
         );
         if (!slot) return <View key={i} style={[st.moveWrap, st.emptyMove]}>{pick}</View>;
         const result = results[i] ?? null;
-        const move   = toMoveResult(slot, result, result ? result.defHp * (target.curHP ?? 100) / 100 : 0);
+        const move   = toMoveResult(game, slot, result, result ? result.defHp * (target.curHP ?? 100) / 100 : 0);
         return (
           <TouchableOpacity key={i} onPress={() => onSelectRow(i)} style={[st.moveWrap, selectedRow === i && st.moveOn]} activeOpacity={0.8}>
             <MoveRow move={move} name={<>

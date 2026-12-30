@@ -12,13 +12,13 @@ export function syncColor(status: SyncStatus): string {
   return status === 'off' ? colors.textMuted : colors.accent;
 }
 
-function statusText(status: SyncStatus, count: number): string {
+function statusText(status: SyncStatus, count: number, embedded: boolean): string {
   switch (status) {
     case 'synced':      return `Connected: ${count} Pokémon in your party and PC`;
     case 'connecting':  return 'Connecting…';
     case 'no-save':     return 'Connected. Load your save in the game.';
     case 'no-game':     return 'No game is running yet.';
-    case 'wrong-game':  return 'This game is not Radical Red 4.1.';
+    case 'wrong-game':  return `This game is not Radical Red 4.1${embedded ? ' or Emerald Imperium 1.3.1' : ''}.`;
     case 'unreachable': return "Can't reach mGBA. Check the address, that the script is loaded and the game isn't paused, and that both devices are on the same Wi-Fi.";
     default:            return 'Not connected';
   }
@@ -66,7 +66,7 @@ export default function MgbaSyncModal({
           />}
           <View style={st.statusRow}>
             <View style={[st.dot, { backgroundColor: syncColor(status) }]} />
-            <Text style={st.status}>{statusText(status, count)}</Text>
+            <Text style={st.status}>{statusText(status, count, embedded)}</Text>
           </View>
           <View style={st.buttons}>
             <TouchableOpacity onPress={onClose} style={st.button} activeOpacity={0.7}>

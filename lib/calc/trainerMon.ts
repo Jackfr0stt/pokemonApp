@@ -70,7 +70,9 @@ export function liveTeam(game: GameId, listed: Pokemon[], live: BoxMon[]): Pokem
       && mon.moves.filter(Boolean).every(m => p.moves.includes(m)));
     const same = i >= 0 ? left.splice(i, 1)[0] : undefined;
     const isMega = !!mon.item && isMegaStone(mon.item);
-    if (same) return { ...same, level: mon.level, ability: isMega ? same.ability : mon.ability ?? same.ability };
+    // Emerald Imperium has a mode without EVs, so there the game's own say wins over the list's
+    const spread = game === 'emerald-imperium' ? { evs: mon.evs, ivs: mon.ivs ?? same?.ivs ?? {}, nature: mon.nature } : {};
+    if (same) return { ...same, ...spread, level: mon.level, ability: isMega ? same.ability : mon.ability ?? same.ability };
     return {
       species: mon.species, level: mon.level, nature: mon.nature,
       // Trainers Mega Evolve straight away, and a Mega has its own ability

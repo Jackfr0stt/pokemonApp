@@ -8,9 +8,8 @@
 const EWRAM = 0x02000000;
 const EWRAM_SIZE = 0x40000;
 
-// The same addresses as mgba/radical-red-sync.lua
-const SPECIES_TABLE_POINTER = 0x144;
-const RR41_SPECIES_TABLE = 0x094042CC;
+// ─── Radical Red 4.1: the same addresses as mgba/radical-red-sync.lua ─────────
+
 const PARTY_COUNT = 0x02024029;
 const PARTY = 0x02024284;
 const PARTY_SIZE = 100;
@@ -38,6 +37,33 @@ const BOXES = [
   ...Array.from({ length: 3 }, (_, i) => 0x0203CB44 + i * BOX_BYTES),
   ...Array.from({ length: 2 }, (_, i) => 0x02027434 + i * BOX_BYTES),
   0x02024638,
+];
+
+// ─── Emerald Imperium 1.3.1 (pokeemerald-expansion 1.10.0) ────────────────────
+
+const EI = {
+  partyCount: 0x020375F5, party: 0x020375F8, enemyParty: 0x02037850,
+  storage: 0x03006220,       // points to the PC: a word, then 14 boxes of 30 records
+  saveBlock1: 0x03006218, flags: 0x19C4 + (0x260 >> 3), flagsSize: 24,   // from flag 0x260: the modes chosen for the run
+  difficulty: 0x1AF0 + 2 * 0xDC,   // variable 0x40DC
+  saveBlock2: 0x0300621C, trainer: 10,
+  boxMonSize: 80, boxMons: 14 * 30,
+  inBattle: 0x03004651,      // bit 1
+  battleType: 0x020002C0,
+  opponent: 0x020008DA,
+  onField: 0x02000348, battlers: 0x02000360, battlersSize: 4 * 96,
+  weather: 0x02000754, field: 0x02000874, sides: 0x0200058C,
+};
+// Battle facilities number their trainers separately (Battle Frontier, Trainer Hill,
+// secret bases and e-Reader), so those numbers say nothing about the ordinary list
+const EI_FACILITY = 0x0C3F0900, UNLISTED = 0xFFFF;
+
+// ─── Which game is running ────────────────────────────────────────────────────
+
+// The address of each game's species table, as its ROM header gives it
+const GAMES = [
+  { id: 'radical-red', header: 0x144, table: 0x094042CC, inBattle: IN_BATTLE },
+  { id: 'emerald-imperium', header: 0x1BC, table: 0x08D5D9D8, inBattle: EI.inBattle },
 ];
 
 const hex = bytes => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
@@ -77,17 +103,19 @@ export class GameMemory {
     return this.at;
   }
 
-  #inBattle(at) { return (this.heap()[at.wram + EWRAM_SIZE + (IN_BATTLE & 0x7FFF)] & 2) !== 0; }
+  #inBattle(at, game) { return (this.heap()[at.wram + EWRAM_SIZE + (game.inBattle & 0x7FFF)] & 2) !== 0; }
 
-  /** The addresses above only mean something in this game. */
-  #isRadicalRed(at) {
-    return new DataView(this.heap().buffer).getUint32(at.rom + SPECIES_TABLE_POINTER, true) === RR41_SPECIES_TABLE;
+  /** The addresses above only mean something in the exact versions they come from. */
+  #game(at) {
+    const heap = new DataView(this.heap().buffer);
+    return GAMES.find(game => heap.getUint32(at.rom + game.header, true) === game.table);
   }
 
   /** Whether a battle is on. Cheap enough to ask often. */
   get inBattle() {
     const at = this.#located();
-    return at !== null && this.#isRadicalRed(at) && this.#inBattle(at);
+    const game = at && this.#game(at);
+    return !!game && this.#inBattle(at, game);
   }
 
   /** Same shape as the Lua script's /box answer; decoded by lib/mgba/decode.ts. */
@@ -95,8 +123,15 @@ export class GameMemory {
     const at = this.#located();
     if (!at) return { ok: false, error: 'no-game' };
     const heap = this.heap();
-    if (!this.#isRadicalRed(at)) return { ok: false, error: 'wrong-game' };
+    const game = this.#game(at);
+    if (!game) return { ok: false, error: 'wrong-game' };
     const read = (address, size) => heap.slice(at.wram + address - EWRAM, at.wram + address - EWRAM + size);
+    const inBattle = this.#inBattle(at, game);
+    if (game.id === 'emerald-imperium') {
+      // The two RAM blocks follow each other, so the second starts at EWRAM_SIZE
+      const word = address => new DataView(heap.buffer).getUint32(at.wram + EWRAM_SIZE + (address & 0x7FFF), true);
+      return imperiumSnapshot(read, word, inBattle);
+    }
 
     const count = read(PARTY_COUNT, 1)[0];
     const party = [];
@@ -114,7 +149,7 @@ export class GameMemory {
     }
     // The current battle, if any. Trainer 0 is a wild Pokémon.
     let battle;
-    if (this.#inBattle(at)) {
+    if (inBattle) {
       const enemies = [];
       for (let i = 0; i < 6; i++) {
         const mon = read(ENEMY_PARTY + i * PARTY_SIZE, PARTY_SIZE);
@@ -136,4 +171,41 @@ export class GameMemory {
     const inRam = block >= EWRAM && block + 14 <= EWRAM + EWRAM_SIZE;
     return { ok: true, party, boxes, ...(battle ? { battle } : {}), ...(inRam ? { trainer: hex(read(block + 10, 4)), flags: hex(read(FLAGS, FLAGS_SIZE)) } : {}) };
   }
+}
+
+/** `read` gives bytes of the first RAM block, `word` a number from the second. */
+function imperiumSnapshot(read, word, inBattle) {
+  const number = (address, size) => read(address, size).reduceRight((sum, byte) => sum * 256 + byte, 0);
+  const count = number(EI.partyCount, 1);
+  const party = [];
+  if (count <= 6) for (let i = 0; i < count; i++) party.push(hex(read(EI.party + i * PARTY_SIZE, PARTY_SIZE)));
+
+  const inRam = (at, size) => at >= EWRAM && at + size <= EWRAM + EWRAM_SIZE;
+  const boxes = [], storage = word(EI.storage) + 4, size = EI.boxMons * EI.boxMonSize;
+  // Before a save is loaded the party is empty and box memory means nothing
+  if (party.length && inRam(storage, size)) {
+    const all = read(storage, size);
+    for (let at = 0; at < size; at += EI.boxMonSize) if (all[at + 0x13] & 2) boxes.push(hex(all.subarray(at, at + EI.boxMonSize)));
+  }
+
+  let battle;
+  if (inBattle) {
+    const enemies = [];
+    for (let i = 0; i < 6; i++) {
+      const mon = read(EI.enemyParty + i * PARTY_SIZE, PARTY_SIZE);
+      if (mon[0x13] & 2) enemies.push(hex(mon));
+    }
+    const type = number(EI.battleType, 4);
+    battle = {
+      trainer: !(type & 8) ? 0 : type & EI_FACILITY ? UNLISTED : number(EI.opponent, 2),
+      double: (type & 1) === 1, active: number(EI.onField + 2, 1), party: enemies,
+      slots: hex(read(EI.onField, 8)), mons: hex(read(EI.battlers, EI.battlersSize)),
+      weather: hex(read(EI.weather, 2)), field: hex(read(EI.field, 4)), sides: hex(read(EI.sides, 8)),
+    };
+  }
+  const trainer = word(EI.saveBlock2) + EI.trainer, flags = word(EI.saveBlock1) + EI.flags;
+  return {
+    ok: true, game: 'emerald-imperium', party, boxes, ...(battle ? { battle } : {}),
+    ...(inRam(trainer, 4) && inRam(flags, EI.flagsSize) ? { trainer: hex(read(trainer, 4)), flags: hex(read(flags, EI.flagsSize)), difficulty: number(word(EI.saveBlock1) + EI.difficulty, 2) } : {}),
+  };
 }

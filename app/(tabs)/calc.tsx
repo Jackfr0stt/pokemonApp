@@ -10,7 +10,7 @@ import { runCalc, isKnownSpecies, getBaseStats, getSpeciesAbilities, getAllAbili
 import { trainerMonToCalcMon, liveTeam, resolveLevel, loadMaxLevel, saveMaxLevel } from '@/lib/calc/trainerMon';
 import { takePendingDefender } from '@/lib/calcStore';
 import { getLocations, type Pokemon, type Trainer } from '@/lib/data';
-import { useHardcore } from '@/lib/hardcore';
+import { modeName, useGameMode } from '@/lib/gameMode';
 import { useIsTablet } from '@/lib/layout';
 import { colors, spacing, radius, font } from '@/lib/theme';
 import Sprite from '@/components/Sprite';
@@ -19,6 +19,7 @@ import MgbaSyncModal, { syncColor } from '@/components/MgbaSyncModal';
 import { loadBox, saveBox, emptyBoxMon, type BoxMon } from '@/lib/myBox';
 import { mergeBox, type LiveBattle } from '@/lib/mgba/decode';
 import { useMgbaSync, type SyncStatus } from '@/lib/mgba/useMgbaSync';
+import { getEmbeddedGame } from '@/lib/mgba/embedded';
 import { firstToMove } from '@/lib/mgba/matchup';
 import { SpeedLine, TrainerMark, wash } from '@/components/battle';
 import { Markable, MarkedSprite, useMarks, useMyMarks } from '@/components/Markable';
@@ -475,13 +476,13 @@ function TrainerPickerSheet({
   const [query, setQuery] = useState('');
   useEffect(() => { if (!visible) setQuery(''); }, [visible]);
 
-  const hardcore = useHardcore(game);
+  const mode = useGameMode(game);
 
   const allTrainers: FlatTrainer[] = useMemo(() =>
-    getLocations(game, hardcore).flatMap(loc =>
+    getLocations(game, mode).flatMap(loc =>
       loc.trainers.map(t => ({ trainer: t, locationId: loc.id, locationName: loc.name }))
     ),
-    [game, hardcore],
+    [game, mode],
   );
 
   const sections = useMemo(() => {
@@ -509,7 +510,7 @@ function TrainerPickerSheet({
       >
         <View style={[styles.sheet, pickerSt.sheet]}>
           <View style={styles.sheetHandle} />
-          <Text style={styles.sheetTitle}>Select Trainer{hardcore ? ' · Hardcore Mode' : ''}</Text>
+          <Text style={styles.sheetTitle}>Select Trainer{mode ? ` · ${modeName(mode)}` : ''}</Text>
           <TextInput
             style={styles.sheetSearch}
             placeholder="Search trainer or location…"
@@ -1887,11 +1888,12 @@ export default function CalcScreen() {
 
   function persistBox(next: BoxMon[]) { setBoxOf({ game, mons: next }); saveBox(game, next); }
 
-  const hardcore = useHardcore(game);
+  const mode = useGameMode(game);
 
-  // Live box from mGBA (Radical Red only)
+  // Live box from mGBA. The script for other mGBA windows only knows Radical Red.
+  const canSync = game === 'radical-red' || getEmbeddedGame() !== null;
   const sync = useMgbaSync(
-    game === 'radical-red' && boxLoaded,
+    canSync && boxLoaded,
     (inGame, gone, hidden) => {
       const next = mergeBox(box, inGame, gone, hidden);
       if (next === box) return;
@@ -1916,7 +1918,7 @@ export default function CalcScreen() {
     const mine = battle.ours.find(m => m.slot === battle.oursOut[0])?.mon.id ?? '';
     const conditions = `${battle.weather}/${battle.terrain}`;
     if (last?.number !== battle.number) {
-      const location = getLocations(game, hardcore).find(l => l.id === battle.locationId);
+      const location = getLocations(game, mode).find(l => l.id === battle.locationId);
       const trainer  = location?.trainers.find(t => t.id === battle.trainerId);
       const listed   = [...(trainer?.team ?? []), ...(trainer?.partner?.team ?? [])].filter(m => m.species);
       applyTrainer({
@@ -2034,9 +2036,9 @@ export default function CalcScreen() {
   useEffect(() => {
     if (!selectedTrainer || lastBattle.current?.following) return;
     const { locationId, locationName, trainer } = selectedTrainer;
-    const same = getLocations(game, hardcore).find(l => l.id === locationId)?.trainers.find(t => t.id === trainer.id);
+    const same = getLocations(game, mode).find(l => l.id === locationId)?.trainers.find(t => t.id === trainer.id);
     if (same && same !== trainer) applyTrainer({ trainer: same, locationId, locationName });
-  }, [hardcore]);  // eslint-disable-line react-hooks/exhaustive-deps
+  }, [mode]);  // eslint-disable-line react-hooks/exhaustive-deps
 
   // Pick up any defender pre-filled from the trainer detail screen
   useFocusEffect(
@@ -2116,7 +2118,7 @@ export default function CalcScreen() {
 
   const boxBar = {
     box, activeIdx: activeBoxIdx, maxLevel, syncStatus: sync.status, onMaxLevelChange,
-    onSync: game === 'radical-red' ? () => setShowSync(true) : null,
+    onSync: canSync ? () => setShowSync(true) : null,
     onAdd: openAdd, onLongPress: openEdit, onClear: handleClearBox, onSelectMon: applyBoxMon,
   };
   const activeId   = box[activeBoxIdx]?.id;

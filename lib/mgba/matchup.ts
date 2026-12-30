@@ -2,19 +2,18 @@ import {
   getBattleSpeed, getMegaForm, getMoveDetails, getSpeciesAbility, isMegaStone, runCalc,
   type CalcField, type CalcMon, type CalcResult,
 } from '../calc';
+import type { GameId } from '../GameContext';
 import type { Battler, LiveBattle } from './decode';
 
-const GAME = 'radical-red' as const;
-
 /** A battler as the calculator needs it, with its current HP, status and boosts. */
-export function battlerToCalcMon(b: Battler, opponent: boolean): CalcMon {
+export function battlerToCalcMon(game: GameId, b: Battler, opponent: boolean): CalcMon {
   const { mon } = b;
   // Trainers Mega Evolve on their first turn, before anyone attacks
-  const mega = opponent && mon.item && isMegaStone(mon.item) && !mon.species.includes('-Mega') ? getMegaForm(GAME, mon.species, mon.item) : mon.species;
+  const mega = opponent && mon.item && isMegaStone(mon.item) && !mon.species.includes('-Mega') ? getMegaForm(game, mon.species, mon.item) : mon.species;
   const evolves = mega !== mon.species;
   return {
     species: mega, level: mon.level, nature: mon.nature, evs: mon.evs, ivs: mon.ivs,
-    ability: evolves ? getSpeciesAbility(GAME, mega) ?? undefined : mon.ability,
+    ability: evolves ? getSpeciesAbility(game, mega) ?? undefined : mon.ability,
     item: mon.item || undefined,
     boosts: b.boosts, status: b.status || undefined,
     curHP: b.maxHp ? Math.max(1, b.hp / b.maxHp * 100) : 100,
@@ -34,8 +33,8 @@ export interface MoveResult {
 }
 
 /** A calculation in the terms the panels show. `defenderHp` is what the target has left. */
-export function toMoveResult(name: string, result: CalcResult | null, defenderHp: number): MoveResult {
-  const { type, category, power } = getMoveDetails(GAME, name);
+export function toMoveResult(game: GameId, name: string, result: CalcResult | null, defenderHp: number): MoveResult {
+  const { type, category, power } = getMoveDetails(game, name);
   const isStatus = category === 'Status';
   if (isStatus || !result || !(result.percentMax > 0)) return { name, type, isStatus, varies: !isStatus && !power, min: 0, max: 0, koChance: 0, hits: null };
   const rolls = result.damage;
@@ -47,8 +46,8 @@ export function toMoveResult(name: string, result: CalcResult | null, defenderHp
   };
 }
 
-function moveResults(attacker: CalcMon, defender: CalcMon, moves: string[], defenderHp: number, field: CalcField): MoveResult[] {
-  return moves.filter(Boolean).map(name => toMoveResult(name, runCalc(GAME, attacker, defender, name, field), defenderHp));
+function moveResults(game: GameId, attacker: CalcMon, defender: CalcMon, moves: string[], defenderHp: number, field: CalcField): MoveResult[] {
+  return moves.filter(Boolean).map(name => toMoveResult(game, name, runCalc(game, attacker, defender, name, field), defenderHp));
 }
 
 /** Who moves first, moves of equal priority assumed. */
@@ -65,12 +64,13 @@ export interface Matchup {
 }
 
 export function matchup(battle: LiveBattle, mine: Battler, theirs: Battler): Matchup {
-  const me = battlerToCalcMon(mine, false), them = battlerToCalcMon(theirs, true);
+  const { game } = battle;
+  const me = battlerToCalcMon(game, mine, false), them = battlerToCalcMon(game, theirs, true);
   const shared: CalcField = { format: battle.double ? 'Doubles' : 'Singles', weather: battle.weather, terrain: battle.terrain };
-  const mySpeed = getBattleSpeed(GAME, me, shared, battle.ourSide.tailwind), theirSpeed = getBattleSpeed(GAME, them, shared, battle.theirSide.tailwind);
+  const mySpeed = getBattleSpeed(game, me, shared, battle.ourSide.tailwind), theirSpeed = getBattleSpeed(game, them, shared, battle.theirSide.tailwind);
   return {
-    mine:   moveResults(me, them, mine.mon.moves, theirs.hp, { ...shared, defReflect: battle.theirSide.reflect, defLightScreen: battle.theirSide.lightScreen }),
-    theirs: moveResults(them, me, theirs.mon.moves, mine.hp, { ...shared, defReflect: battle.ourSide.reflect, defLightScreen: battle.ourSide.lightScreen }),
+    mine:   moveResults(game, me, them, mine.mon.moves, theirs.hp, { ...shared, defReflect: battle.theirSide.reflect, defLightScreen: battle.theirSide.lightScreen }),
+    theirs: moveResults(game, them, me, theirs.mon.moves, mine.hp, { ...shared, defReflect: battle.ourSide.reflect, defLightScreen: battle.ourSide.lightScreen }),
     mySpeed, theirSpeed, first: firstToMove(mySpeed, theirSpeed, battle.trickRoom),
   };
 }

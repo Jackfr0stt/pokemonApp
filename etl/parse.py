@@ -528,8 +528,16 @@ EI_ALL_KW     = (EI_SPECIES_KW | EI_LEVEL_KW | EI_NATURE_KW | EI_ABILITY_KW |
                  EI_ITEM_KW | EI_MOVES_KW | EI_PASTE_KW | {"types:"})
 
 
-# Speed notes like "Sun Up: 288 (390)" that sit where species names go
-EI_SPEED_NOTE = re.compile(r"^(sun up|snow up|booster):", re.IGNORECASE)
+# Speed notes like "Sun Up: 288 (390)" or "Speed Stat: 35" that sit where species
+# names go: above the empty places of a team's second row
+EI_SPEED_NOTE = re.compile(r"^[^:]+:\s*\d")
+
+
+# Spellings in the sheet that match nothing in the game
+EI_TYPOS = {
+    "Bannette-Mega": "Banette-Mega", "Mega Medicham": "Medicham-Mega", "Oricorio-Pom Pom": "Oricorio-Pom-Pom",
+    "Extrasensroy": "Extrasensory", "Luxrayite": "Luxite", "Roseradeite": "Roseradite",
+}
 
 
 def ei_parse_stat(raw):
@@ -623,6 +631,7 @@ def ei_parse_block(block_rows, n_pokemon):
         nature  = get(nature_row, col)
         ability = " ".join(a for r in ability_rows if (a := get(r, col))) or None
         item    = get(item_row, col)
+        item    = EI_TYPOS.get(item, item)
 
         # Collect all stat cells from level through last moves row
         stat_rows = [r for r in [nature_row, *ability_rows, item_row] + moves_rows if r]
@@ -655,7 +664,8 @@ def ei_parse_block(block_rows, n_pokemon):
             mv = get(mrow, col)
             # Some trainers have a note about speed below the moves, in the same column
             if mv and not mv.lower().startswith("the level cap"):
-                moves.append(re.sub(r"^-\s*", "", mv).strip())
+                mv = re.sub(r"^-\s*", "", mv).strip()
+                moves.append(EI_TYPOS.get(mv, mv))
 
         team.append({
             "level":     level,
@@ -715,6 +725,10 @@ def ei_parse_battles(wb):
                         elif sp:
                             species_per_slot[i] = sp
 
+            # Roark's second row has its species beside "Pokemon:" itself
+            if not species_per_slot:
+                species_per_slot = {i: sp for i in range(6) if (sp := get(rows[anchor], EI_DC + 3 + i * EI_ST))}
+
             n_pokemon = max(species_per_slot.keys()) + 1 if species_per_slot else 0
 
             if n_pokemon == 0:
@@ -726,14 +740,6 @@ def ei_parse_battles(wb):
                             if get(row, EI_DC + i * EI_ST):
                                 n_pokemon = i + 1
 
-            # Detect speed-stat comparison blocks: pseudo-blocks with no trainer name
-            # where the spreadsheet lists "Speed Stat: N" as species in some slots.
-            # These appear right after real trainer blocks and must be skipped.
-            is_speed_stat_block = any(
-                re.match(r"^speed stat:", sp, re.IGNORECASE)
-                for sp in species_per_slot.values()
-            )
-
             team, pokepaste = ei_parse_block(block, n_pokemon)
 
             # Attach species names from per-slot map
@@ -742,9 +748,7 @@ def ei_parse_battles(wb):
                 sp = re.sub(r"\(Lead[^)]*\)", "", sp).strip().strip("\n").strip()
                 lines = [l.strip() for l in sp.split("\n") if l.strip()]
                 candidate = lines[0] if lines else (sp or None)
-                # Discard cells that are stat annotations, not species names
-                if candidate and re.match(r"^speed stat:", candidate, re.IGNORECASE):
-                    candidate = None
+                candidate = EI_TYPOS.get(candidate, candidate)
                 mon["species"] = candidate
                 if candidate in EI_OFFICIAL["trainerStats"]:
                     mon["stats"] = dict(EI_OFFICIAL["trainerStats"][candidate])
@@ -757,6 +761,9 @@ def ei_parse_battles(wb):
                 lbl_lc = lbl.lower().strip() if lbl else None
                 if not lbl_lc:
                     continue
+                # A field of the block above
+                if (get(rows[j], EI_LC) or "").lower().strip() in EI_ALL_KW:
+                    continue
                 if lbl_lc in EI_ALL_KW:
                     continue
                 if lbl_lc.startswith("the level cap"):
@@ -765,11 +772,6 @@ def ei_parse_battles(wb):
                     continue
                 trainer_name = lbl
                 break
-
-            # Skip speed-stat comparison blocks (they have no trainer name and are
-            # just reference tables embedded in the sheet, not actual fights).
-            if is_speed_stat_block and not trainer_name:
-                continue
 
             # Skip blocks where all species resolved to None (junk section)
             if team and not any(m.get("species") for m in team):

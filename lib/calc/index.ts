@@ -7,6 +7,7 @@ const gen9 = Generations.get(9);  // fallback for Gen 9 mons and Hisuian forms
 import eiOverrides from './emerald-imperium-overrides.json';
 import rrOverrides from './radical-red-overrides.json';
 import fangameStones from './fangame-mega-stones.json';
+import eiIds from '../data/ei-ids.json';
 import rrIds from '../data/rr-ids.json';
 
 // ─── Public types ─────────────────────────────────────────────────────────────
@@ -302,8 +303,9 @@ function moveTypeEffectiveness(moveType: string, defTypes: readonly string[]): n
   } catch { return 1; }
 }
 
-// Straight from the ROM: moves that are new, or have other numbers than in Gen 8
-const RR_MOVES = rrIds.moveData as unknown as Record<string, [type: string, power: number, category: string] | undefined>;
+// Straight from the ROMs: moves that are new, or have other numbers than the library
+type MoveRow = [type: string, power: number, category: string];
+const ROM_MOVES = { 'radical-red': rrIds.moveData, 'emerald-imperium': eiIds.moveData } as unknown as Record<GameId, Record<string, MoveRow | undefined>>;
 const MOVE_DETAILS = ['type', 'basePower', 'category', 'flags', 'priority', 'secondaries', 'recoil', 'drain', 'multihit', 'willCrit', 'target'] as const;
 
 /** Rules of one game's moves that the library has no setting for. */
@@ -334,7 +336,7 @@ function getMoveOverride(game: GameId, moveName: string) {
   if (ov?.type      !== undefined) result.type      = ov.type;
   if (ov?.category  !== undefined) result.category  = ov.category;
 
-  const own = game === 'radical-red' ? RR_MOVES[name] ?? RR_MOVES[moveName] : undefined;
+  const own = ROM_MOVES[game][name] ?? ROM_MOVES[game][moveName];
   if (own) {
     result.type     = own[0];
     result.category = own[2];
@@ -798,7 +800,7 @@ export function getSpeciesForms(game: GameId, species: string): string[] {
 
 let _allMoves: string[] | null = null;
 export function getAllMoves(): string[] {
-  if (!_allMoves) _allMoves = [...new Set([...[...gen.moves].map(m => m.name as string), ...Object.keys(RR_MOVES)])].sort();
+  if (!_allMoves) _allMoves = [...new Set([...[...gen.moves].map(m => m.name as string), ...Object.values(ROM_MOVES).flatMap(Object.keys)])].sort();
   return _allMoves;
 }
 

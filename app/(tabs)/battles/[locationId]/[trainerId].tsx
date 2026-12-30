@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useGame } from '@/lib/GameContext';
 import { getTrainer, getGameData } from '@/lib/data';
 import type { Pokemon, TrainerPartner } from '@/lib/data';
-import { useHardcore } from '@/lib/hardcore';
+import { useGameMode } from '@/lib/gameMode';
 import PokemonCard from '@/components/PokemonCard';
 import { colors, spacing, font } from '@/lib/theme';
 import { setPendingDefender } from '@/lib/calcStore';
@@ -18,7 +18,7 @@ export default function TrainerDetailScreen() {
   }>();
   const { game } = useGame();
   const router   = useRouter();
-  const trainer  = getTrainer(game, locationId, trainerId, useHardcore(game));
+  const trainer  = getTrainer(game, locationId, trainerId, useGameMode(game));
   const tms      = getGameData(game).tms;
 
   function PartnerSection({ partner }: { partner: TrainerPartner }) {

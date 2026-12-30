@@ -5,7 +5,6 @@ import { Markable, MarkedSprite, useMarks, useMyMarks } from '@/components/Marka
 import { getTrainer } from '@/lib/data';
 import type { Battler, LiveBattle } from '@/lib/mgba/decode';
 import { getSpeciesTypes } from '@/lib/calc';
-import { useGame } from '@/lib/GameContext';
 import { matchup, type MoveResult } from '@/lib/mgba/matchup';
 import { useLiveBattle } from '@/lib/mgba/useLiveBattle';
 import { colors, font } from '@/lib/theme';
@@ -20,7 +19,7 @@ const nameOf = (b: Battler) => b.mon.species;
 const percentLeft = (b: Battler) => b.maxHp ? b.hp / b.maxHp * 100 : 0;
 
 const trainerName = (battle: LiveBattle) =>
-  battle.locationId && battle.trainerId ? getTrainer('radical-red', battle.locationId, battle.trainerId)?.name : null;
+  battle.locationId && battle.trainerId ? getTrainer(battle.game, battle.locationId, battle.trainerId)?.name : null;
 
 function title(battle: LiveBattle): string {
   if (!battle.number) return battle.theirs.length > 1 ? 'Wild battle' : `Wild ${battle.theirs[0] ? nameOf(battle.theirs[0]) : 'battle'}`;
@@ -162,17 +161,12 @@ function Fight({ battle }: { battle: LiveBattle }) {
 
 export default function LiveScreen() {
   const battle = useLiveBattle();
-  const { game } = useGame();
   return (
     <ScrollView style={st.screen} contentContainerStyle={st.content}>
       {battle ? <Fight key={battle.number} battle={battle} /> : (
         <View style={st.empty}>
-          <Text style={st.title}>{game === 'radical-red' ? 'No battle right now' : 'Radical Red only'}</Text>
-          <Text style={[bt.muted, st.center]}>
-            {game === 'radical-red'
-              ? 'This panel fills in by itself when a fight starts.'
-              : 'This panel cannot follow Emerald Imperium yet. The calculator has its trainers and Pokémon.'}
-          </Text>
+          <Text style={st.title}>No battle right now</Text>
+          <Text style={[bt.muted, st.center]}>This panel fills in by itself when a fight starts.</Text>
         </View>
       )}
     </ScrollView>

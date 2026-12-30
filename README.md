@@ -25,17 +25,19 @@ REDex has mGBA built in and works without internet. It opens on the logo: click
 the left half for Radical Red or the right half for Emerald Imperium. To change
 game later, use **Main menu** under the game. It closes the game, so save first.
 
-With Radical Red 4.1, My Box follows the game beside it, with no script or
-connection to set up. Emerald Imperium has the calculator, but the box and the
-battle panel do not follow the game.
+With Radical Red 4.1 and Emerald Imperium 1.3.1, My Box follows the game beside
+it, with no script or connection to set up. Other versions of the games still
+play, but the calculator cannot follow them.
 
-In Radical Red the game has the whole window while you explore. When a fight
+The game has the whole window while you explore. When a fight
 starts, wild or against a trainer, a panel opens beside it with both teams, who
 moves first and what every move does, and it closes when the fight ends. The full
 calculator is one click away, with the opponent already selected.
 
-If the save is in Hardcore Mode, the trainer list and the calculator switch to
-the teams from that mode by themselves.
+If a Radical Red save is in Hardcore Mode, the trainer list and the calculator
+switch to the teams from that mode by themselves. In Emerald Imperium they follow
+Easy Mode (bosses 2 levels lower) and Minimal Grinding Mode (no EVs), and the box
+and the battle panel take the Ability Randomizer into account.
 
 Click a Pokémon in either team to compare with it. Right-click one to turn its
 picture black and white, to keep track of who is still standing.

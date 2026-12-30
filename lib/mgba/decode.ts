@@ -1,7 +1,11 @@
 import ids from '../data/rr-ids.json';
 import trainers from '../data/rr-trainers.json';
 import type { CalcField, CalcMon } from '../calc';
+import type { GameId } from '../GameContext';
+import { imperiumMode, type GameMode } from '../gameMode';
 import type { BoxMon } from '../myBox';
+import { levelFromExp, NATURES, toBytes, u16, u32 } from './bytes';
+import * as imperium from './imperium';
 
 // Radical Red's engine (CFRU) stores Pokémon unencrypted. Party records are 100
 // bytes; PC records are the same data packed into 58 bytes, without the level.
@@ -9,17 +13,20 @@ import type { BoxMon } from '../myBox';
 export interface MgbaSnapshot {
   ok:     boolean;
   error?: string;
+  game?:  GameId;    // Radical Red when absent; the records of the two differ
   party?: string[];  // hex, 100 bytes each
-  boxes?: string[];  // hex, 58 bytes each
+  boxes?: string[];  // hex, 58 bytes each (80 in Emerald Imperium)
   trainer?: string;  // hex, the player's 4-byte trainer ID
-  flags?:   string;  // hex, the game's flags from 0x900 on
+  flags?:   string;  // hex, the game's flags from 0x900 on (0x260 in Emerald Imperium)
+  difficulty?: number;   // Emerald Imperium's: 0 Normal, 1 Easy
   battle?:  {
     trainer: number;   // 0 for a wild Pokémon
     double: boolean; active: number; party: string[];
     slots?: string;    // hex, party positions of the four battlers
-    mons?: string;     // hex, 88 bytes for each battler
+    mons?: string;     // hex, 88 bytes for each battler (96 in Emerald Imperium)
     weather?: string; sides?: string; terrain?: number; trickRoom?: boolean;
     tailwind?: string; // hex, turns left on our side and theirs
+    field?: string;    // hex, Emerald Imperium's terrain and Trick Room
   };
 }
 
@@ -27,52 +34,8 @@ export interface MgbaSnapshot {
 type SpeciesRow = [name: string, growth: number, abilities: number[], stats?: number[] | null, types?: string[]];
 const SPECIES = ids.species as unknown as Record<string, SpeciesRow | undefined>;
 
-const NATURES = [
-  'Hardy','Lonely','Brave','Adamant','Naughty',
-  'Bold','Docile','Relaxed','Impish','Lax',
-  'Timid','Hasty','Serious','Jolly','Naive',
-  'Modest','Mild','Quiet','Bashful','Rash',
-  'Calm','Gentle','Sassy','Careful','Quirky',
-];
-
 const PARTY_BYTES = 100;
 const BOX_BYTES   = 58;
-
-function toBytes(hex: string): Uint8Array {
-  const out = new Uint8Array(hex.length >> 1);
-  for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
-  return out;
-}
-
-const u16 = (b: Uint8Array, o: number) => b[o] | (b[o + 1] << 8);
-const u32 = (b: Uint8Array, o: number) => (u16(b, o) | (u16(b, o + 2) << 16)) >>> 0;
-
-/** Total experience needed for a level, by the ROM's growth-rate ID. */
-function expForLevel(growth: number, n: number): number {
-  if (n <= 1) return 0;
-  const cube = n * n * n;
-  switch (growth) {
-    case 1: // Erratic
-      if (n <= 50) return Math.floor(cube * (100 - n) / 50);
-      if (n <= 68) return Math.floor(cube * (150 - n) / 100);
-      if (n <= 98) return Math.floor(cube * Math.floor((1911 - 10 * n) / 3) / 500);
-      return Math.floor(cube * (160 - n) / 100);
-    case 2: // Fluctuating
-      if (n <= 15) return Math.floor(cube * (Math.floor((n + 1) / 3) + 24) / 50);
-      if (n <= 36) return Math.floor(cube * (n + 14) / 50);
-      return Math.floor(cube * (Math.floor(n / 2) + 32) / 50);
-    case 3: return Math.floor(6 * cube / 5) - 15 * n * n + 100 * n - 140; // Medium slow
-    case 4: return Math.floor(4 * cube / 5);                              // Fast
-    case 5: return Math.floor(5 * cube / 4);                              // Slow
-    default: return cube;                                                 // Medium fast
-  }
-}
-
-export function levelFromExp(growth: number, exp: number): number {
-  let level = 1;
-  while (level < 100 && exp >= expForLevel(growth, level + 1)) level++;
-  return level;
-}
 
 /** Location and trainer id in radical-red.json, and when its abilities are never randomized (0 no, 1 in Hardcore Mode, 2 always). */
 type ListedTrainer = [location: string, trainer: string, fixedAbilities: number];
@@ -94,8 +57,14 @@ function flagReader(flags: string) {
   return (n: number) => ((bytes[(n - FIRST_FLAG) >> 3] >> (n & 7)) & 1) !== 0;
 }
 
-/** Whether the save is in Hardcore Mode; undefined when the snapshot does not tell. */
-export const isHardcore = (snap: MgbaSnapshot) => snap.flags ? flagReader(snap.flags)(HARDCORE) : undefined;
+/** The modes the save is in; undefined when the snapshot does not tell. */
+export function modeOf(snap: MgbaSnapshot): GameMode | undefined {
+  if (snap.game === 'emerald-imperium') {
+    const rules = imperium.rulesOf(snap);
+    return rules && imperiumMode(snap.difficulty === imperium.EASY, rules.noEvs);
+  }
+  return snap.flags ? (flagReader(snap.flags)(HARDCORE) ? 'hardcore' : '') : undefined;
+}
 
 function abilityRules(snap: MgbaSnapshot, opponent?: ListedTrainer): AbilityRules | undefined {
   if (!snap.trainer || !snap.flags) return undefined;
@@ -178,13 +147,26 @@ export function decodeMon(hex: string, rules?: AbilityRules): BoxMon | null {
   };
 }
 
+type MonReader = (hex: string) => BoxMon | null;
+/** Reads one record the way this save's modes have it. `opponent` is the listed trainer it belongs to, if any. */
+function readerFor(snap: MgbaSnapshot, ofTrainer = false, opponent?: ListedTrainer): MonReader {
+  if (snap.game === 'emerald-imperium') {
+    const rules = imperium.rulesOf(snap);
+    // Its randomizer leaves the trainers' own abilities alone
+    const own = rules && ofTrainer ? { ...rules, randomAbilities: false } : rules;
+    return hex => imperium.decodeMon(hex, own);
+  }
+  const rules = abilityRules(snap, opponent);
+  return hex => decodeMon(hex, rules);
+}
+
 /** Every Pokémon in the snapshot, party first. Clones get distinct ids. */
 export function decodeSnapshot(snap: MgbaSnapshot): BoxMon[] {
   const seen = new Map<string, number>();
   const out: BoxMon[] = [];
-  const rules = abilityRules(snap);
+  const read = readerFor(snap);
   for (const hex of [...(snap.party ?? []), ...(snap.boxes ?? [])]) {
-    const mon = decodeMon(hex, rules);
+    const mon = read(hex);
     if (!mon) continue;
     const n = (seen.get(mon.id) ?? 0) + 1;
     seen.set(mon.id, n);
@@ -203,9 +185,10 @@ export interface Battler {
   boosts: NonNullable<CalcMon['boosts']>;
 }
 
-interface SideEffects { reflect: boolean; lightScreen: boolean; tailwind: boolean }
+export interface SideEffects { reflect: boolean; lightScreen: boolean; tailwind: boolean }
 
 export interface LiveBattle {
+  game:         GameId;
   number:       number;    // the game's number for the trainer, 0 for a wild Pokémon
   locationId?:  string;    // only for trainers in the app's list
   trainerId?:   string;
@@ -241,7 +224,7 @@ function weatherOf(bits: number): CalcField['weather'] {
   return undefined;
 }
 
-function statusOf(bits: number): Battler['status'] {
+export function statusOf(bits: number): Battler['status'] {
   if (bits & 0x07) return 'slp';
   if (bits & 0x80) return 'tox';
   if (bits & 0x08) return 'psn';
@@ -251,70 +234,95 @@ function statusOf(bits: number): Battler['status'] {
   return '';
 }
 
+/** What the battle data says about a Pokémon on the field. */
+export interface LiveMon {
+  personality: number;
+  trainer:     number;
+  known:       boolean;   // its species is in our tables
+  battler:     (mon: BoxMon) => Omit<Battler, 'slot'>;
+}
+
+function liveMon(live: Uint8Array): LiveMon {
+  const row = SPECIES[u16(live, 0)];
+  return {
+    personality: u32(live, 0x48), trainer: u32(live, 0x54), known: row !== undefined,
+    battler: mon => {
+      const stage = (i: number) => live[0x18 + i] - 6;
+      const [species, , , stats] = row!;
+      return {
+        hp: u16(live, 0x28), maxHp: u16(live, 0x2C), status: statusOf(u32(live, 0x4C)),
+        boosts: { atk: stage(1), def: stage(2), spe: stage(3), spa: stage(4), spd: stage(5) },
+        mon: {
+          ...mon,
+          species, level: live[0x2A],
+          ability: ids.abilities[live[0x20]] || undefined,
+          item:    ids.items[u16(live, 0x2E)] ?? '',
+          moves:   [0, 1, 2, 3].map(i => ids.moves[u16(live, 0x0C + i * 2)] ?? '') as BoxMon['moves'],
+          baseStats: stats ? { hp: stats[0], atk: stats[1], def: stats[2], spa: stats[3], spd: stats[4], spe: stats[5] } : undefined,
+          types: [...new Set([live[0x21], live[0x22]])].map(t => TYPES[t]).filter(Boolean),
+        },
+      };
+    },
+  };
+}
+
 /** One party as it stands, with what the battle changed on the Pokémon in play. */
-function decodeSide(party: string[], out: { slot: number; live: Uint8Array }[], rules?: AbilityRules): Battler[] {
+function decodeSide(party: string[], out: { slot: number; live: LiveMon }[], read: MonReader): Battler[] {
   const side: Battler[] = [];
   party.forEach((hex, slot) => {
-    const mon = decodeMon(hex, rules);
+    const mon = read(hex);
     if (!mon) return;
     const b = toBytes(hex);
     // Until a Pokémon is sent out, the battle data still describes an earlier one
-    const live = out.find(o => o.slot === slot && u32(o.live, 0x48) === u32(b, 0) && u32(o.live, 0x54) === u32(b, 4))?.live;
-    const row  = live && SPECIES[u16(live, 0)];
-    if (!live || !row) {
-      side.push({ slot, mon, hp: u16(b, 86), maxHp: u16(b, 88), status: statusOf(u32(b, 80)), boosts: {} });
-      return;
-    }
-    const stage = (i: number) => live[0x18 + i] - 6;
-    const stats = row[3];
-    side.push({
-      slot, hp: u16(live, 0x28), maxHp: u16(live, 0x2C), status: statusOf(u32(live, 0x4C)),
-      boosts: { atk: stage(1), def: stage(2), spe: stage(3), spa: stage(4), spd: stage(5) },
-      mon: {
-        ...mon,
-        species: row[0], level: live[0x2A],
-        ability: ids.abilities[live[0x20]] || undefined,
-        item:    ids.items[u16(live, 0x2E)] ?? '',
-        moves:   [0, 1, 2, 3].map(i => ids.moves[u16(live, 0x0C + i * 2)] ?? '') as BoxMon['moves'],
-        baseStats: stats ? { hp: stats[0], atk: stats[1], def: stats[2], spa: stats[3], spd: stats[4], spe: stats[5] } : undefined,
-        types: [...new Set([live[0x21], live[0x22]])].map(t => TYPES[t]).filter(Boolean),
-      },
-    });
+    const live = out.find(o => o.slot === slot && o.live.personality === u32(b, 0) && o.live.trainer === u32(b, 4))?.live;
+    side.push({ slot, ...(live?.known ? live.battler(mon) : { mon, hp: u16(b, 86), maxHp: u16(b, 88), status: statusOf(u32(b, 80)), boosts: {} }) });
   });
   return side;
+}
+
+/** Weather, terrain and the rest of what a battle has on the field. */
+export type FieldEffects = Pick<LiveBattle, 'weather' | 'terrain' | 'trickRoom' | 'ourSide' | 'theirSide'>;
+
+function fieldEffects(battle: NonNullable<MgbaSnapshot['battle']>): FieldEffects {
+  const sides = toBytes(battle.sides ?? '00000000');
+  const tailwind = toBytes(battle.tailwind ?? '0000');
+  const effects = (side: number): SideEffects => ({ reflect: (sides[side * 2] & 1) !== 0, lightScreen: (sides[side * 2] & 2) !== 0, tailwind: tailwind[side] > 0 });
+  return {
+    weather: battle.weather ? weatherOf(u16(toBytes(battle.weather), 0)) : undefined,
+    terrain: TERRAINS[battle.terrain ?? 0],
+    trickRoom: battle.trickRoom ?? false,
+    ourSide: effects(0), theirSide: effects(1),
+  };
 }
 
 /** The current battle, against a trainer or a wild Pokémon. */
 export function decodeBattle(snap: MgbaSnapshot): LiveBattle | null {
   const battle = snap.battle;
   if (!battle) return null;
-  const listed = TRAINERS[battle.trainer];
-  const rules  = abilityRules(snap, listed);
-  const team   = battle.party.map(hex => decodeMon(hex, rules)).filter((m): m is BoxMon => m !== null);
+  const game   = snap.game ?? 'radical-red', isImperium = game === 'emerald-imperium';
+  const listed = isImperium ? undefined : TRAINERS[battle.trainer];
+  const [locationId, trainerId] = (isImperium ? imperium.TRAINERS[battle.trainer] : listed) ?? [];
+  const read   = readerFor(snap, battle.trainer !== 0, listed);
+  const team   = battle.party.map(read).filter((m): m is BoxMon => m !== null);
   if (!team.length) return null;
 
   const slots = toBytes(battle.slots ?? ''), mons = toBytes(battle.mons ?? '');
   // Battlers alternate: ours, theirs, our second, their second
+  const size = isImperium ? imperium.BATTLER_BYTES : BATTLER_BYTES, readLive = isImperium ? imperium.liveMon : liveMon;
   const onField = (first: number) => [first, first + 2]
-    .filter(i => (i < 2 || battle.double) && mons.length >= (i + 1) * BATTLER_BYTES)
-    .map(i => ({ slot: slots[i * 2], live: mons.subarray(i * BATTLER_BYTES, (i + 1) * BATTLER_BYTES) }));
+    .filter(i => (i < 2 || battle.double) && mons.length >= (i + 1) * size)
+    .map(i => ({ slot: slots[i * 2], live: readLive(mons.subarray(i * size, (i + 1) * size)) }));
   const ourField = onField(0), theirField = onField(1);
-  const ours   = decodeSide(snap.party ?? [], ourField, abilityRules(snap));
-  const theirs = decodeSide(battle.party, theirField, rules);
+  const ours   = decodeSide(snap.party ?? [], ourField, readerFor(snap));
+  const theirs = decodeSide(battle.party, theirField, read);
   const standing = (side: Battler[], field: { slot: number }[]) =>
     [...new Set(field.map(f => f.slot))].filter(slot => side.some(m => m.slot === slot && m.hp > 0));
-  const sides = toBytes(battle.sides ?? '00000000');
-  const tailwind = toBytes(battle.tailwind ?? '0000');
-  const effects = (side: number): SideEffects => ({ reflect: (sides[side * 2] & 1) !== 0, lightScreen: (sides[side * 2] & 2) !== 0, tailwind: tailwind[side] > 0 });
 
   return {
-    number: battle.trainer, locationId: listed?.[0], trainerId: listed?.[1], double: battle.double,
+    game, number: battle.trainer, locationId, trainerId, double: battle.double,
     team, active: battle.active < team.length ? battle.active : 0,
     ours, theirs, oursOut: standing(ours, ourField), theirsOut: standing(theirs, theirField),
-    weather: battle.weather ? weatherOf(u16(toBytes(battle.weather), 0)) : undefined,
-    terrain: TERRAINS[battle.terrain ?? 0],
-    trickRoom: battle.trickRoom ?? false,
-    ourSide: effects(0), theirSide: effects(1),
+    ...(isImperium ? imperium.fieldEffects(battle) : fieldEffects(battle)),
   };
 }
 
