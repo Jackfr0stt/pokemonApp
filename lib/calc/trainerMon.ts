@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { GameId } from '../GameContext';
+import { gameKey } from '../gameKey';
 import type { Pokemon } from '../data';
 import type { BoxMon } from '../myBox';
 import { getMegaForm, getSpeciesAbility, isMegaStone, normalizeSpeciesName, type CalcMon } from './index';
@@ -10,13 +11,15 @@ type Stats = NonNullable<CalcMon['baseStats']>;
 const MAX_LEVEL_KEY = 'max_level_v1';
 
 /** The player's highest level, as set in the calculator's My Box (100 until then). */
-export async function loadMaxLevel(): Promise<number> {
-  const n = parseInt((await AsyncStorage.getItem(MAX_LEVEL_KEY).catch(() => null)) ?? '');
+export async function loadMaxLevel(game: GameId): Promise<number> {
+  const read = (key: string) => AsyncStorage.getItem(key).catch(() => null);
+  // Both games used to share one level
+  const n = parseInt((await read(gameKey(MAX_LEVEL_KEY, game))) ?? (await read(MAX_LEVEL_KEY)) ?? '');
   return n >= 1 && n <= 100 ? n : 100;
 }
 
-export function saveMaxLevel(n: number) {
-  AsyncStorage.setItem(MAX_LEVEL_KEY, String(n));
+export function saveMaxLevel(game: GameId, n: number): Promise<void> {
+  return AsyncStorage.setItem(gameKey(MAX_LEVEL_KEY, game), String(n));
 }
 
 // Resolves trainer level strings like "Lv Scale -2 (25)" or "Highest Lv -1"

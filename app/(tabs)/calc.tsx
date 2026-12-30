@@ -1830,6 +1830,8 @@ function SpeedBar({ game, atk, def, field }: { game: GameId; atk: CalcMon; def: 
 
 // ─── Main screen ─────────────────────────────────────────────────────────────
 
+const NO_MONS: BoxMon[] = [];
+
 export default function CalcScreen() {
   const { game } = useGame();
   const isTablet = useIsTablet();
@@ -1840,12 +1842,14 @@ export default function CalcScreen() {
   const [maxLevel, setMaxLevel] = useState(100);
 
   useEffect(() => {
-    loadMaxLevel().then(setMaxLevel);
-  }, []);
+    let left = false;
+    loadMaxLevel(game).then(n => { if (!left) setMaxLevel(n); });
+    return () => { left = true; };
+  }, [game]);
 
   function onMaxLevelChange(n: number) {
     setMaxLevel(n);
-    saveMaxLevel(n);
+    saveMaxLevel(game, n);
   }
 
   const [atk,   setAtk]   = useState<CalcMon>(EMPTY_MON());
@@ -1864,17 +1868,23 @@ export default function CalcScreen() {
   const foeMarks = useMarks(selectedTrainer ? `${selectedTrainer.locationName}/${selectedTrainer.trainer.name}` : '');
   const [showPicker,      setShowPicker]      = useState(false);
 
-  // My Box
-  const [box,          setBox]          = useState<BoxMon[]>([]);
+  // My Box: each game has its own
+  const [boxOf,        setBoxOf]        = useState<{ game: GameId; mons: BoxMon[] } | null>(null);
   const [activeBoxIdx, setActiveBoxIdx] = useState<number>(-1);
   const [editTarget,   setEditTarget]   = useState<{ mon: BoxMon | null; idx: number | null } | null>(null);
 
-  const [boxLoaded,    setBoxLoaded]    = useState(false);
   const [showSync,     setShowSync]     = useState(false);
 
-  useEffect(() => { loadBox().then(b => { setBox(b); setBoxLoaded(true); }); }, []);
+  const boxLoaded = boxOf?.game === game;
+  const box       = boxLoaded ? boxOf.mons : NO_MONS;
+  useEffect(() => {
+    let left = false;
+    setActiveBoxIdx(-1);
+    loadBox(game).then(mons => { if (!left) setBoxOf({ game, mons }); });
+    return () => { left = true; };
+  }, [game]);
 
-  function persistBox(next: BoxMon[]) { setBox(next); saveBox(next); }
+  function persistBox(next: BoxMon[]) { setBoxOf({ game, mons: next }); saveBox(game, next); }
 
   // Live box from mGBA (Radical Red only)
   const sync = useMgbaSync(

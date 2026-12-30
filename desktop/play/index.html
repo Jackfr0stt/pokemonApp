@@ -35,9 +35,9 @@
     <div id="bar">
       <button id="main-menu" aria-label="Main menu" title="Main menu" disabled><svg><use href="#i-home"/></svg><span>Main menu</span></button>
       <button id="pause" class="icon" aria-label="Pause" title="Pause" disabled><svg><use href="#i-pause"/></svg></button>
-      <select id="speed" aria-label="Speed" title="Speed (hold Space for 3×)" disabled>
+      <select id="speed" aria-label="Speed" disabled>
         <option value="1">1×</option><option value="2">2×</option><option value="3">3×</option>
-        <option value="4">4×</option><option value="6">6×</option>
+        <option value="4">4×</option><option value="6">6×</option><option value="20">Max</option>
       </select>
       <label class="volume" title="Volume"><svg><use href="#i-volume"/></svg><input id="volume" type="range" min="0" max="100" value="60" aria-label="Volume"></label>
       <span class="gap"></span>
@@ -57,23 +57,27 @@
   <div id="menu" popover>
     <label class="option"><input id="auto" type="checkbox"><span>Open the battle panel when a fight starts</span></label>
     <hr>
+    <button id="new-run" disabled>New run</button>
     <button id="open-other" disabled>Change this game's ROM</button>
     <button id="import" disabled>Use another save</button>
     <button id="saves">Show save folder</button>
     <hr>
-    <dl>
-      <dt>Arrows</dt><dd>Move</dd><dt>X</dt><dd>A</dd><dt>Z</dt><dd>B</dd><dt>A</dt><dd>L</dd><dt>S</dt><dd>R</dd>
-      <dt>Enter</dt><dd>Start</dd><dt>Backspace</dt><dd>Select</dd><dt>Space</dt><dd>Hold for 3×</dd>
-    </dl>
-    <p>Controllers work too.</p>
+    <button id="open-controls">Change controls</button>
   </div>
 
-  <dialog id="leave" aria-labelledby="leave-title">
+  <dialog id="sure" aria-labelledby="sure-title" aria-describedby="sure-text">
     <form method="dialog">
-      <h2 id="leave-title">Go back to the main menu?</h2>
-      <p>Anything since your last save will be lost.</p>
-      <div class="choices"><button value="stay" autofocus>Keep playing</button><button value="leave" class="primary">Main menu</button></div>
+      <h2 id="sure-title"></h2>
+      <p id="sure-text"></p>
+      <div class="choices"><button value="no" autofocus>Keep playing</button><button id="sure-yes" value="yes" class="primary"></button></div>
     </form>
+  </dialog>
+
+  <dialog id="controls" aria-labelledby="controls-title">
+    <h2 id="controls-title">Controls</h2>
+    <p id="controls-hint" role="status"></p>
+    <div id="bindings"><span></span><b>Keyboard</b><b>Controller</b></div>
+    <div class="choices"><button id="reset-controls">Reset all</button><button id="close-controls" class="primary">Done</button></div>
   </dialog>
 
   <div id="toast" role="status"></div>

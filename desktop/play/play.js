@@ -3,6 +3,7 @@ import { GameMemory } from './game-memory.js';
 const $ = id => document.getElementById(id);
 const canvas = $('canvas');
 const HOLD_SPEED = 3;
+const MAX_SPEED = '20';   // the Max entry of the speed list; much more than this and computers fall behind
 const SAVE_CHECK_MS = 2000;
 
 // The emulator keeps its memory to itself, so note it when it is created
@@ -15,7 +16,7 @@ WebAssembly.Memory.prototype = RealMemory.prototype;
 const getGamepads = navigator.getGamepads.bind(navigator);
 navigator.getGamepads = () => [];
 
-let emulator, saveFile, lastSave, running = false, paused = false, speed = 1;
+let emulator, saveFile, lastSave, running = false, paused = false;
 const memory = new GameMemory(() => new Uint8Array(emulatorMemory.buffer));
 
 // Read by the pages beside the game (lib/mgba/embedded.ts)
@@ -35,7 +36,7 @@ const friendly = error => String(error?.message ?? error).replace(/^Error invoki
 
 // ─── Loading and saving ──────────────────────────────────────────────────────
 
-const NEEDS_GAME = ['pause', 'speed', 'save-state', 'load-state', 'import', 'main-menu', 'open-other'];
+const NEEDS_GAME = ['pause', 'speed', 'save-state', 'load-state', 'import', 'main-menu', 'new-run', 'open-other'];
 const setControls = on => { for (const id of NEEDS_GAME) $(id).disabled = !on; };
 
 function loadIntoEmulator(name, rom, save) {
@@ -57,6 +58,8 @@ function loadIntoEmulator(name, rom, save) {
 
   running = true;
   emulator.setVolume($('volume').value / 100);
+  emulator.toggleInput(false);   // keys are handled here, so they can be changed
+  pressed = new Set();
   applySpeed();
   play();
 }
@@ -110,26 +113,83 @@ async function showPicker(text = 'Choose a game') {
   $('start').hidden = false;
 }
 
-/** Closes the game and goes back to the logo, if the player is sure. */
-function askToLeave() {
+/** Pauses the game and asks. The game goes on if the answer is no. */
+function areYouSure(title, text, yes) {
   const wasPaused = paused;
+  letGo();
   setPaused(true);
-  $('leave').returnValue = 'stay';
-  $('leave').onclose = async () => {
-    if ($('leave').returnValue === 'leave') {
-      try {
-        await window.flushSave();   // the last save made in the game itself
-        emulator.quitGame();
-        running = false;
-        memory.reset();
-        showPanel(null);
-        return await showPicker();
-      } catch (error) { toast(`Could not write your save: ${friendly(error)}`); }
+  $('sure-title').textContent = title;
+  $('sure-text').textContent = text;
+  $('sure-yes').textContent = yes;
+  $('sure').returnValue = 'no';
+  $('sure').showModal();
+  return new Promise(resolve => {
+    $('sure').onclose = () => {
+      const sure = $('sure').returnValue === 'yes';
+      if (!sure) { setPaused(wasPaused); canvas.focus(); }
+      resolve(sure);
+    };
+  });
+}
+
+/** Closes the game, after writing the last save made in it. False if that failed. */
+async function closeGame() {
+  try {
+    await window.flushSave();
+  } catch (error) {
+    toast(`Could not write your save: ${friendly(error)}`);
+    setPaused(false);
+    return false;
+  }
+  emulator.quitGame();
+  running = false;
+  memory.reset();
+  return true;
+}
+
+async function leave() {
+  if (!await areYouSure('Go back to the main menu?', 'Anything since your last save will be lost.', 'Main menu')) return;
+  if (!await closeGame()) return;
+  showPanel(null);
+  await showPicker();
+}
+
+async function newRun() {
+  $('menu').hidePopover();
+  const game = current.id, title = halves.find(half => half.dataset.game === game).querySelector('.name').textContent;
+  if (!await areYouSure('Start a new run?', `${title} starts from the beginning, and the calculator forgets its box, marks and highest level. Your current save is kept in the save folder.`, 'New run')) return;
+  if (!await closeGame()) return;
+  try {
+    const { name, savePath } = current;
+    const statePath = `${emulator.filePaths().saveStatePath}/${name}.ss1`;
+    const hasState = emulator.FS.analyzePath(statePath).exists;
+    const save = await window.desktop.newRun(savePath, hasState ? emulator.FS.readFile(statePath) : null);
+    if (hasState) { emulator.FS.unlink(statePath); await emulator.FSSync(); }
+    await clearCalculator(game);
+    loadIntoEmulator(name, null, save);
+    toast('New run started.');
+  } catch (error) {
+    showPanel(null);
+    await showPicker(`Could not start a new run: ${friendly(error)}`);
+  }
+}
+
+/** The calculator's pages know what they store, so one of them clears it (lib/newRun.ts). */
+async function clearCalculator(game) {
+  dropPanels();   // an open page would write its box back
+  const page = document.createElement('iframe');
+  page.src = '/about';
+  side.append(page);
+  try {
+    for (let tries = 0; !page.contentWindow.clearGameData; tries++) {
+      if (tries > 100) throw new Error('The calculator did not answer.');
+      await new Promise(done => setTimeout(done, 100));
     }
-    setPaused(wasPaused);
-    canvas.focus();
-  };
-  $('leave').showModal();
+    await page.contentWindow.clearGameData(game);
+  } finally {
+    page.remove();
+    if (shown) showPanel(shown);
+  }
 }
 
 for (const half of halves) {
@@ -146,7 +206,7 @@ function pickWith(button) {
 }
 addEventListener('keydown', event => {
   const button = { ArrowLeft: 'Left', ArrowRight: 'Right', Enter: 'Start', Space: 'Start' }[event.code];
-  if (!button || !picking() || event.repeat) return;
+  if (!button || !picking() || asking() || event.repeat) return;
   if (event.target.closest?.('#bar, #menu')) return;
   event.preventDefault();
   event.stopImmediatePropagation();
@@ -167,10 +227,56 @@ setInterval(() => window.flushSave().catch(error => toast(`Could not write your 
 
 // ─── Controls ────────────────────────────────────────────────────────────────
 
-const KEYS = {
-  X: 'A', Z: 'B', A: 'L', S: 'R', Return: 'Start', Backspace: 'Select',
-  Up: 'Up', Down: 'Down', Left: 'Left', Right: 'Right',
+// What can be pressed: the ten buttons of the console, and two for speed.
+// Keys are stored by their place on the keyboard, controller buttons by number.
+const ACTIONS = {
+  Up:     { label: 'Up',     key: 'ArrowUp',    pad: 12 },
+  Down:   { label: 'Down',   key: 'ArrowDown',  pad: 13 },
+  Left:   { label: 'Left',   key: 'ArrowLeft',  pad: 14 },
+  Right:  { label: 'Right',  key: 'ArrowRight', pad: 15 },
+  A:      { label: 'A',      key: 'KeyX',       pad: 0 },
+  B:      { label: 'B',      key: 'KeyZ',       pad: 1 },
+  L:      { label: 'L',      key: 'KeyA',       pad: 4 },
+  R:      { label: 'R',      key: 'KeyS',       pad: 5 },
+  Start:  { label: 'Start',  key: 'Enter',      pad: 9 },
+  Select: { label: 'Select', key: 'Backspace',  pad: 8 },
+  Hold:   { label: 'Speed up while held', key: 'Space', pad: 7 },
+  Max:    { label: 'Max speed on / off',  key: 'KeyF',  pad: null },
 };
+const isConsoleButton = action => action !== 'Hold' && action !== 'Max';
+const PAD_NAMES = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'Left stick', 'Right stick', 'D-pad up', 'D-pad down', 'D-pad left', 'D-pad right', 'Home'];
+const KEY_NAMES = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' };
+
+const defaults = device => Object.fromEntries(Object.entries(ACTIONS).map(([action, a]) => [action, a[device]]));
+function storedBindings(device) {
+  try { return { ...defaults(device), ...JSON.parse(localStorage.getItem(`controls-${device}`)) }; } catch { return defaults(device); }
+}
+const bindings = { key: storedBindings('key'), pad: storedBindings('pad') };
+
+const layout = await navigator.keyboard?.getLayoutMap().catch(() => null);   // what is printed on each key
+function nameOf(device, input) {
+  if (input === null) return 'Not set';
+  if (device === 'pad') return PAD_NAMES[input] ?? `Button ${input}`;
+  return KEY_NAMES[input] ?? layout?.get(input)?.toUpperCase() ?? input.replace(/^Key|^Digit/, '').replace(/(?<=[a-z])(?=[A-Z0-9])/g, ' ');
+}
+
+// What is held down on each device, by action
+const held = { key: new Set(), pad: new Set() };
+let pressed = new Set();
+function setHeld(device, actions) {
+  held[device] = actions;
+  const now = new Set([...held.key, ...held.pad]);
+  if (running) {
+    for (const action of now) if (!pressed.has(action)) {
+      if (isConsoleButton(action)) emulator.buttonPress(action);
+      else if (action === 'Max') toggleMax();
+    }
+    for (const action of pressed) if (!now.has(action) && isConsoleButton(action)) emulator.buttonUnpress(action);
+  }
+  pressed = now;
+  applySpeed();
+}
+const letGo = () => { setHeld('key', new Set()); setHeld('pad', new Set()); };
 
 function setPaused(value) {
   paused = value;
@@ -181,28 +287,110 @@ function setPaused(value) {
   $('pause').querySelector('use').setAttribute('href', paused ? '#i-play' : '#i-pause');
 }
 
-const holding = new Set();   // what is holding fast-forward: 'key', 'pad'
 function applySpeed() {
-  if (running) emulator.setFastForwardMultiplier(holding.size ? Math.max(HOLD_SPEED, speed) : speed);
+  const speed = Number($('speed').value);
+  if (running) emulator.setFastForwardMultiplier(pressed.has('Hold') ? Math.max(HOLD_SPEED, speed) : speed);
 }
-function hold(source, on) {
-  if (holding.has(source) === on) return;
-  if (on) holding.add(source); else holding.delete(source);
+let speedBefore = '1';
+function toggleMax() {
+  const now = $('speed').value;
+  $('speed').value = now === MAX_SPEED ? speedBefore : MAX_SPEED;
+  if (now !== MAX_SPEED) speedBefore = now;
   applySpeed();
 }
 
+const asking = () => document.querySelector('dialog[open]') !== null;
 addEventListener('keydown', event => {
-  if (event.code === 'Space' && event.target === canvas) { event.preventDefault(); hold('key', true); }
+  if (asking() || picking() || event.target.closest?.('#menu, select, input')) return;
+  // A focused button still answers to Enter and Space
+  if (event.target.closest?.('button') && (event.code === 'Enter' || event.code === 'Space')) return;
+  const action = Object.keys(ACTIONS).find(name => bindings.key[name] === event.code);
+  if (!action) return;
+  event.preventDefault();
+  if (!event.repeat) setHeld('key', new Set(held.key).add(action));
 });
-addEventListener('keyup', event => { if (event.code === 'Space') hold('key', false); });
-addEventListener('blur', () => hold('key', false));
+addEventListener('keyup', event => {
+  const left = new Set([...held.key].filter(action => bindings.key[action] !== event.code));
+  if (left.size < held.key.size) setHeld('key', left);
+});
+addEventListener('blur', () => setHeld('key', new Set()));
+
+// ─── Changing the controls ───────────────────────────────────────────────────
+
+const HINT = 'Click one, then press what you want to use. The left stick always moves too.';
+let waiting = null;   // { device, action, button } while the next press is the new choice
+
+for (const action of Object.keys(ACTIONS)) {
+  const label = document.createElement('span');
+  label.textContent = ACTIONS[action].label;
+  $('bindings').append(label);
+  for (const device of ['key', 'pad']) {
+    const button = document.createElement('button');
+    button.dataset.device = device;
+    button.dataset.action = action;
+    button.onclick = () => waitFor(waiting?.button === button ? null : { device, action, button });
+    $('bindings').append(button);
+  }
+}
+
+function showBindings() {
+  for (const button of $('bindings').querySelectorAll('button')) {
+    const { device, action } = button.dataset, now = waiting?.button === button;
+    button.classList.toggle('waiting', now);
+    button.textContent = now ? 'Press…' : nameOf(device, bindings[device][action]);
+    button.setAttribute('aria-label', `${ACTIONS[action].label}, ${device === 'key' ? 'keyboard' : 'controller'}: ${button.textContent}`);
+  }
+  $('controls-hint').textContent = !waiting ? HINT
+    : waiting.device === 'key' ? 'Press a key, or Escape to cancel.' : 'Press a button on the controller, or Escape to cancel.';
+  $('speed').title = `Speed (${nameOf('key', bindings.key.Max)} for max, hold ${nameOf('key', bindings.key.Hold)} for ${HOLD_SPEED}×)`;
+}
+function waitFor(what) { waiting = what; showBindings(); }
+
+/** An input already in use trades places with the one it replaces. */
+function bind(input) {
+  const { device, action } = waiting, map = bindings[device];
+  const other = Object.keys(map).find(name => map[name] === input);
+  if (other) map[other] = map[action];
+  map[action] = input;
+  localStorage.setItem(`controls-${device}`, JSON.stringify(map));
+  waitFor(null);
+}
+addEventListener('keydown', event => {
+  if (!waiting) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  if (event.repeat || event.code === 'F11') return;
+  if (event.code === 'Escape') waitFor(null);
+  else if (waiting.device === 'key' && event.code) bind(event.code);
+}, true);
+
+$('open-controls').onclick = () => {
+  $('menu').hidePopover();
+  const wasPaused = paused;
+  letGo();
+  if (running) setPaused(true);
+  $('controls').onclose = () => {
+    waitFor(null);
+    if (running) { setPaused(wasPaused); canvas.focus(); }
+  };
+  waitFor(null);
+  $('controls').showModal();
+};
+$('close-controls').onclick = () => $('controls').close();
+$('reset-controls').onclick = () => {
+  for (const device of ['key', 'pad']) {
+    bindings[device] = defaults(device);
+    localStorage.removeItem(`controls-${device}`);
+  }
+  waitFor(null);
+};
+showBindings();
 
 $('open-other').onclick = () => { $('menu').hidePopover(); open(current.id, true); };
-$('main-menu').onclick = askToLeave;
-// The emulator takes every key it sees, so the question keeps its own
-for (const type of ['keydown', 'keypress', 'keyup']) $('leave').addEventListener(type, event => event.stopPropagation());
+$('main-menu').onclick = leave;
+$('new-run').onclick = newRun;
 $('pause').onclick = () => { setPaused(!paused); canvas.focus(); };
-$('speed').onchange = event => { speed = Number(event.target.value); applySpeed(); canvas.focus(); };
+$('speed').onchange = () => { speedBefore = '1'; applySpeed(); canvas.focus(); };
 $('volume').oninput = event => emulator?.setVolume(event.target.value / 100);
 $('volume').onchange = () => canvas.focus();
 $('saves').onclick = () => { $('menu').hidePopover(); window.desktop.showSaves(); };
@@ -229,29 +417,29 @@ $('import').onclick = async () => {
 };
 canvas.onpointerdown = () => canvas.focus();
 
-// Standard controller layout: A/B, bumpers, right trigger for speed
-const PAD = { 0: 'A', 1: 'B', 4: 'L', 5: 'R', 8: 'Select', 9: 'Start', 12: 'Up', 13: 'Down', 14: 'Left', 15: 'Right' };
-const RIGHT_TRIGGER = 7, STICK = 0.4;
-let padDown = new Set();
+const STICK = 0.4;
+let padButtons = new Set(), padBusy = false;
 function readPads() {
-  const down = new Set();
-  let fast = false;
+  const buttons = new Set(), actions = new Set();
   for (const pad of getGamepads()) {
     if (!pad) continue;
-    for (const [button, name] of Object.entries(PAD)) if (pad.buttons[button]?.pressed) down.add(name);
+    pad.buttons.forEach((button, i) => { if (button.value > 0.5) buttons.add(i); });
     const [x = 0, y = 0] = pad.axes;
-    if (x < -STICK) down.add('Left'); else if (x > STICK) down.add('Right');
-    if (y < -STICK) down.add('Up'); else if (y > STICK) down.add('Down');
-    fast ||= (pad.buttons[RIGHT_TRIGGER]?.value ?? 0) > 0.5;
+    if (x < -STICK) actions.add('Left'); else if (x > STICK) actions.add('Right');
+    if (y < -STICK) actions.add('Up'); else if (y > STICK) actions.add('Down');
   }
-  if (picking()) {
-    for (const name of down) if (!padDown.has(name)) pickWith(name);
-    padDown = down;
-  } else if (running) {
-    for (const name of down) if (!padDown.has(name)) emulator.buttonPress(name);
-    for (const name of padDown) if (!down.has(name)) emulator.buttonUnpress(name);
-    padDown = down;
-    hold('pad', fast);
+  const [fresh] = [...buttons].filter(button => !padButtons.has(button));
+  padButtons = buttons;
+
+  if (asking()) {
+    if (waiting?.device === 'pad' && fresh !== undefined) bind(fresh);
+    padBusy = true;    // what was pressed for the question is not meant for the game
+  } else {
+    if (padBusy && buttons.size === 0) padBusy = false;
+    if (padBusy) actions.clear();
+    else for (const [action, button] of Object.entries(bindings.pad)) if (buttons.has(button)) actions.add(action);
+    if (picking()) for (const action of actions) if (!held.pad.has(action)) pickWith(action);
+    if (actions.size !== held.pad.size || [...actions].some(action => !held.pad.has(action))) setHeld('pad', actions);
   }
   requestAnimationFrame(readPads);
 }
@@ -309,9 +497,12 @@ function showPanel(view) {
   document.body.classList.toggle('panel-open', !!view);
   setWidth(view ? widthOf(view) : 0);
 }
+function dropPanels() {
+  for (const panel of Object.values(PANELS)) { panel.frame?.remove(); panel.frame = null; }
+}
 /** Starts the pages again, for the game that was just chosen. */
 function reloadPanels() {
-  for (const panel of Object.values(PANELS)) { panel.frame?.remove(); panel.frame = null; }
+  dropPanels();
   if (shown) showPanel(shown);
 }
 addEventListener('resize', () => { if (shown) setWidth(widthOf(shown)); });
@@ -359,7 +550,6 @@ try {
     autoSaveStateEnable: false, restoreAutoSaveStateOnLoad: false, rewindEnable: false,
     allowOpposingDirections: false,
   });
-  for (const [key, button] of Object.entries(KEYS)) emulator.bindKey(key, button);
   readPads();
   await showPicker();
 } catch (error) {
