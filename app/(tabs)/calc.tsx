@@ -2290,23 +2290,7 @@ const styles = StyleSheet.create({
   },
   panelTitle:     { color: colors.text, fontSize: 15, fontWeight: font.bold },
 
-  sectionCard:    {
-    backgroundColor: colors.card,
-    borderRadius: radius.lg, padding: spacing.md,
-    borderWidth: 1, borderColor: colors.border,
-    gap: spacing.sm,
-  },
 
-  // Swap row
-  swapRow:        { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  dividerLine:    { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
-  swapBtn:        {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
-    paddingHorizontal: spacing.md, paddingVertical: spacing.xs,
-    backgroundColor: colors.surface,
-    borderRadius: radius.full,
-    borderWidth: 1, borderColor: colors.border,
-  },
   swapLabel:      { color: colors.textMuted, fontSize: 12 },
 
   // Fields
@@ -2321,17 +2305,10 @@ const styles = StyleSheet.create({
     color: colors.text, fontSize: 14,
   },
 
-  speciesRow:     { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   statusDot:      { width: 8, height: 8, borderRadius: 4 },
   dotGreen:       { backgroundColor: '#63bb5b' },
   dotRed:         { backgroundColor: '#f97176' },
 
-  baseBox:        {
-    backgroundColor: colors.surface,
-    borderRadius: radius.md, padding: spacing.sm,
-    borderWidth: 1, borderColor: colors.types.fire + '55',
-    gap: spacing.xs,
-  },
   statRow:        { flexDirection: 'row', gap: spacing.xs },
   statCell:       { flex: 1, alignItems: 'center', gap: 2 },
   statLabel:      { color: colors.textDim, fontSize: 9, letterSpacing: 0.4 },
@@ -2382,25 +2359,6 @@ const styles = StyleSheet.create({
   natBuff:        { color: '#63bb5b', fontSize: 11, fontWeight: font.bold },
   natNerf:        { color: '#f97176', fontSize: 11, fontWeight: font.bold },
   natNeutral:     { color: colors.textDim, fontSize: 11 },
-
-  // Calc
-  calcBtn:        {
-    backgroundColor: colors.primary,
-    borderRadius: radius.md, paddingVertical: spacing.md,
-    alignItems: 'center',
-  },
-  calcBtnOff:     {
-    backgroundColor: colors.surface,
-    borderWidth: 1, borderColor: colors.border,
-  },
-  calcBtnLabel:   { color: colors.bg, fontSize: 15, fontWeight: font.bold },
-
-  errorBox:       {
-    flexDirection: 'row', gap: spacing.sm, alignItems: 'center',
-    backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md,
-    borderWidth: 1, borderColor: colors.types.fire + '55',
-  },
-  errorText:      { color: colors.textMuted, fontSize: 13, flex: 1 },
 
   // Result
   resultCard:     {
@@ -2607,7 +2565,6 @@ const fpSt = StyleSheet.create({
     textTransform: 'uppercase', letterSpacing: 0.5,
     marginTop: spacing.xs,
   },
-  chipRow:    { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   centeredRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, justifyContent: 'center' },
   chip:             {
     paddingHorizontal: 7, paddingVertical: 4,
@@ -2807,11 +2764,6 @@ const colSt = StyleSheet.create({
     flexDirection: 'row',
     gap: 6,
     alignItems: 'flex-start',
-  },
-  col: {
-    flex: 1,
-    gap: spacing.sm,
-    minWidth: 0,
   },
   colMon: {
     flex: 2,

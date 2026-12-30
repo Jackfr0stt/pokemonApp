@@ -1,5 +1,5 @@
 import { ScrollView, View, Text, StyleSheet } from 'react-native';
-import { colors, spacing, radius, font } from '@/lib/theme';
+import { colors, spacing, font } from '@/lib/theme';
 
 const SECTIONS: { heading: string; rows: { label: string; value: string }[] }[] = [
   {
