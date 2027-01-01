@@ -188,6 +188,14 @@ const SPECIES_NAME_MAP: Record<string, string> = {
   'Fluttermane':           'Flutter Mane',
   'Thunderus-Therian':     'Thundurus-Therian',
   'Trevanant':             'Trevenant',
+  'Brutebonnet':           'Brute Bonnet',
+  'Porygon 2':             'Porygon2',
+  "Farfetch'd":            'Farfetch’d',
+  'Indeedee(F)':           'Indeedee-F',
+  'Rotom Wash':            'Rotom-Wash',
+  'Hoopa Unbound':         'Hoopa-Unbound',
+  'Calyrex Ice':           'Calyrex-Ice',
+  'Zacian Crowned':        'Zacian-Crowned',
   // Aegislash — game data omits Shield/Blade, default to Shield form
   'Aegislash':             'Aegislash-Shield',
   // Regional form shorthand suffixes

@@ -20,6 +20,7 @@ export interface MgbaSnapshot {
   flags?:   string;  // hex, the game's flags from 0x900 on (0x260 in Emerald Imperium)
   progress?: string; // hex, the flags before 0x900, badges among them
   difficulty?: number;   // Emerald Imperium's: 0 Normal, 1 Easy
+  starter?:  number;     // which of the three was chosen, in the game's own order
   battle?:  {
     trainer: number;   // 0 for a wild Pokémon
     double: boolean; active: number; party: string[];
@@ -184,6 +185,7 @@ export interface Battler {
   maxHp:  number;
   status: NonNullable<CalcMon['status']>;
   boosts: NonNullable<CalcMon['boosts']>;
+  calc?:  CalcMon;  // for the calculator, when it is known better than from `mon`
 }
 
 export interface SideEffects { reflect: boolean; lightScreen: boolean; tailwind: boolean }
@@ -280,6 +282,13 @@ function decodeSide(party: string[], out: { slot: number; live: LiveMon }[], rea
   });
   return side;
 }
+
+/** Your party between battles. */
+export const decodeParty = (snap: MgbaSnapshot): Battler[] => decodeSide(snap.party ?? [], [], readerFor(snap));
+
+/** Whether Radical Red's Ability Randomizer applies to this trainer. Emerald Imperium's leaves trainers alone. */
+export const abilitiesRandomized = (snap: MgbaSnapshot, trainer: number): boolean =>
+  snap.game !== 'emerald-imperium' && !!abilityRules(snap, TRAINERS[trainer])?.randomized;
 
 /** Weather, terrain and the rest of what a battle has on the field. */
 export type FieldEffects = Pick<LiveBattle, 'weather' | 'terrain' | 'trickRoom' | 'ourSide' | 'theirSide'>;

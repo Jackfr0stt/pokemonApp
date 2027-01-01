@@ -5,6 +5,7 @@ import type { GameMode } from './gameMode';
 import rrRaw from './data/radical-red.json';
 import eiRaw from './data/emerald-imperium.json';
 import hardcoreRaw from './data/rr-hardcore.json';
+import hardcoreOnlyRaw from './data/rr-hardcore-only.json';
 import eiTrainers from './data/ei-trainers.json';
 
 export interface StatBlock {
@@ -82,10 +83,13 @@ const DATA: Record<GameId, GameData> = {
 
 // Radical Red's Hardcore Mode: the same trainers, most of them with another team
 const HARDCORE_TEAMS = hardcoreRaw as unknown as Record<string, Pokemon[] | undefined>;
+// and some that are ordinary trainers in Normal Mode, each with its place in the list
+const HARDCORE_ONLY = hardcoreOnlyRaw as unknown as { loc: string; locName?: string; next?: string; before?: string; trainer: Trainer }[];
 let hardcoreLocations: Location[] | undefined;
 
 function getHardcoreLocations(): Location[] {
-  return hardcoreLocations ??= DATA['radical-red'].locations.map(loc => ({
+  if (hardcoreLocations) return hardcoreLocations;
+  const locations = DATA['radical-red'].locations.map(loc => ({
     ...loc,
     trainers: loc.trainers.map(t => {
       const team = HARDCORE_TEAMS[`${loc.id}/${t.id}`];
@@ -93,6 +97,19 @@ function getHardcoreLocations(): Location[] {
       return team ? { ...t, team, pokepaste: null, partner: undefined } : t;
     }),
   }));
+  const placeOf = (list: { id: string }[], id?: string) => {
+    const at = list.findIndex(x => x.id === id);
+    return at < 0 ? list.length : at;
+  };
+  for (const { loc, locName, next, before, trainer } of HARDCORE_ONLY) {
+    let location = locations.find(l => l.id === loc);
+    if (!location) {
+      location = { id: loc, name: locName ?? loc, trainers: [] };
+      locations.splice(placeOf(locations, next), 0, location);
+    }
+    location.trainers.splice(placeOf(location.trainers, before), 0, trainer);
+  }
+  return hardcoreLocations = locations;
 }
 
 export function getGameData(game: GameId): GameData {

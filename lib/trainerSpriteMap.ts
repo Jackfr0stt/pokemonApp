@@ -119,6 +119,7 @@ export const TRAINER_SPRITE: Record<string, number> = {
   'biker':        require('../assets/trainers/rr-biker-jared.png'),
   'bird keeper':  require('../assets/trainers/rr-bird-keeper-sebastian.png'),
   'bug catcher':  require('../assets/trainers/rr-bug-catcher-cale.png'),
+  'burglar':      require('../assets/trainers/rr-burglar-max.png'),
   'camper':       require('../assets/trainers/rr-camper-ethan-nugget-bridge.png'),
   'cue ball':     require('../assets/trainers/rr-cue-ball-camron.png'),
   'dragon tamer': require('../assets/trainers/rr-bird-keeper-jacob.png'),

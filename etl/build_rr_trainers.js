@@ -13,6 +13,7 @@ const ROOT = path.join(__dirname, '..');
 const OUT  = path.join(ROOT, 'lib', 'data', 'rr-trainers.json');
 const { species } = require('../lib/data/rr-ids.json');
 const { locations } = require('../lib/data/radical-red.json');
+const hardcoreOnly = require('./rr-hardcore-only.js');
 
 const romPath = process.argv[2];
 if (!romPath) { console.error('Usage: node etl/build_rr_trainers.js <rom.gba>'); process.exit(1); }
@@ -106,6 +107,11 @@ for (const t of inGame) {
   result[t.id] = [l.loc, l.id, abilitiesFixed(t)];
   matched.add(l);
   if (process.argv.includes('--verbose')) console.log(`${t.id} ${t.name} -> ${l.loc} | ${l.name.replace(/\n/g, ' ')} (${options[0].score.toFixed(2)}, abilities ${result[t.id][2]})`);
+}
+
+for (const { number, loc, id } of hardcoreOnly) {
+  if (result[number]) throw new Error(`${number} is already ${result[number]}`);
+  result[number] = [loc, id, abilitiesFixed(inGame.find(t => t.id === number))];
 }
 
 fs.writeFileSync(OUT, JSON.stringify(result));

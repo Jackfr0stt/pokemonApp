@@ -1,15 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BAD, bt, GOOD, MoveRow, SpeedLine, TrainerMark, WARN, wash } from '@/components/battle';
 import { Markable, MarkedSprite, useMarks, useMyMarks } from '@/components/Markable';
+import { Ionicons } from '@expo/vector-icons';
 import { getTrainer } from '@/lib/data';
-import type { Battler, LiveBattle } from '@/lib/mgba/decode';
+import type { Battler, LiveBattle, MgbaSnapshot } from '@/lib/mgba/decode';
 import { getSpeciesTypes } from '@/lib/calc';
 import { matchup, type MoveResult } from '@/lib/mgba/matchup';
-import { useLiveBattle } from '@/lib/mgba/useLiveBattle';
+import { abilitiesUnsure, previewBattle, upcomingFights, type Upcoming } from '@/lib/mgba/nextFight';
+import { useLiveGame } from '@/lib/mgba/useLiveBattle';
 import { colors, font } from '@/lib/theme';
 
 // The desktop app's battle panel: the fight in the game beside it, kept up to date.
+// Between fights it shows the next boss instead.
 
 const typesOf = (b: Battler) => b.mon.types?.length ? b.mon.types : getSpeciesTypes(b.mon.species);
 const STAT_NAMES = { atk: 'Atk', def: 'Def', spa: 'SpA', spd: 'SpD', spe: 'Spe' } as const;
@@ -18,12 +21,15 @@ const STATUS_NAMES = { brn: 'Burned', par: 'Paralyzed', psn: 'Poisoned', tox: 'B
 const nameOf = (b: Battler) => b.mon.species;
 const percentLeft = (b: Battler) => b.maxHp ? b.hp / b.maxHp * 100 : 0;
 
+// Hardcore Mode's list has every Radical Red trainer, and the names are the same in both
 const trainerName = (battle: LiveBattle) =>
-  battle.locationId && battle.trainerId ? getTrainer(battle.game, battle.locationId, battle.trainerId)?.name : null;
+  battle.locationId && battle.trainerId ? getTrainer(battle.game, battle.locationId, battle.trainerId, battle.game === 'radical-red' ? 'hardcore' : '')?.name : null;
+
+const shortName = (name: string | null | undefined) => name?.replace(/\s*\(.*$/, '').replace(/\s*\n\s*/g, ' ');
 
 function title(battle: LiveBattle): string {
   if (!battle.number) return battle.theirs.length > 1 ? 'Wild battle' : `Wild ${battle.theirs[0] ? nameOf(battle.theirs[0]) : 'battle'}`;
-  return trainerName(battle)?.replace(/\s*\(.*$/, '') || 'Trainer battle';
+  return shortName(trainerName(battle)) || 'Trainer battle';
 }
 
 function conditions(battle: LiveBattle): string[] {
@@ -125,7 +131,8 @@ function useSide(side: Battler[], out: number[]) {
   return { current, rest, select: setPicked, benched: !!current && out.length > 0 && !out.includes(current.slot) };
 }
 
-function Fight({ battle }: { battle: LiveBattle }) {
+/** `header` takes the place of the title. */
+function Fight({ battle, header }: { battle: LiveBattle; header?: ReactNode }) {
   const our = useSide(battle.ours, battle.oursOut), their = useSide(battle.theirs, battle.theirsOut);
   const mine = our.current, theirs = their.current;
   const foes = useMarks('fight'), own = useMyMarks();
@@ -138,8 +145,9 @@ function Fight({ battle }: { battle: LiveBattle }) {
     <>
       <View style={[bt.card, wash(typesOf(theirs))]}>
         <TrainerMark name={trainerName(battle)} />
+        {header}
         <View style={[bt.row, st.wrap]}>
-          <Text style={[st.title, st.push]} numberOfLines={1}>{title(battle)}</Text>
+          {!header && <Text style={[st.title, st.push]} numberOfLines={1}>{title(battle)}</Text>}
           {conditions(battle).map(c => <Text key={c} style={bt.tag}>{c}</Text>)}
         </View>
         {their.rest.length > 0 && <Team side={their.rest} out={battle.theirsOut} onSelect={their.select} marks={theirMarks} />}
@@ -159,16 +167,93 @@ function Fight({ battle }: { battle: LiveBattle }) {
   );
 }
 
+function FightList({ heading, fights, current, onPick }: { heading: string; fights: Upcoming[]; current: Upcoming; onPick: (key: string) => void }) {
+  if (!fights.length) return null;
+  return (
+    <View style={bt.card}>
+      <Text style={bt.heading}>{heading}</Text>
+      {fights.map(f => (
+        <Pressable
+          key={f.key} onPress={() => onPick(f.key)} accessibilityRole="button"
+          style={state => [st.choice, (state as { hovered?: boolean }).hovered && st.choiceOver, f === current && st.onField]}
+        >
+          <Text style={[bt.moveName, bt.grow]} numberOfLines={1}>{fightName(f)}</Text>
+          <Text style={[bt.muted, st.choicePlace]} numberOfLines={1}>{f.locationName}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+// "If you chose ..." is only how the list tells the rival's teams apart
+const fightName = (f: Upcoming) => /^if you chose/i.test(f.trainer.name ?? '') ? 'Rival' : shortName(f.trainer.name) || 'Trainer';
+
+/** Between fights: the next boss against your party, and the others still to beat. */
+function NextFight({ save }: { save: MgbaSnapshot }) {
+  const [picked, setPicked] = useState<string | null>(null);
+  const [listing, setListing] = useState(false);
+  const upcoming = useMemo(() => upcomingFights(save), [save]);
+  const fights = upcoming?.fights ?? [], next = upcoming?.next ?? 0;
+  const found = fights.findIndex(f => f.key === picked), at = found < 0 ? next : found;
+  const fight = fights[at] as Upcoming | undefined;
+  const battle = useMemo(() => fight && previewBattle(save, fight), [save, fight]);
+  if (!fight || !battle) {
+    return <Empty title={upcoming ? 'Every boss is beaten' : 'No battle right now'} text={upcoming ? 'There is nobody left on the list.' : 'This panel fills in by itself when a fight starts.'} />;
+  }
+
+  const pick = (key: string) => { setPicked(key === fights[next].key ? null : key); setListing(false); };
+  const Step = ({ by, icon, label }: { by: number; icon: 'chevron-back' | 'chevron-forward'; label: string }) => {
+    const to = fights[at + by] as Upcoming | undefined;
+    return (
+      <Pressable onPress={() => to && pick(to.key)} disabled={!to} style={[st.button, !to && st.fainted]} accessibilityRole="button" accessibilityLabel={label}>
+        <Ionicons name={icon} size={16} color={colors.text} />
+      </Pressable>
+    );
+  };
+  const header = (
+    <View>
+      <View style={bt.row}>
+        <Text style={[st.label, bt.grow]}>{at === next ? 'Up next' : fight.skipped ? 'Skipped earlier' : 'Later on'}</Text>
+        {at !== next && <Pressable onPress={() => pick(fights[next].key)} style={st.button} accessibilityRole="button"><Text style={st.buttonText}>Back to next</Text></Pressable>}
+        <Step by={-1} icon="chevron-back" label="Previous boss" />
+        <Step by={1} icon="chevron-forward" label="Following boss" />
+        <Pressable onPress={() => setListing(!listing)} style={st.button} accessibilityRole="button" accessibilityLabel="Choose a boss" aria-expanded={listing}>
+          <Ionicons name={listing ? 'close' : 'list'} size={16} color={colors.text} />
+        </Pressable>
+      </View>
+      <Text style={st.title} numberOfLines={1}>{fightName(fight)}</Text>
+      <Text style={bt.muted} numberOfLines={1}>{fight.locationName}</Text>
+      {abilitiesUnsure(save, fight) && <Text style={[bt.muted, { color: WARN }]}>Abilities can differ: the Ability Randomizer is on.</Text>}
+    </View>
+  );
+  if (listing) {
+    return (
+      <>
+        <View style={bt.card}><TrainerMark name={fight.trainer.name} />{header}</View>
+        <FightList heading="Coming up" fights={fights.slice(next).filter(f => !f.skipped)} current={fight} onPick={pick} />
+        <FightList heading="Skipped earlier" fights={fights.filter(f => f.skipped)} current={fight} onPick={pick} />
+      </>
+    );
+  }
+  return <Fight key={fight.key} battle={battle} header={header} />;
+}
+
+function Empty({ title: heading, text }: { title: string; text: string }) {
+  return (
+    <View style={st.empty}>
+      <Text style={st.title}>{heading}</Text>
+      <Text style={[bt.muted, st.center]}>{text}</Text>
+    </View>
+  );
+}
+
 export default function LiveScreen() {
-  const battle = useLiveBattle();
+  const { battle, save } = useLiveGame();
   return (
     <ScrollView style={st.screen} contentContainerStyle={st.content}>
-      {battle ? <Fight key={battle.number} battle={battle} /> : (
-        <View style={st.empty}>
-          <Text style={st.title}>No battle right now</Text>
-          <Text style={[bt.muted, st.center]}>This panel fills in by itself when a fight starts.</Text>
-        </View>
-      )}
+      {battle ? <Fight key={battle.number} battle={battle} /> :
+       save ? <NextFight save={save} /> :
+       <Empty title="No battle right now" text="Load your save to see the next boss." />}
     </ScrollView>
   );
 }
@@ -180,6 +265,13 @@ const st = StyleSheet.create({
   wrap:      { flexWrap: 'wrap' },
   center:    { textAlign: 'center' },
   title:     { color: colors.text, fontSize: 17, fontWeight: font.bold },
+
+  label:       { color: colors.accent, fontSize: 12, fontWeight: font.bold },
+  button:      { height: 28, minWidth: 28, paddingHorizontal: 6, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
+  buttonText:  { color: colors.text, fontSize: 12 },
+  choice:      { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 32, paddingHorizontal: 8, borderRadius: 8, borderWidth: 1, borderColor: 'transparent' },
+  choiceOver:  { backgroundColor: colors.surface },
+  choicePlace: { maxWidth: '45%' },
 
   fighter:   { flexDirection: 'row', alignItems: 'center', gap: 10 },
   team:       { flexDirection: 'row', gap: 6 },

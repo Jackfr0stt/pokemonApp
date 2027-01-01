@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { decodeBattle, type LiveBattle } from './decode';
+import { decodeBattle, type LiveBattle, type MgbaSnapshot } from './decode';
 import { getEmbeddedGame } from './embedded';
 
 const POLL_MS = 400;
 
-/** The battle in the game beside this page, or null. Only works in the desktop app. */
-export function useLiveBattle(): LiveBattle | null {
-  const [battle, setBattle] = useState<LiveBattle | null>(null);
+interface LiveGame {
+  battle: LiveBattle | null;     // the current battle
+  save:   MgbaSnapshot | null;   // the save as it is between battles
+}
+const NOTHING: LiveGame = { battle: null, save: null };
+
+/** The game beside this page. Only works in the desktop app. */
+export function useLiveGame(): LiveGame {
+  const [live, setLive] = useState(NOTHING);
   const seen = useRef('');
 
   useEffect(() => {
@@ -14,15 +20,18 @@ export function useLiveBattle(): LiveBattle | null {
     if (!game) return;
     const poll = () => {
       const snap = game.snapshot();
-      const now  = JSON.stringify(snap.ok && snap.battle ? [snap.battle, snap.party] : null);
+      const playing = snap.ok && !!snap.party?.length;   // empty until a save is loaded
+      const now = JSON.stringify(
+        snap.ok && snap.battle ? [snap.battle, snap.party] :
+        playing ? [snap.party, snap.progress, snap.flags, snap.starter, snap.difficulty] : null);
       if (now === seen.current) return;
       seen.current = now;
-      setBattle(snap.ok ? decodeBattle(snap) : null);
+      setLive(snap.ok && snap.battle ? { battle: decodeBattle(snap), save: null } : playing ? { battle: null, save: snap } : NOTHING);
     };
     poll();
     const timer = setInterval(poll, POLL_MS);
     return () => clearInterval(timer);
   }, []);
 
-  return battle;
+  return live;
 }

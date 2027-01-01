@@ -19,6 +19,7 @@ import MgbaSyncModal, { syncColor } from '@/components/MgbaSyncModal';
 import { loadBox, saveBox, emptyBoxMon, type BoxMon } from '@/lib/myBox';
 import { mergeBox, type LiveBattle } from '@/lib/mgba/decode';
 import { useMgbaSync, type SyncStatus } from '@/lib/mgba/useMgbaSync';
+import { trainerWeather } from '@/lib/calc/trainerWeather';
 import { getEmbeddedGame } from '@/lib/mgba/embedded';
 import { firstToMove } from '@/lib/mgba/matchup';
 import { SpeedLine, TrainerMark, wash } from '@/components/battle';
@@ -93,49 +94,6 @@ const EMPTY_MON = (level = 100): CalcMon => ({ species: '', level, nature: 'Hard
 
 
 // ─── Weather inference ────────────────────────────────────────────────────────
-
-const LOCATION_WEATHER: Record<string, Pick<CalcField, 'weather' | 'terrain'>> = {
-  'route-12-snow': { weather: 'Snow' },
-  'route-13-sun':  { weather: 'Sun'  },
-  'route-16-sand': { weather: 'Sand' },
-  'route-18-rain': { weather: 'Rain' },
-};
-
-const ABILITY_WEATHER: Record<string, NonNullable<CalcField['weather']>> = {
-  'Drought':        'Sun',
-  'Drizzle':        'Rain',
-  'Sand Stream':    'Sand',
-  'Snow Warning':   'Snow',
-  'Primordial Sea': 'Heavy Rain',
-  'Desolate Land':  'Harsh Sunshine',
-  'Delta Stream':   'Strong Winds',
-};
-
-function inferWeatherFromTrainer(ft: { trainer: Trainer; locationId: string }): Pick<CalcField, 'weather' | 'terrain'> {
-  const name  = (ft.trainer.name ?? '').toLowerCase();
-
-  // 1. Explicit name tags — "(Permanent X)" or "(Starting X)"
-  if (/permanent snow|starting snow/.test(name))             return { weather: 'Snow' };
-  if (/permanent rain|starting rain/.test(name))             return { weather: 'Rain' };
-  if (/permanent sun|starting sun|starting sunlight/.test(name)) return { weather: 'Sun' };
-  if (/permanent sand|starting sand/.test(name))             return { weather: 'Sand' };
-  if (/permanent misty terrain/.test(name))                  return { terrain: 'Misty' };
-  if (/permanent electric terrain/.test(name))               return { terrain: 'Electric' };
-  if (/permanent grassy terrain/.test(name))                 return { terrain: 'Grassy' };
-  if (/permanent psychic terrain/.test(name))                return { terrain: 'Psychic' };
-
-  // 2. Location-wide weather (RR named routes)
-  const fromLoc = LOCATION_WEATHER[ft.locationId];
-  if (fromLoc) return fromLoc;
-
-  // 3. Ability inference — first Pokémon with a weather-setting ability
-  for (const mon of ft.trainer.team) {
-    const w = mon.ability ? ABILITY_WEATHER[mon.ability] : undefined;
-    if (w) return { weather: w };
-  }
-
-  return {};
-}
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -556,6 +514,13 @@ function TrainerPickerSheet({
 
 interface Marks { has: (key: string) => boolean; toggle: (key: string) => void }
 
+/** A row of Pokémon to swipe through. A mouse cannot, so the desktop app wraps it and scrolls down. */
+function MonStrip({ desktop, children }: { desktop: boolean; children: ReactNode }) {
+  return desktop
+    ? <ScrollView style={dkSt.strip} contentContainerStyle={[tbSt.teamStrip, dkSt.stripRows]}>{children}</ScrollView>
+    : <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={tbSt.teamStrip}>{children}</ScrollView>;
+}
+
 function TrainerBar({
   trainer, monIdx, onChangeTrainer, onSelectMon, desktop, marks, children,
 }: {
@@ -595,11 +560,7 @@ function TrainerBar({
 
       {/* Team strip */}
       {validTeam.length > 0 && (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={tbSt.teamStrip}
-        >
+        <MonStrip desktop={desktop !== undefined}>
           {validTeam.map((mon, i) => {
             const active = i === monIdx;
             return (
@@ -618,7 +579,7 @@ function TrainerBar({
               </TouchableOpacity></Markable>
             );
           })}
-        </ScrollView>
+        </MonStrip>
       )}
 
       {!trainer && (
@@ -1127,7 +1088,7 @@ function MyBoxBar({
           <Text style={tbSt.emptyText}>Add your Pokémon to quick-select as attacker</Text>
         </TouchableOpacity>
       ) : (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={tbSt.teamStrip}>
+        <MonStrip desktop={desktop !== undefined}>
           {box.map((mon, i) => {
             const active = i === activeIdx;
             return (
@@ -1147,7 +1108,7 @@ function MyBoxBar({
               </TouchableOpacity></Markable>
             );
           })}
-        </ScrollView>
+        </MonStrip>
       )}
       {children}
     </View>
@@ -2026,7 +1987,7 @@ export default function CalcScreen() {
       setSelectedMonIdx(idx);
       setDef(trainerMonToCalcMon(game, team[idx], resolveLevel(team[idx].level, maxLevel)));
     }
-    const hint = inferWeatherFromTrainer(ft);
+    const hint = trainerWeather(ft.trainer, ft.locationId);
     if (hint.weather !== undefined || hint.terrain !== undefined) {
       setField(f => ({
         ...f,
@@ -2778,6 +2739,9 @@ const dkSt = StyleSheet.create({
   col:        { flex: 1, minWidth: 0, gap: 10 },
   colStacked: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' },
   card:       { flexGrow: 1, borderWidth: 0, borderRadius: 12, overflow: 'hidden' },
+  // Two and a half rows, so that it shows when there are more
+  strip:      { flexGrow: 0, flexShrink: 0, maxHeight: 224, scrollbarWidth: 'thin', scrollbarColor: `${colors.textDim} transparent` } as object,
+  stripRows:  { flexWrap: 'wrap' },
 });
 
 const colSt = StyleSheet.create({

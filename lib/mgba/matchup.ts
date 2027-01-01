@@ -7,6 +7,7 @@ import type { Battler, LiveBattle } from './decode';
 
 /** A battler as the calculator needs it, with its current HP, status and boosts. */
 export function battlerToCalcMon(game: GameId, b: Battler, opponent: boolean): CalcMon {
+  if (b.calc) return b.calc;
   const { mon } = b;
   // Trainers Mega Evolve on their first turn, before anyone attacks
   const mega = opponent && mon.item && isMegaStone(mon.item) && !mon.species.includes('-Mega') ? getMegaForm(game, mon.species, mon.item) : mon.species;

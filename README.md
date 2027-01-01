@@ -40,6 +40,10 @@ starts, wild or against a trainer, a panel opens beside it with both teams, who
 moves first and what every move does, and it closes when the fight ends. The full
 calculator is one click away, with the opponent already selected.
 
+Open **Battle** between fights and it shows the next boss or mini-boss your save has
+not beaten, compared with your party. The arrows and the list go to the others,
+including the ones you skipped.
+
 If a Radical Red save is in Hardcore Mode, the trainer list and the calculator
 switch to the teams from that mode by themselves. In Emerald Imperium they follow
 Easy Mode (bosses 2 levels lower) and Minimal Grinding Mode (no EVs), and the box

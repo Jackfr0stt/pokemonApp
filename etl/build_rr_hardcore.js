@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Build lib/data/rr-hardcore.json: the teams trainers use in Hardcore Mode, for
- * the trainers in radical-red.json. Run etl/build_rr_trainers.js first.
+ * the trainers in radical-red.json, and lib/data/rr-hardcore-only.json: the
+ * trainers it leaves out (etl/rr-hardcore-only.js). Run etl/build_rr_trainers.js first.
  *
  * Usage: node etl/build_rr_hardcore.js "/path/to/RadicalRed4.1.gba"
  */
@@ -16,9 +17,11 @@ const { getMegaForm, isMegaStone } = require('../lib/calc/index.ts');
 const ids = require('../lib/data/rr-ids.json');
 const trainers = require('../lib/data/rr-trainers.json');
 const { locations } = require('../lib/data/radical-red.json');
+const hardcoreOnly = require('./rr-hardcore-only.js');
 
 const ROOT = path.join(__dirname, '..');
 const OUT  = path.join(ROOT, 'lib', 'data', 'rr-hardcore.json');
+const OUT_ONLY = path.join(ROOT, 'lib', 'data', 'rr-hardcore-only.json');
 
 const romPath = process.argv[2];
 if (!romPath) { console.error('Usage: node etl/build_rr_hardcore.js <rom.gba>'); process.exit(1); }
@@ -91,5 +94,8 @@ for (const { id: loc, trainers: list } of locations) {
 }
 
 fs.writeFileSync(OUT, JSON.stringify(result));
+fs.writeFileSync(OUT_ONLY, JSON.stringify(hardcoreOnly.map(({ number, id, name, ...place }) => ({
+  ...place, trainer: { id, name, tmReward: null, pokepaste: null, team: teams.get(number) },
+}))));
 const total = locations.reduce((n, l) => n + l.trainers.length, 0);
-console.log(`Wrote ${path.relative(ROOT, OUT)}: ${Object.keys(result).length} of ${total} trainers`);
+console.log(`Wrote ${path.relative(ROOT, OUT)}: ${Object.keys(result).length} of ${total} trainers, and ${hardcoreOnly.length} more in ${path.relative(ROOT, OUT_ONLY)}`);
